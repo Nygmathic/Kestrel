@@ -1,0 +1,42 @@
+<section class="benchmark-card">
+  <div class="benchmark-header">
+    <h4 class="benchmark-title">{{ with .Get "title" }}{{ . }}{{ else }}Benchmark Comparison{{ end }}</h4>
+    <span class="benchmark-kicker">{{ if eq (.Get "direction") "lower" }}Lower is better{{ else }}Higher is better{{ end }}</span>
+  </div>
+  <div class="benchmark-rows">
+    {{- $unit := .Get "unit" | default "" -}}
+    {{- $lines := split (trim .Inner "\n") "\n" -}}
+    {{- $max := 1.0 -}}
+    {{- range $lines -}}
+      {{- $line := trim . " \r" -}}
+      {{- if $line -}}
+        {{- $parts := split $line "|" -}}
+        {{- if gt (len $parts) 1 -}}
+          {{- $clean := replace (trim (index $parts 1) " ") "," "" -}}
+          {{- $val := float $clean -}}
+          {{- if gt $val $max -}}{{ $max = $val }}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $lines -}}
+      {{- $line := trim . " \r" -}}
+      {{- if $line -}}
+        {{- $parts := split $line "|" -}}
+        {{- if gt (len $parts) 1 -}}
+          {{- $valStr := trim (index $parts 1) " " -}}
+          {{- $valNum := float (replace $valStr "," "") -}}
+          {{- $pct := math.Round (mul (div $valNum $max) 100) -}}
+          {{- if lt $pct 6 -}}{{ $pct = 6 }}{{- end -}}
+          <div class="benchmark-row">
+            <div class="benchmark-row-top">
+              <span>{{ trim (index $parts 0) " " }}</span>
+              <span class="benchmark-val">{{ $valStr }} {{ $unit }}</span>
+            </div>
+            <div class="bench-bar-track"><div class="bench-bar-fill" style="width: {{ $pct }}%;"></div></div>
+            {{ if gt (len $parts) 2 }}<div class="benchmark-note">{{ trim (index $parts 2) " " }}</div>{{ end }}
+          </div>
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  </div>
+</section>

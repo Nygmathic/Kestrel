@@ -1,0 +1,464 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AboutView } from './components/AboutView';
+import { ArchiveView } from './components/ArchiveView';
+import { ArticleView } from './components/ArticleView';
+import { BookmarksView } from './components/BookmarksView';
+import { ComposerView } from './components/ComposerView';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HomeView } from './components/HomeView';
+import { LabGearView } from './components/LabGearView';
+import { LegalView } from './components/LegalView';
+import { SearchModal } from './components/SearchModal';
+import { SeriesView } from './components/SeriesView';
+import { SiteConfigModal } from './components/SiteConfigModal';
+import { TopicFilter, UtilityBar } from './components/UtilityBar';
+import { INITIAL_POSTS } from './data/posts';
+import { Post, RouteView } from './types/blog';
+import { applyAppearanceCssVars, loadAppearancePrefs } from './utils/appearance';
+
+const CUSTOM_POSTS_KEY = 'techjournal_custom_posts_v2';
+const BOOKMARKS_KEY = 'techjournal_bookmarks_v1';
+const THEME_STORAGE_KEY = 'kestrel_theme_v1';
+const AUTHOR_MODE_KEY = 'kestrel_author_mode_v1';
+
+function parseHashToRoute(): RouteView {
+  const hashPath = window.location.hash.replace(/^#/, '');
+  const rawPath = hashPath || window.location.pathname;
+  const clean = rawPath !== '/' ? rawPath.replace(/\/+$/, '') : '/';
+
+  if (clean === '/ai-systems' || clean === '/categories/ai-systems') {
+    return { type: 'section', section: 'AI Systems' };
+  }
+  if (clean === '/engineering' || clean === '/categories/engineering') {
+    return { type: 'section', section: 'Engineering' };
+  }
+  if (clean === '/linux' || clean === '/categories/linux') {
+    return { type: 'section', section: 'Linux' };
+  }
+  if (clean === '/silicon' || clean === '/categories/silicon') {
+    return { type: 'section', section: 'Silicon' };
+  }
+  if (clean === '/security' || clean === '/categories/security') {
+    return { type: 'section', section: 'Security' };
+  }
+  if (clean === '/bookmarks' || clean === '/reading-list') return { type: 'bookmarks' };
+  if (clean === '/lab-gear') return { type: 'lab-gear' };
+  if (clean === '/series') return { type: 'series' };
+  if (clean === '/archive' || clean === '/posts') return { type: 'archive' };
+  if (clean === '/about') return { type: 'about' };
+  if (clean === '/privacy') return { type: 'privacy' };
+  if (clean === '/terms') return { type: 'terms' };
+  if (clean === '/compose' || clean === '/write' || clean === '/studio') {
+    return { type: 'compose' };
+  }
+  if (clean.startsWith('/compose/')) {
+    return { type: 'compose', editSlug: clean.replace('/compose/', '') };
+  }
+  if (clean.startsWith('/posts/')) {
+    const slugPart = clean.replace('/posts/', '').replace(/^\d{4}\//, '');
+    return { type: 'article', slug: slugPart };
+  }
+  return { type: 'home' };
+}
+
+function routeToHash(route: RouteView): string {
+  switch (route.type) {
+    case 'section':
+      if (route.section === 'AI Systems') return '#/ai-systems';
+      if (route.section === 'Engineering') return '#/engineering';
+      if (route.section === 'Linux') return '#/linux';
+      if (route.section === 'Silicon') return '#/silicon';
+      return '#/security';
+    case 'bookmarks':
+      return '#/bookmarks';
+    case 'lab-gear':
+      return '#/lab-gear';
+    case 'series':
+      return '#/series';
+    case 'archive':
+      return '#/archive';
+    case 'about':
+      return '#/about';
+    case 'privacy':
+      return '#/privacy';
+    case 'terms':
+      return '#/terms';
+    case 'compose':
+      return route.editSlug ? `#/compose/${route.editSlug}` : '#/compose';
+    case 'article':
+      return `#/posts/${route.slug}`;
+    default:
+      return '#/';
+  }
+}
+
+export default function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  const [customPosts, setCustomPosts] = useState<Post[]>(() => {
+    try {
+      const raw = localStorage.getItem(CUSTOM_POSTS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [bookmarkedSlugs, setBookmarkedSlugs] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(BOOKMARKS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [route, setRoute] = useState<RouteView>(() => parseHashToRoute());
+  const [selectedTopic, setSelectedTopic] = useState<TopicFilter>('All');
+  const [focusMode, setFocusMode] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [authorMode, setAuthorMode] = useState<boolean>(() => {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('author') === '1') {
+        sessionStorage.setItem(AUTHOR_MODE_KEY, '1');
+        return true;
+      }
+      if (parseHashToRoute().type === 'compose') return true;
+      return sessionStorage.getItem(AUTHOR_MODE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const allPosts = useMemo(() => {
+    const merged = [...customPosts, ...INITIAL_POSTS];
+    return merged.sort((a, b) => b.date.localeCompare(a.date));
+  }, [customPosts]);
+
+  const publishedPosts = useMemo(() => allPosts.filter((p) => !p.draft), [allPosts]);
+  const draftPosts = useMemo(() => customPosts.filter((p) => p.draft), [customPosts]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify(customPosts));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [customPosts]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarkedSlugs));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [bookmarkedSlugs]);
+
+  useEffect(() => {
+    applyAppearanceCssVars(loadAppearancePrefs());
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setFocusMode(false);
+      const next = parseHashToRoute();
+      if (next.type === 'compose') {
+        setAuthorMode(true);
+        try {
+          sessionStorage.setItem(AUTHOR_MODE_KEY, '1');
+        } catch {
+          // ignore
+        }
+      }
+      setRoute(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setAuthorMode((prev) => {
+          const next = !prev;
+          try {
+            if (next) sessionStorage.setItem(AUTHOR_MODE_KEY, '1');
+            else sessionStorage.removeItem(AUTHOR_MODE_KEY);
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const navigate = (nextRoute: RouteView) => {
+    setFocusMode(false);
+    setRoute(nextRoute);
+    const nextHash = routeToHash(nextRoute);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleOpenArticle = (slug: string) => {
+    navigate({ type: 'article', slug });
+  };
+
+  const handleToggleBookmark = (slug: string) => {
+    setBookmarkedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [slug, ...prev]
+    );
+  };
+
+  const handleSaveCustomPost = (saved: Post) => {
+    setCustomPosts((prev) => {
+      const existsIdx = prev.findIndex((p) => p.id === saved.id);
+      if (existsIdx >= 0) {
+        const updated = [...prev];
+        updated[existsIdx] = saved;
+        return updated;
+      }
+      return [saved, ...prev];
+    });
+    if (saved.draft) {
+      navigate({ type: 'archive' });
+    } else {
+      navigate({ type: 'article', slug: saved.slug });
+    }
+  };
+
+  const handleDeleteCustomPost = (id: string) => {
+    setCustomPosts((prev) => prev.filter((p) => p.id !== id));
+    navigate({ type: 'home' });
+  };
+
+  const activeArticle =
+    route.type === 'article' ? allPosts.find((p) => p.slug === route.slug) : undefined;
+  const editingPost =
+    route.type === 'compose' && route.editSlug
+      ? customPosts.find((p) => p.slug === route.editSlug)
+      : undefined;
+
+  const isFocusReading = route.type === 'article' && focusMode;
+
+  return (
+    <div className="min-h-screen flex flex-col kestrel-futuristic-bg text-[#181A20] dark:text-[#C9D0DC]">
+      {!isFocusReading && (
+        <>
+          <Header
+            route={route}
+            bookmarkCount={bookmarkedSlugs.length}
+            onNavigate={(r) => {
+              if (r.type === 'home') setSelectedTopic('All');
+              navigate(r);
+            }}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+
+          <UtilityBar
+            route={route}
+            selectedTopic={selectedTopic}
+            onSelectTopic={(topic) => {
+              setSelectedTopic(topic);
+              if (route.type !== 'home') {
+                navigate({ type: 'home' });
+              }
+            }}
+            onNavigate={navigate}
+            theme={theme}
+            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          />
+        </>
+      )}
+
+      <main className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        {route.type === 'home' && (
+          <HomeView
+            posts={publishedPosts}
+            selectedTopic={selectedTopic}
+            bookmarkedSlugs={bookmarkedSlugs}
+            onToggleBookmark={handleToggleBookmark}
+            onResetTopic={() => setSelectedTopic('All')}
+            onOpenArticle={handleOpenArticle}
+            onSelectTopic={(topic) => setSelectedTopic(topic)}
+          />
+        )}
+
+        {route.type === 'section' && (
+          <HomeView
+            posts={publishedPosts}
+            selectedTopic="All"
+            sectionOverride={route.section}
+            bookmarkedSlugs={bookmarkedSlugs}
+            onToggleBookmark={handleToggleBookmark}
+            onResetTopic={() => navigate({ type: 'home' })}
+            onOpenArticle={handleOpenArticle}
+            onSelectTopic={(topic) => {
+              setSelectedTopic(topic);
+              navigate({ type: 'home' });
+            }}
+          />
+        )}
+
+        {route.type === 'bookmarks' && (
+          <BookmarksView
+            posts={publishedPosts}
+            bookmarkedSlugs={bookmarkedSlugs}
+            onToggleBookmark={handleToggleBookmark}
+            onClearBookmarks={() => setBookmarkedSlugs([])}
+            onOpenArticle={handleOpenArticle}
+            onBrowseAll={() => navigate({ type: 'home' })}
+          />
+        )}
+
+        {route.type === 'article' &&
+          (activeArticle ? (
+            <ArticleView
+              post={activeArticle}
+              allPosts={publishedPosts}
+              focusMode={focusMode}
+              authorMode={authorMode}
+              isBookmarked={bookmarkedSlugs.includes(activeArticle.slug)}
+              onToggleBookmark={handleToggleBookmark}
+              onToggleFocusMode={() => setFocusMode((f) => !f)}
+              onBack={() => navigate({ type: 'home' })}
+              onOpenArticle={handleOpenArticle}
+              onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
+              onDeletePost={handleDeleteCustomPost}
+            />
+          ) : (
+            <div className="py-20 text-center rounded-2xl border border-black/[0.09] dark:border-white/[0.08] bg-[#F7F7F5] dark:bg-[#191C23]">
+              <h1 className="font-display text-2xl font-bold mb-2 text-[#181A20] dark:text-[#C9D0DC]">
+                Article not found
+              </h1>
+              <p className="text-sm text-[#616572] dark:text-[#AAB2C2] mb-6">
+                No published guide exists at that address.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate({ type: 'home' })}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#D91E4E] text-[#FFFFFF] dark:bg-[#242834] dark:text-[#DF748E] dark:border dark:border-[#DF748E]/40 cursor-pointer"
+              >
+                Return to Latest
+              </button>
+            </div>
+          ))}
+
+        {route.type === 'series' && (
+          <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+        )}
+
+        {route.type === 'lab-gear' && <LabGearView onOpenArticle={handleOpenArticle} />}
+
+        {route.type === 'archive' && (
+          <ArchiveView
+            posts={allPosts}
+            bookmarkedSlugs={bookmarkedSlugs}
+            onToggleBookmark={handleToggleBookmark}
+            onOpenArticle={handleOpenArticle}
+            onEditDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+          />
+        )}
+
+        {route.type === 'about' && <AboutView />}
+
+        {route.type === 'privacy' && (
+          <LegalView mode="privacy" onSwitchMode={(m) => navigate({ type: m })} />
+        )}
+
+        {route.type === 'terms' && (
+          <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
+        )}
+
+        {route.type === 'compose' && (
+          <ComposerView
+            existingPost={editingPost}
+            drafts={draftPosts}
+            allPosts={allPosts}
+            onSelectDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+            onSave={handleSaveCustomPost}
+            onCancel={() =>
+              editingPost && !editingPost.draft
+                ? navigate({ type: 'article', slug: editingPost.slug })
+                : navigate({ type: 'home' })
+            }
+          />
+        )}
+      </main>
+
+      {!isFocusReading && (
+        <Footer
+          onNavigate={navigate}
+          onOpenConfig={() => setConfigOpen(true)}
+          showAuthorTools={authorMode || route.type === 'compose'}
+          onExitAuthorMode={() => {
+            setAuthorMode(false);
+            try {
+              sessionStorage.removeItem(AUTHOR_MODE_KEY);
+            } catch {
+              // ignore
+            }
+            if (route.type === 'compose') {
+              navigate({ type: 'home' });
+            }
+          }}
+        />
+      )}
+
+      <SearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        posts={publishedPosts}
+        onSelectArticle={handleOpenArticle}
+      />
+
+      <SiteConfigModal
+        isOpen={configOpen}
+        onClose={() => setConfigOpen(false)}
+        posts={publishedPosts}
+        onOpenComposer={() => {
+          setConfigOpen(false);
+          navigate({ type: 'compose' });
+        }}
+      />
+    </div>
+  );
+}

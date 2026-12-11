@@ -1,0 +1,4 @@
+<aside class="callout callout-tip">
+  <div class="callout-title">{{ with .Get "title" }}{{ . }}{{ else }}Tip{{ end }}</div>
+  <div class="callout-body">{{ .Inner | markdownify }}</div>
+</aside>

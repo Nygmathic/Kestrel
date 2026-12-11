@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel",
+  "description": "A Hugo-style technical blogging publication covering systems engineering, Go internals, distributed storage, and static web craft.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

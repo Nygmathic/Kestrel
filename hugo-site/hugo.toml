@@ -1,0 +1,38 @@
+baseURL = "https://techjournal.dev/"
+locale = "en-us"
+title = "techjournal"
+buildFuture = true
+enableRobotsTXT = true
+enableGitInfo = false
+
+[permalinks]
+  posts = "/posts/:year/:slug/"
+
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+  series = "series"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = false
+    lineNos = true
+    style = "github"
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML", "RSS"]
+
+[params]
+  author = "techjournal Editorial Desk"
+  publisher = "techjournal"
+  contactEmail = "info@techjournal.com"
+  tagline = "Independent Technical Publication"
+  description = "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
+  codeCopyButtons = true

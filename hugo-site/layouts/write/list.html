@@ -1,0 +1,1525 @@
+{{ define "main" }}
+{{ if hugo.IsServer }}
+<div class="writer-studio">
+  <section class="writer-header">
+    <div>
+      <div class="hero-kicker">techjournal &middot; Author Studio</div>
+      <h1 class="hero-title" id="writer-page-heading" style="font-size: clamp(1.75rem, 3vw, 2.35rem);">Write &amp; Manage Posts</h1>
+    </div>
+    <div class="writer-actions">
+      <button type="button" class="btn-secondary" id="btn-toggle-library">Posts &amp; Drafts</button>
+      <button type="button" class="btn-secondary" id="btn-new-post">New Blank</button>
+      <button type="button" class="btn-secondary" id="btn-download-md">Export .md</button>
+      <button type="button" class="btn-secondary" id="btn-save-draft">Save Draft</button>
+      <button type="button" class="btn-primary" id="btn-publish">Publish Post</button>
+    </div>
+  </section>
+
+  <div id="writer-status" class="writer-status-bar">
+    <span id="writer-status-text">Checking local writer service or folder link...</span>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="btn-secondary" id="btn-link-folder" style="display:none; padding:5px 11px;">Link Project Folder</button>
+      <button type="button" class="btn-secondary" id="btn-copy-cli" style="padding:5px 11px;">Copy Terminal Command</button>
+    </div>
+  </div>
+
+  <!-- Embedded Post & Draft Browser (Read, Open, Edit, Delete) -->
+  <section id="writer-library" class="writer-library" hidden>
+    <div class="library-top">
+      <div class="library-tabs" role="tablist">
+        <button type="button" class="library-tab active" data-filter="all">All</button>
+        <button type="button" class="library-tab" data-filter="published">Published</button>
+        <button type="button" class="library-tab" data-filter="drafts">Drafts</button>
+      </div>
+      <input id="library-search" type="search" class="library-search" placeholder="Search posts or slugs..." />
+    </div>
+    <div id="library-list" class="library-list"></div>
+  </section>
+
+  <!-- Post Metadata -->
+  <section class="writer-meta-card">
+    <div class="writer-meta-grid">
+      <div class="field field-8">
+        <label for="w-title">Post Title</label>
+        <input id="w-title" type="text" placeholder="e.g. Deterministic CI Verification for Rapid Codebases" />
+      </div>
+      <div class="field field-4">
+        <label for="w-section">Section</label>
+        <select id="w-section">
+          <option value="AI Systems">AI Systems</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Linux">Linux</option>
+          <option value="Silicon">Silicon</option>
+          <option value="Security">Security</option>
+          <option value="Workflows">Workflows</option>
+        </select>
+      </div>
+      <div class="field field-12">
+        <label for="w-summary">Summary</label>
+        <input id="w-summary" type="text" placeholder="One concise sentence displayed on the front page and RSS feed." />
+      </div>
+    </div>
+
+    <button type="button" class="details-toggle" id="btn-toggle-details">Show post details, cover image &amp; specs &darr;</button>
+
+    <div id="writer-extra-details" class="writer-meta-grid" style="margin-top:16px;" hidden>
+      <div class="field field-4">
+        <label for="w-slug">URL Slug</label>
+        <input id="w-slug" type="text" placeholder="post-url-slug" style="font-family: 'JetBrains Mono', monospace;" />
+      </div>
+      <div class="field field-4">
+        <label for="w-tags">Tags (comma-separated)</label>
+        <input id="w-tags" type="text" value="engineering, reliability" style="font-family: 'JetBrains Mono', monospace;" />
+      </div>
+      <div class="field field-4">
+        <label for="w-desk">Editorial Desk / Byline</label>
+        <input id="w-desk" type="text" value="techjournal Editorial Desk" />
+      </div>
+      <div class="field field-6">
+        <label for="w-series">Series (optional)</label>
+        <input id="w-series" type="text" placeholder="e.g. Surviving &amp; Thriving in the AI Era" />
+      </div>
+      <div class="field field-6">
+        <label for="w-cover">Cover Image Path or URL</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input id="w-cover" type="text" placeholder="/images/hero-shot.jpg" style="font-family: var(--code-font);" />
+          <label class="btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+            Upload
+            <input id="w-cover-file" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" class="btn-secondary" id="btn-clear-cover" style="display:none;">Remove</button>
+        </div>
+        <img id="w-cover-preview" alt="" style="display:none; margin-top:8px; width:160px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; border:1px solid var(--rule);" />
+      </div>
+
+      <div class="specs-builder">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.75rem; font-weight:500; color:var(--muted);">Reference Specifications (optional)</span>
+          <button type="button" class="library-link-btn" id="btn-add-spec">+ Add Spec Row</button>
+        </div>
+        <div id="specs-rows" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Graphical Formatting Toolbar -->
+  <div class="writer-toolbar-bar">
+    <div class="toolbar-group">
+      <button type="button" class="fmt-btn" data-wrap="**" title="Bold (Ctrl/Cmd+B)"><strong>B</strong></button>
+      <button type="button" class="fmt-btn" data-wrap="*" title="Italic (Ctrl/Cmd+I)"><em>I</em></button>
+      <button type="button" class="fmt-btn" data-line="## " title="Section Heading">H2</button>
+      <button type="button" class="fmt-btn" data-line="### " title="Subsection Heading">H3</button>
+      <span class="toolbar-sep"></span>
+      <button type="button" class="fmt-btn" data-line="- " title="Bullet List">&bull; List</button>
+      <button type="button" class="fmt-btn" data-line="1. " title="Numbered List">1. List</button>
+      <button type="button" class="fmt-btn" data-line="> " title="Blockquote">Quote</button>
+      <button type="button" class="fmt-btn" data-wrap="`" title="Inline Code">&lt;/&gt;</button>
+      <span class="toolbar-sep"></span>
+      <button type="button" class="fmt-btn" id="btn-pop-link">Link</button>
+      <button type="button" class="fmt-btn" id="btn-pop-image">Image</button>
+      <button type="button" class="fmt-btn" id="btn-pop-code">Code Block</button>
+      <button type="button" class="fmt-btn accent" id="btn-pop-bench">+ Benchmark</button>
+      <button type="button" class="fmt-btn" id="btn-pop-callout">+ Tip Box</button>
+      <button type="button" class="fmt-btn" data-insert="| Metric | System A | System B |&#10;| :--- | :--- | :--- |&#10;| Latency | 2.6 ms | 14.8 ms |">+ Table</button>
+      <span class="toolbar-sep"></span>
+      <button type="button" class="fmt-btn" id="btn-pop-style">Code Fonts &amp; Links</button>
+    </div>
+
+    <div class="toolbar-group">
+      <span id="w-stats" style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted); margin-right:6px;">0 words</span>
+      <div class="library-tabs">
+        <button type="button" class="library-tab active" data-view="split">Split</button>
+        <button type="button" class="library-tab" data-view="write">Write</button>
+        <button type="button" class="library-tab" data-view="preview">Preview</button>
+        <button type="button" class="library-tab" data-view="toml">Source</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphical Insert Popover -->
+  <div id="writer-popover" class="writer-popover" hidden></div>
+
+  <!-- Editor & Live Graphical Preview -->
+  <div id="writer-workspace" class="writer-workspace">
+    <div id="pane-editor">
+      <textarea id="w-body" class="writer-textarea" placeholder="Write your deep-dive guide, system notes, or benchmark analysis in Markdown..."></textarea>
+    </div>
+    <div id="pane-preview" class="writer-preview"></div>
+  </div>
+</div>
+
+<!-- Compiled JSON feed of posts & drafts inside /write/ -->
+<script id="hugo-posts-data" type="application/json">
+[
+  {{- $posts := where site.RegularPages "Section" "posts" -}}
+  {{- range $i, $p := $posts -}}
+  {{- if $i }},{{ end -}}
+  {{- $slugVal := "" -}}
+  {{- with $p.Slug }}{{ $slugVal = . }}{{ else }}{{ with $p.File }}{{ $slugVal = .ContentBaseName }}{{ end }}{{ end -}}
+  {{- $cat := "AI Systems" -}}
+  {{- with $p.Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+  {{- $seriesVal := "" -}}
+  {{- with $p.Params.series }}{{ if reflect.IsSlice . }}{{ $seriesVal = index . 0 }}{{ else }}{{ $seriesVal = printf "%v" . }}{{ end }}{{ end -}}
+  {{- $coverImg := "" -}}
+  {{- with $p.Params.cover }}{{ with .image }}{{ $coverImg = . }}{{ end }}{{ end -}}
+  {{- $filename := printf "%s.md" $slugVal -}}
+  {{- with $p.File }}{{ $filename = .LogicalName }}{{ end -}}
+  {{ dict
+    "slug" $slugVal
+    "filename" $filename
+    "title" $p.Title
+    "date" ($p.Date.Format "2006-01-02")
+    "draft" $p.Draft
+    "section" $cat
+    "tags" ($p.Params.tags | default slice)
+    "series" $seriesVal
+    "summary" ($p.Params.summary | default "")
+    "desk" ($p.Params.desk | default "")
+    "cover" $coverImg
+    "specs" ($p.Params.specs | default slice)
+    "body" $p.RawContent
+    "permalink" $p.RelPermalink
+    | jsonify | safeJS
+  }}
+  {{- end -}}
+]
+</script>
+
+<script>
+(function () {
+  var WRITER_API = 'http://127.0.0.1:1314';
+  var AUTOSAVE_KEY = 'kestrel_hugo_writer_autosave_v1';
+  var DRAFTS_KEY = 'kestrel_hugo_browser_drafts_v1';
+  var SC_OPEN = '{' + '{< ';
+  var SC_CLOSE = ' >' + '}' + '}';
+  var BENCH_OPEN_RE = new RegExp('^\\x7B\\x7B<\\s*benchmark([^>]*)>\\x7D\\x7D$');
+  var CALLOUT_OPEN_RE = new RegExp('^\\x7B\\x7B<\\s*(tip|note|warning)([^>]*)>\\x7D\\x7D$');
+  var DEFAULT_STARTER_BODY = [
+    'Pick up a system tuned with care and the latency drops away. Start your notes here\u2014or use the graphical toolbar above to insert headings, code blocks, benchmark charts, and images.',
+    '',
+    '## 01. Hardware & System Notes',
+    '',
+    'Describe the architecture, thermal headroom, or kernel configuration in clear, direct prose.',
+    '',
+    SC_OPEN + 'benchmark title="Measured Response Comparison" unit="ms" direction="lower"' + SC_CLOSE,
+    'Tuned Reference Setup | 2.6 | Sub-frame responsive',
+    'Stock Configuration | 14.8 | Default settings',
+    SC_OPEN + '/benchmark' + SC_CLOSE,
+    '',
+    '```bash file=check-system.sh',
+    'uname -r && pw-top --iterations=3',
+    '```',
+    '',
+    SC_OPEN + 'tip title="Field Observation"' + SC_CLOSE,
+    'Shortcodes like tip, note, warning, and benchmark render natively in Hugo when you build or preview your site.',
+    SC_OPEN + '/tip' + SC_CLOSE
+  ].join('\n');
+
+  var writerOnline = false;
+  var linkedDirHandle = null;
+  var viewMode = 'split';
+  var libraryFilter = 'all';
+  var slugManuallyEdited = false;
+  var activeEditDate = '';
+  var pendingDeleteSlug = '';
+  var specsState = [];
+
+  var titleEl = document.getElementById('w-title');
+  var sectionEl = document.getElementById('w-section');
+  var slugEl = document.getElementById('w-slug');
+  var tagsEl = document.getElementById('w-tags');
+  var deskEl = document.getElementById('w-desk');
+  var seriesEl = document.getElementById('w-series');
+  var summaryEl = document.getElementById('w-summary');
+  var coverEl = document.getElementById('w-cover');
+  var coverFileEl = document.getElementById('w-cover-file');
+  var coverPreviewEl = document.getElementById('w-cover-preview');
+  var clearCoverBtn = document.getElementById('btn-clear-cover');
+  var bodyEl = document.getElementById('w-body');
+  var previewEl = document.getElementById('pane-preview');
+  var editorPaneEl = document.getElementById('pane-editor');
+  var workspaceEl = document.getElementById('writer-workspace');
+  var statsEl = document.getElementById('w-stats');
+  var statusEl = document.getElementById('writer-status');
+  var statusTextEl = document.getElementById('writer-status-text');
+  var linkFolderBtn = document.getElementById('btn-link-folder');
+  var libraryEl = document.getElementById('writer-library');
+  var libraryListEl = document.getElementById('library-list');
+  var librarySearchEl = document.getElementById('library-search');
+  var popoverEl = document.getElementById('writer-popover');
+  var specsRowsEl = document.getElementById('specs-rows');
+  var extraDetailsEl = document.getElementById('writer-extra-details');
+  var detailsBtn = document.getElementById('btn-toggle-details');
+  var headingEl = document.getElementById('writer-page-heading');
+
+  var hugoBuiltPosts = [];
+  try {
+    hugoBuiltPosts = JSON.parse(document.getElementById('hugo-posts-data').textContent || '[]');
+  } catch (e) {
+    hugoBuiltPosts = [];
+  }
+  var diskPosts = [];
+
+  function slugify(str) {
+    return (str || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-') || 'untitled-post';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setStatus(htmlMsg, cls) {
+    statusEl.className = 'writer-status-bar ' + (cls || '');
+    statusTextEl.innerHTML = htmlMsg;
+  }
+
+  function renderSpecsEditor() {
+    specsRowsEl.innerHTML = '';
+    specsState.forEach(function (item, idx) {
+      var row = document.createElement('div');
+      row.className = 'spec-row-edit';
+      row.innerHTML =
+        '<input type="text" placeholder="Label (e.g. Kernel)" value="' + escapeHtml(item.label) + '" />' +
+        '<input type="text" placeholder="Value (e.g. Linux 6.12)" value="' + escapeHtml(item.value) + '" />' +
+        '<button type="button" class="btn-danger" style="padding:5px 10px;">Remove</button>';
+      var inputs = row.querySelectorAll('input');
+      inputs[0].addEventListener('input', function () {
+        specsState[idx].label = inputs[0].value;
+        updateAll();
+      });
+      inputs[1].addEventListener('input', function () {
+        specsState[idx].value = inputs[1].value;
+        updateAll();
+      });
+      row.querySelector('button').addEventListener('click', function () {
+        specsState.splice(idx, 1);
+        renderSpecsEditor();
+        updateAll();
+      });
+      specsRowsEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('btn-add-spec').addEventListener('click', function () {
+    specsState.push({ label: '', value: '' });
+    renderSpecsEditor();
+  });
+
+  document.getElementById('btn-toggle-details').addEventListener('click', function () {
+    var hidden = extraDetailsEl.hasAttribute('hidden');
+    if (hidden) {
+      extraDetailsEl.removeAttribute('hidden');
+      detailsBtn.innerHTML = 'Hide post details, cover image &amp; specs &uarr;';
+    } else {
+      extraDetailsEl.setAttribute('hidden', '');
+      detailsBtn.innerHTML = 'Show post details, cover image &amp; specs &darr;';
+    }
+  });
+
+  function parseTomlMarkdown(raw) {
+    var result = {
+      title: '',
+      slug: '',
+      date: '',
+      draft: false,
+      section: 'AI Systems',
+      tags: [],
+      series: '',
+      desk: 'techjournal Editorial Desk',
+      summary: '',
+      cover: '',
+      specs: [],
+      body: raw
+    };
+    var match = raw.match(/^\+\+\+\r?\n([\s\S]*?)\r?\n\+\+\+\r?\n?([\s\S]*)$/);
+    if (!match) return result;
+    var fm = match[1];
+    result.body = (match[2] || '').replace(/^\r?\n+/, '');
+
+    function grabStr(key) {
+      var re = new RegExp('^' + key + '\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"', 'm');
+      var m = fm.match(re);
+      return m ? m[1].replace(/\\"/g, '"') : '';
+    }
+    function grabArr(key) {
+      var re = new RegExp('^' + key + '\\s*=\\s*\\[([^\\]]*)\\]', 'm');
+      var m = fm.match(re);
+      if (!m) return [];
+      return m[1].split(',').map(function (s) {
+        return s.trim().replace(/^["']|["']$/g, '');
+      }).filter(Boolean);
+    }
+
+    result.title = grabStr('title');
+    result.slug = grabStr('slug');
+    var dateM = fm.match(/^date\s*=\s*(\d{4}-\d{2}-\d{2})/m);
+    result.date = dateM ? dateM[1] : '';
+    result.draft = /^draft\s*=\s*true/m.test(fm);
+    var cats = grabArr('categories');
+    if (cats.length) result.section = cats[0];
+    result.tags = grabArr('tags');
+    var ser = grabArr('series');
+    if (ser.length) result.series = ser[0];
+    result.desk = grabStr('desk') || 'techjournal Editorial Desk';
+    result.summary = grabStr('summary');
+
+    var coverM = fm.match(/\[params\.cover\][\s\S]*?image\s*=\s*"([^"]*)"/);
+    if (coverM) result.cover = coverM[1];
+
+    var specBlocks = fm.split(/\[\[params\.specs\]\]/).slice(1);
+    specBlocks.forEach(function (blk) {
+      var lm = blk.match(/label\s*=\s*"((?:[^"\\]|\\.)*)"/);
+      var vm = blk.match(/value\s*=\s*"((?:[^"\\]|\\.)*)"/);
+      if (lm && vm) {
+        result.specs.push({ label: lm[1].replace(/\\"/g, '"'), value: vm[1].replace(/\\"/g, '"') });
+      }
+    });
+    return result;
+  }
+
+  function buildBundle(isDraft) {
+    var title = (titleEl.value || 'Untitled Post').trim();
+    var slug = slugify(slugEl.value || title);
+    var date = activeEditDate || new Date().toISOString().slice(0, 10);
+    var tags = tagsEl.value.split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
+    var tagsToml = tags.map(function (t) { return '"' + t.replace(/"/g, '\\"') + '"'; }).join(', ');
+    var cleanSpecs = specsState.filter(function (s) { return s.label.trim() && s.value.trim(); });
+
+    var lines = [
+      '+++',
+      'title = "' + title.replace(/"/g, '\\"') + '"',
+      'slug = "' + slug + '"',
+      'date = ' + date + 'T08:00:00Z',
+      'draft = ' + (isDraft ? 'true' : 'false'),
+      'categories = ["' + sectionEl.value.replace(/"/g, '\\"') + '"]',
+      'tags = [' + (tagsToml || '"hardware"') + ']'
+    ];
+    if (seriesEl.value.trim()) {
+      lines.push('series = ["' + seriesEl.value.trim().replace(/"/g, '\\"') + '"]');
+    }
+    if (deskEl.value.trim()) {
+      lines.push('desk = "' + deskEl.value.trim().replace(/"/g, '\\"') + '"');
+    }
+    lines.push('summary = "' + (summaryEl.value || '').trim().replace(/"/g, '\\"') + '"');
+
+    if (cleanSpecs.length > 0) {
+      lines.push('');
+      cleanSpecs.forEach(function (s) {
+        lines.push('[[params.specs]]');
+        lines.push('  label = "' + s.label.trim().replace(/"/g, '\\"') + '"');
+        lines.push('  value = "' + s.value.trim().replace(/"/g, '\\"') + '"');
+      });
+    }
+
+    if (coverEl.value.trim()) {
+      lines.push('');
+      lines.push('[params.cover]');
+      lines.push('  image = "' + coverEl.value.trim().replace(/"/g, '\\"') + '"');
+      lines.push('  alt = "' + title.replace(/"/g, '\\"') + '"');
+    }
+
+    lines.push('+++');
+    lines.push('');
+    lines.push(bodyEl.value.trim());
+    lines.push('');
+    return { slug: slug, date: date, draft: Boolean(isDraft), markdown: lines.join('\n') };
+  }
+
+  function formatInline(rawText) {
+    var out = escapeHtml(rawText);
+    out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (_, alt, url) {
+      return '<img src="' + url + '" alt="' + alt + '" />';
+    });
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, url) {
+      return '<a href="' + url + '"' + (url.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + label + '</a>';
+    });
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return out;
+  }
+
+  function renderBenchmarkHtml(attrsStr, innerText) {
+    var titleMatch = attrsStr.match(/title="([^"]*)"/);
+    var unitMatch = attrsStr.match(/unit="([^"]*)"/);
+    var dirMatch = attrsStr.match(/direction="([^"]*)"/);
+    var title = titleMatch ? titleMatch[1] : 'Benchmark Comparison';
+    var unit = unitMatch ? unitMatch[1] : '';
+    var direction = dirMatch ? dirMatch[1] : 'higher';
+    var rows = innerText.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var parts = l.split('|').map(function (p) { return p.trim(); });
+      return { label: parts[0] || '', value: parseFloat((parts[1] || '0').replace(/,/g, '')) || 0, rawVal: parts[1] || '0', note: parts[2] || '' };
+    });
+    var maxVal = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+    var rowsHtml = rows.map(function (r) {
+      var pct = Math.max(6, Math.round((r.value / maxVal) * 100));
+      return '<div class="benchmark-row">' +
+        '<div class="benchmark-row-top"><span>' + escapeHtml(r.label) + '</span>' +
+        '<span class="benchmark-val">' + escapeHtml(r.rawVal + (unit ? ' ' + unit : '')) + '</span></div>' +
+        '<div class="bench-bar-track"><div class="bench-bar-fill" style="width:' + pct + '%;"></div></div>' +
+        (r.note ? '<div class="benchmark-note">' + escapeHtml(r.note) + '</div>' : '') +
+      '</div>';
+    }).join('');
+
+    return '<section class="benchmark-card">' +
+      '<div class="benchmark-header">' +
+      '<div class="benchmark-kicker">' + (direction === 'lower' ? 'Lower is better' : 'Higher is better') + '</div>' +
+      '<h4 class="benchmark-title">' + escapeHtml(title) + '</h4>' +
+      '</div><div class="benchmark-rows">' + rowsHtml + '</div></section>';
+  }
+
+  function renderMarkdownPreview() {
+    var bundle = buildBundle(false);
+    var words = bodyEl.value.trim().split(/\s+/).filter(Boolean).length;
+    statsEl.textContent = words + ' words · content/posts/' + bundle.slug + '.md';
+
+    if (viewMode === 'toml') {
+      previewEl.innerHTML = '<pre><code>' + escapeHtml(bundle.markdown) + '</code></pre>';
+      return;
+    }
+
+    var lines = bodyEl.value.split('\n');
+    var html = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if (trimmed.indexOf('```') === 0) {
+        var langInfo = trimmed.slice(3).trim();
+        var codeBuf = [];
+        i++;
+        while (i < lines.length && lines[i].trim().indexOf('```') !== 0) {
+          codeBuf.push(lines[i]);
+          i++;
+        }
+        var header = langInfo ? '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;color:var(--muted);margin-bottom:8px;">' + escapeHtml(langInfo) + '</div>' : '';
+        html.push('<pre>' + header + '<code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
+        i++;
+        continue;
+      }
+
+      var benchOpen = trimmed.match(BENCH_OPEN_RE);
+      if (benchOpen) {
+        var benchLines = [];
+        i++;
+        while (i < lines.length && lines[i].trim().indexOf(SC_OPEN + '/benchmark') !== 0) {
+          benchLines.push(lines[i]);
+          i++;
+        }
+        html.push(renderBenchmarkHtml(benchOpen[1], benchLines.join('\n')));
+        i++;
+        continue;
+      }
+
+      var calloutOpen = trimmed.match(CALLOUT_OPEN_RE);
+      if (calloutOpen) {
+        var kind = calloutOpen[1];
+        var tMatch = calloutOpen[2].match(/title="([^"]*)"/);
+        var cTitle = tMatch ? tMatch[1] : kind.charAt(0).toUpperCase() + kind.slice(1);
+        var cLines = [];
+        i++;
+        while (i < lines.length && lines[i].trim().indexOf(SC_OPEN + '/' + kind) !== 0) {
+          cLines.push(lines[i]);
+          i++;
+        }
+        html.push('<aside class="callout ' + (kind === 'warning' ? 'callout-warn' : '') + '"><div class="callout-title">' + escapeHtml(cTitle) + '</div><div>' + formatInline(cLines.join(' ')) + '</div></aside>');
+        i++;
+        continue;
+      }
+
+      if (trimmed === '---' || trimmed === '***') {
+        html.push('<hr />');
+        i++;
+        continue;
+      }
+
+      if (trimmed.indexOf('## ') === 0) {
+        html.push('<h2>' + formatInline(trimmed.slice(3)) + '</h2>');
+        i++;
+        continue;
+      }
+      if (trimmed.indexOf('### ') === 0) {
+        html.push('<h3>' + formatInline(trimmed.slice(4)) + '</h3>');
+        i++;
+        continue;
+      }
+      if (trimmed.indexOf('# ') === 0) {
+        html.push('<h2>' + formatInline(trimmed.slice(2)) + '</h2>');
+        i++;
+        continue;
+      }
+
+      if (trimmed.indexOf('> ') === 0) {
+        var qLines = [];
+        while (i < lines.length && lines[i].trim().indexOf('> ') === 0) {
+          qLines.push(lines[i].trim().slice(2));
+          i++;
+        }
+        html.push('<blockquote>' + formatInline(qLines.join(' ')) + '</blockquote>');
+        continue;
+      }
+
+      if (trimmed.indexOf('|') === 0 && i + 1 < lines.length && lines[i + 1].trim().indexOf('|') === 0 && lines[i + 1].indexOf('---') !== -1) {
+        var headers = trimmed.split('|').slice(1, -1).map(function (c) { return c.trim(); });
+        i += 2;
+        var tbody = [];
+        while (i < lines.length && lines[i].trim().indexOf('|') === 0) {
+          var cols = lines[i].trim().split('|').slice(1, -1).map(function (c) { return c.trim(); });
+          tbody.push('<tr>' + cols.map(function (c) { return '<td>' + formatInline(c) + '</td>'; }).join('') + '</tr>');
+          i++;
+        }
+        html.push('<table><thead><tr>' + headers.map(function (h) { return '<th>' + formatInline(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + tbody.join('') + '</tbody></table>');
+        continue;
+      }
+
+      if (trimmed.indexOf('- ') === 0 || trimmed.indexOf('* ') === 0) {
+        var ulItems = [];
+        while (i < lines.length && (lines[i].trim().indexOf('- ') === 0 || lines[i].trim().indexOf('* ') === 0)) {
+          ulItems.push('<li>' + formatInline(lines[i].trim().slice(2)) + '</li>');
+          i++;
+        }
+        html.push('<ul>' + ulItems.join('') + '</ul>');
+        continue;
+      }
+
+      if (/^\d+\.\s/.test(trimmed)) {
+        var olItems = [];
+        while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+          olItems.push('<li>' + formatInline(lines[i].trim().replace(/^\d+\.\s/, '')) + '</li>');
+          i++;
+        }
+        html.push('<ol>' + olItems.join('') + '</ol>');
+        continue;
+      }
+
+      if (trimmed !== '') {
+        html.push('<p>' + formatInline(line) + '</p>');
+      }
+      i++;
+    }
+
+    var coverHtml = coverEl.value.trim() ? '<img src="' + escapeHtml(coverEl.value.trim()) + '" alt="" class="preview-cover" />' : '';
+    var metaHtml = '<div class="article-meta"><span>' + escapeHtml(sectionEl.value) + '</span><span>&middot;</span><span>' + escapeHtml(bundle.date) + '</span></div>';
+    var deckHtml = summaryEl.value.trim() ? '<p class="article-deck" style="margin-bottom:24px;">' + escapeHtml(summaryEl.value.trim()) + '</p>' : '';
+    var validSpecs = specsState.filter(function (s) { return s.label.trim() && s.value.trim(); });
+    var specsHtml = validSpecs.length ? '<section class="article-specs"><h2>Tested Configuration</h2><dl class="specs-grid">' +
+      validSpecs.map(function (s) { return '<div><dt>' + escapeHtml(s.label) + '</dt><dd>' + escapeHtml(s.value) + '</dd></div>'; }).join('') +
+      '</dl></section>' : '';
+
+    previewEl.innerHTML =
+      '<div class="prose">' +
+      metaHtml +
+      '<h1 style="font-size:1.9rem;line-height:1.15;letter-spacing:-0.024em;margin-bottom:12px;">' + escapeHtml(titleEl.value || 'Untitled Post') + '</h1>' +
+      deckHtml +
+      coverHtml +
+      html.join('') +
+      specsHtml +
+      '</div>';
+  }
+
+  function saveAutosave() {
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+        title: titleEl.value,
+        section: sectionEl.value,
+        slug: slugEl.value,
+        tags: tagsEl.value,
+        desk: deskEl.value,
+        series: seriesEl.value,
+        summary: summaryEl.value,
+        cover: coverEl.value,
+        specs: specsState,
+        body: bodyEl.value,
+        date: activeEditDate
+      }));
+    } catch (e) {}
+  }
+
+  function syncCoverThumb() {
+    var val = (coverEl.value || '').trim();
+    if (val) {
+      coverPreviewEl.src = val;
+      coverPreviewEl.style.display = 'block';
+      clearCoverBtn.style.display = 'inline-block';
+    } else {
+      coverPreviewEl.removeAttribute('src');
+      coverPreviewEl.style.display = 'none';
+      clearCoverBtn.style.display = 'none';
+    }
+  }
+
+  function updateAll() {
+    syncCoverThumb();
+    renderMarkdownPreview();
+    saveAutosave();
+  }
+
+  function loadPostIntoEditor(post) {
+    titleEl.value = post.title || '';
+    sectionEl.value = post.section || 'AI Systems';
+    slugEl.value = post.slug || slugify(post.title || '');
+    slugManuallyEdited = Boolean(post.slug);
+    tagsEl.value = Array.isArray(post.tags) ? post.tags.join(', ') : (post.tags || '');
+    deskEl.value = post.desk || 'techjournal Editorial Desk';
+    seriesEl.value = post.series || '';
+    summaryEl.value = post.summary || '';
+    coverEl.value = post.cover || '';
+    specsState = Array.isArray(post.specs) ? post.specs.map(function (s) { return { label: s.label || '', value: s.value || '' }; }) : [];
+    activeEditDate = post.date || '';
+    bodyEl.value = post.body || '';
+    headingEl.textContent = post.slug ? 'Editing: ' + (post.title || post.slug) : 'Write & Manage Posts';
+    renderSpecsEditor();
+    updateAll();
+  }
+
+  function resetBlankPost() {
+    activeEditDate = '';
+    slugManuallyEdited = false;
+    titleEl.value = '';
+    sectionEl.value = 'AI Systems';
+    slugEl.value = '';
+    tagsEl.value = 'engineering, reliability';
+    deskEl.value = 'techjournal Editorial Desk';
+    seriesEl.value = '';
+    summaryEl.value = '';
+    coverEl.value = '';
+    specsState = [];
+    bodyEl.value = 'Open with a clear observation—then back it with data, config snippets, and benchmarks.\n\n## 01. Findings\n\nWrite here.';
+    headingEl.textContent = 'Write & Manage Posts';
+    renderSpecsEditor();
+    updateAll();
+  }
+
+  function getBrowserDrafts() {
+    try {
+      return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveBrowserDraft(postObj) {
+    var list = getBrowserDrafts().filter(function (d) { return d.slug !== postObj.slug; });
+    list.unshift(postObj);
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function mergedPostsList() {
+    var bySlug = {};
+    hugoBuiltPosts.forEach(function (p) { bySlug[p.slug] = Object.assign({ source: 'hugo' }, p); });
+    diskPosts.forEach(function (p) { bySlug[p.slug] = Object.assign({ source: 'disk' }, p); });
+    getBrowserDrafts().forEach(function (p) {
+      if (!bySlug[p.slug]) {
+        bySlug[p.slug] = Object.assign({ source: 'browser', draft: true }, p);
+      }
+    });
+    return Object.keys(bySlug).map(function (k) { return bySlug[k]; }).sort(function (a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+  }
+
+  function renderLibrary() {
+    var q = (librarySearchEl.value || '').trim().toLowerCase();
+    var items = mergedPostsList().filter(function (p) {
+      if (libraryFilter === 'published' && p.draft) return false;
+      if (libraryFilter === 'drafts' && !p.draft) return false;
+      if (q && (p.title + ' ' + p.slug + ' ' + p.section).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      libraryListEl.innerHTML = '<div style="font-size:0.8125rem;color:var(--muted);padding:12px;">No matching posts found.</div>';
+      return;
+    }
+
+    libraryListEl.innerHTML = '';
+    var currentSlug = slugify(slugEl.value || titleEl.value);
+    items.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'library-item' + (item.slug === currentSlug ? ' active' : '');
+      var stateText = item.draft ? 'Draft' : 'Published';
+      var canDiskDelete = (writerOnline || linkedDirHandle) && item.source === 'disk';
+      var isConfirming = pendingDeleteSlug === item.slug;
+
+      card.innerHTML =
+        '<div>' +
+          '<div class="library-item-meta">' +
+            '<span>' + escapeHtml(item.section || 'Tech') + '</span>' +
+            '<span>&middot;</span>' +
+            '<span>' + escapeHtml(item.date || 'Unsaved') + '</span>' +
+            '<span>&middot;</span>' +
+            '<span>' + stateText + '</span>' +
+          '</div>' +
+          '<div class="library-item-title">' + escapeHtml(item.title || item.slug) + '</div>' +
+        '</div>' +
+        '<div class="library-item-actions">' +
+          '<button type="button" class="library-link-btn" data-act="edit">Open &amp; Edit</button>' +
+          (item.permalink ? '<a href="' + escapeHtml(item.permalink) + '" class="library-link-btn" style="color:var(--muted);">View</a>' : '') +
+          (canDiskDelete || item.source === 'browser'
+            ? '<button type="button" class="library-link-btn danger" data-act="del">' + (isConfirming ? 'Confirm Delete?' : 'Delete') + '</button>'
+            : '') +
+        '</div>';
+
+      card.querySelector('[data-act="edit"]').addEventListener('click', function () {
+        if (writerOnline) {
+          fetch(WRITER_API + '/api/posts/' + encodeURIComponent(item.slug))
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok && res.post) {
+                loadPostIntoEditor(res.post);
+              } else {
+                loadPostIntoEditor(item);
+              }
+            })
+            .catch(function () { loadPostIntoEditor(item); });
+        } else {
+          loadPostIntoEditor(item);
+        }
+        libraryEl.setAttribute('hidden', '');
+      });
+
+      var delBtn = card.querySelector('[data-act="del"]');
+      if (delBtn) {
+        delBtn.addEventListener('click', function () {
+          if (pendingDeleteSlug !== item.slug) {
+            pendingDeleteSlug = item.slug;
+            renderLibrary();
+            return;
+          }
+          pendingDeleteSlug = '';
+          deletePostBySlug(item.slug, item.source);
+        });
+      }
+
+      libraryListEl.appendChild(card);
+    });
+  }
+
+  async function refreshDiskPostsFromFolder() {
+    if (!linkedDirHandle) return;
+    try {
+      var contentDir = await linkedDirHandle.getDirectoryHandle('content', { create: true });
+      var postsDir = await contentDir.getDirectoryHandle('posts', { create: true });
+      var loaded = [];
+      for await (var entry of postsDir.values()) {
+        if (entry.kind === 'file' && entry.name.endsWith('.md')) {
+          var file = await entry.getFile();
+          var text = await file.text();
+          var parsed = parseTomlMarkdown(text);
+          var slug = parsed.slug || entry.name.replace(/\.md$/, '');
+          loaded.push(Object.assign(parsed, { slug: slug, filename: entry.name }));
+        }
+      }
+      diskPosts = loaded;
+      renderLibrary();
+    } catch (err) {
+      setStatus('Could not read linked folder: ' + escapeHtml(err.message), 'warn');
+    }
+  }
+
+  async function writeDiskPostToFolder(slug, content) {
+    var contentDir = await linkedDirHandle.getDirectoryHandle('content', { create: true });
+    var postsDir = await contentDir.getDirectoryHandle('posts', { create: true });
+    var fileHandle = await postsDir.getFileHandle(slug + '.md', { create: true });
+    var writable = await fileHandle.createWritable();
+    await writable.write(content);
+    await writable.close();
+    await refreshDiskPostsFromFolder();
+  }
+
+  async function saveImageAsset(file) {
+    var safeName = (slugify(slugEl.value || titleEl.value || 'post') + '-' + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '')).toLowerCase();
+    if (writerOnline) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          fetch(WRITER_API + '/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: safeName, dataUrl: reader.result })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.ok) resolve(res.url);
+              else reject(new Error((res && res.error) || 'Upload failed'));
+            })
+            .catch(reject);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    if (linkedDirHandle) {
+      var staticDir = await linkedDirHandle.getDirectoryHandle('static', { create: true });
+      var imgDir = await staticDir.getDirectoryHandle('images', { create: true });
+      var fileHandle = await imgDir.getFileHandle(safeName, { create: true });
+      var writable = await fileHandle.createWritable();
+      await writable.write(file);
+      await writable.close();
+      return '/images/' + safeName;
+    }
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function deletePostBySlug(slug, source) {
+    if (source === 'browser') {
+      var rem = getBrowserDrafts().filter(function (d) { return d.slug !== slug; });
+      try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(rem)); } catch (e) {}
+      renderLibrary();
+      setStatus('Removed browser draft <code>' + escapeHtml(slug) + '</code>.', 'ok');
+      return;
+    }
+    if (writerOnline) {
+      fetch(WRITER_API + '/api/posts/' + encodeURIComponent(slug), { method: 'DELETE' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok) {
+            diskPosts = diskPosts.filter(function (p) { return p.slug !== slug; });
+            renderLibrary();
+            setStatus('Deleted <code>content/posts/' + escapeHtml(slug) + '.md</code>.', 'ok');
+          }
+        });
+      return;
+    }
+    if (linkedDirHandle) {
+      linkedDirHandle.getDirectoryHandle('content').then(function (c) {
+        return c.getDirectoryHandle('posts');
+      }).then(function (p) {
+        return p.removeEntry(slug + '.md');
+      }).then(function () {
+        diskPosts = diskPosts.filter(function (p) { return p.slug !== slug; });
+        renderLibrary();
+        setStatus('Deleted <code>content/posts/' + escapeHtml(slug) + '.md</code>.', 'ok');
+      });
+    }
+  }
+
+  function refreshWriterApiPosts() {
+    fetch(WRITER_API + '/api/posts')
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok && Array.isArray(res.posts)) {
+          diskPosts = res.posts;
+          renderLibrary();
+        }
+      });
+  }
+
+  // Selection-aware graphical formatting helpers
+  function wrapSelection(token, placeholder) {
+    var start = bodyEl.selectionStart;
+    var end = bodyEl.selectionEnd;
+    var selected = bodyEl.value.slice(start, end) || placeholder || 'text';
+    var replacement = token + selected + token;
+    bodyEl.setRangeText(replacement, start, end, 'select');
+    bodyEl.focus();
+    updateAll();
+  }
+
+  function prefixLine(prefix) {
+    var start = bodyEl.selectionStart;
+    var val = bodyEl.value;
+    var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    var lineEnd = val.indexOf('\n', start);
+    if (lineEnd === -1) lineEnd = val.length;
+    var lineText = val.slice(lineStart, lineEnd);
+    var nextLine = lineText.indexOf(prefix) === 0 ? lineText.slice(prefix.length) : prefix + lineText;
+    bodyEl.setRangeText(nextLine, lineStart, lineEnd, 'end');
+    bodyEl.focus();
+    updateAll();
+  }
+
+  function insertAtCursor(snippet) {
+    var start = bodyEl.selectionStart;
+    var end = bodyEl.selectionEnd;
+    var before = start > 0 && bodyEl.value[start - 1] !== '\n' ? '\n\n' : '';
+    var after = '\n';
+    bodyEl.setRangeText(before + snippet + after, start, end, 'end');
+    bodyEl.focus();
+    updateAll();
+  }
+
+  function closePopover() {
+    popoverEl.setAttribute('hidden', '');
+    popoverEl.innerHTML = '';
+  }
+
+  function openPopover(html, onMount) {
+    popoverEl.innerHTML = html;
+    popoverEl.removeAttribute('hidden');
+    if (onMount) onMount();
+  }
+
+  document.querySelectorAll('.fmt-btn[data-wrap]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      wrapSelection(btn.getAttribute('data-wrap'), 'text');
+    });
+  });
+
+  document.querySelectorAll('.fmt-btn[data-line]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      prefixLine(btn.getAttribute('data-line'));
+    });
+  });
+
+  document.querySelectorAll('.fmt-btn[data-insert]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      insertAtCursor(btn.getAttribute('data-insert'));
+    });
+  });
+
+  document.getElementById('btn-pop-link').addEventListener('click', function () {
+    var sel = bodyEl.value.slice(bodyEl.selectionStart, bodyEl.selectionEnd) || 'Link text';
+    var postOptions = mergedPostsList().map(function (p) {
+      var target = p.permalink || ('/posts/' + (p.date || '2026').slice(0, 4) + '/' + p.slug + '/');
+      return '<option value="' + escapeHtml(target) + '" data-title="' + escapeHtml(p.title || p.slug) + '">' + escapeHtml(p.title || p.slug) + '</option>';
+    }).join('');
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Link (External URL or Existing Story)</div>' +
+      '<div class="popover-row">' +
+        '<input id="pop-link-text" type="text" placeholder="Display text" value="' + escapeHtml(sel) + '" />' +
+        '<input id="pop-link-url" type="text" placeholder="https://... or /posts/..." />' +
+        '<select id="pop-link-story"><option value="">Link to existing story...</option>' + postOptions + '</select>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn-primary" id="pop-link-ok">Insert Link</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Cancel</button>' +
+      '</div>',
+      function () {
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-link-story').addEventListener('change', function (e) {
+          var selEl = e.target;
+          var opt = selEl.options[selEl.selectedIndex];
+          if (opt && opt.value) {
+            document.getElementById('pop-link-url').value = opt.value;
+            document.getElementById('pop-link-text').value = opt.getAttribute('data-title') || opt.textContent;
+          }
+        });
+        document.getElementById('pop-link-ok').addEventListener('click', function () {
+          var t = document.getElementById('pop-link-text').value.trim() || 'link';
+          var u = document.getElementById('pop-link-url').value.trim() || 'https://';
+          insertAtCursor('[' + t + '](' + u + ')');
+          closePopover();
+        });
+      }
+    );
+  });
+
+  document.getElementById('btn-pop-image').addEventListener('click', function () {
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Image (Upload to Hugo static/images or paste URL)</div>' +
+      '<div class="popover-row">' +
+        '<input id="pop-img-url" type="text" placeholder="/images/photo.jpg or https://..." />' +
+        '<input id="pop-img-alt" type="text" placeholder="Descriptive alt caption" />' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+        '<label class="btn-secondary" style="cursor:pointer;">Choose Image File<input id="pop-img-file" type="file" accept="image/*" style="display:none;" /></label>' +
+        '<button type="button" class="btn-primary" id="pop-img-ok">Insert Image</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Cancel</button>' +
+      '</div>',
+      function () {
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-img-file').addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          saveImageAsset(f).then(function (url) {
+            document.getElementById('pop-img-url').value = url;
+            if (!document.getElementById('pop-img-alt').value) {
+              document.getElementById('pop-img-alt').value = f.name.replace(/\.[^.]+$/, '');
+            }
+          });
+        });
+        document.getElementById('pop-img-ok').addEventListener('click', function () {
+          var u = document.getElementById('pop-img-url').value.trim();
+          var a = document.getElementById('pop-img-alt').value.trim() || 'Hardware figure';
+          if (u) insertAtCursor('![' + a + '](' + u + ')');
+          closePopover();
+        });
+      }
+    );
+  });
+
+  document.getElementById('btn-pop-code').addEventListener('click', function () {
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Code Block</div>' +
+      '<div class="popover-row">' +
+        '<select id="pop-code-lang">' +
+          '<option value="bash">bash</option><option value="c">c</option><option value="rust">rust</option>' +
+          '<option value="go">go</option><option value="python">python</option><option value="nix">nix</option>' +
+          '<option value="toml">toml</option><option value="swift">swift</option><option value="diff">diff</option>' +
+        '</select>' +
+        '<input id="pop-code-file" type="text" placeholder="Optional filename (e.g. sysctl.conf)" />' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn-primary" id="pop-code-ok">Insert Code Block</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Cancel</button>' +
+      '</div>',
+      function () {
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-code-ok').addEventListener('click', function () {
+          var lang = document.getElementById('pop-code-lang').value;
+          var file = document.getElementById('pop-code-file').value.trim();
+          var info = file ? lang + ' file=' + file : lang;
+          insertAtCursor('```' + info + '\n# command or source code\n```');
+          closePopover();
+        });
+      }
+    );
+  });
+
+  document.getElementById('btn-pop-bench').addEventListener('click', function () {
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Graphical Benchmark Chart</div>' +
+      '<div class="popover-row">' +
+        '<input id="pop-b-title" type="text" value="Sustained Throughput Comparison" placeholder="Chart title" />' +
+        '<input id="pop-b-unit" type="text" value="GB/s" placeholder="Unit (ms, GB/s, W)" />' +
+        '<select id="pop-b-dir"><option value="higher">Higher is better</option><option value="lower">Lower is better</option></select>' +
+      '</div>' +
+      '<div id="pop-b-rows" style="display:flex;flex-direction:column;gap:6px;">' +
+        '<div class="spec-row-edit"><input type="text" value="System A" /><input type="text" value="11.4 | Primary test" /><button type="button" class="btn-danger" style="padding:4px 8px;">&times;</button></div>' +
+        '<div class="spec-row-edit"><input type="text" value="System B" /><input type="text" value="5.8 | Baseline" /><button type="button" class="btn-danger" style="padding:4px 8px;">&times;</button></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn-secondary" id="pop-b-add">+ Add Metric Row</button>' +
+        '<button type="button" class="btn-primary" id="pop-b-ok">Insert Benchmark</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Cancel</button>' +
+      '</div>',
+      function () {
+        var rowsWrap = document.getElementById('pop-b-rows');
+        function wireDelete(row) {
+          row.querySelector('button').addEventListener('click', function () { row.remove(); });
+        }
+        rowsWrap.querySelectorAll('.spec-row-edit').forEach(wireDelete);
+        document.getElementById('pop-b-add').addEventListener('click', function () {
+          var row = document.createElement('div');
+          row.className = 'spec-row-edit';
+          row.innerHTML = '<input type="text" placeholder="Device / Config" /><input type="text" placeholder="Value | Optional note" /><button type="button" class="btn-danger" style="padding:4px 8px;">&times;</button>';
+          wireDelete(row);
+          rowsWrap.appendChild(row);
+        });
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-b-ok').addEventListener('click', function () {
+          var bt = document.getElementById('pop-b-title').value.trim() || 'Benchmark Comparison';
+          var bu = document.getElementById('pop-b-unit').value.trim();
+          var bd = document.getElementById('pop-b-dir').value;
+          var lines = [SC_OPEN + 'benchmark title="' + bt + '" unit="' + bu + '" direction="' + bd + '"' + SC_CLOSE];
+          rowsWrap.querySelectorAll('.spec-row-edit').forEach(function (r) {
+            var ins = r.querySelectorAll('input');
+            var name = ins[0].value.trim();
+            var rest = ins[1].value.trim();
+            if (name && rest) lines.push(name + ' | ' + rest);
+          });
+          lines.push(SC_OPEN + '/benchmark' + SC_CLOSE);
+          insertAtCursor(lines.join('\n'));
+          closePopover();
+        });
+      }
+    );
+  });
+
+  document.getElementById('btn-pop-callout').addEventListener('click', function () {
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Callout Box</div>' +
+      '<div class="popover-row">' +
+        '<select id="pop-c-kind"><option value="tip">Tip</option><option value="note">Note</option><option value="warning">Warning</option></select>' +
+        '<input id="pop-c-title" type="text" value="Hardware Note" placeholder="Callout title" />' +
+        '<input id="pop-c-body" type="text" value="Key engineering observation." placeholder="Short message" />' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn-primary" id="pop-c-ok">Insert Callout</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Cancel</button>' +
+      '</div>',
+      function () {
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-c-ok').addEventListener('click', function () {
+          var k = document.getElementById('pop-c-kind').value;
+          var t = document.getElementById('pop-c-title').value.trim() || 'Note';
+          var b = document.getElementById('pop-c-body').value.trim() || 'Details here.';
+          insertAtCursor(SC_OPEN + k + ' title="' + t + '"' + SC_CLOSE + '\n' + b + '\n' + SC_OPEN + '/' + k + SC_CLOSE);
+          closePopover();
+        });
+      }
+    );
+  });
+
+  document.getElementById('btn-pop-style').addEventListener('click', function () {
+    var savedPrefs = {};
+    try { savedPrefs = JSON.parse(localStorage.getItem('kestrel-appearance-prefs') || '{}'); } catch (e) {}
+    var fontVal = savedPrefs.codeFontId || 'jetbrains';
+    var sizeVal = String(savedPrefs.codeSizePx || 13);
+    var colorVal = savedPrefs.linkColorId || 'blue';
+    var underVal = savedPrefs.linkUnderline || 'hover';
+
+    openPopover(
+      '<div style="font-size:0.75rem;font-weight:600;">Customize Code Fonts &amp; Link Style</div>' +
+      '<div class="popover-row">' +
+        '<select id="pop-s-font">' +
+          '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
+          '<option value="plex"' + (fontVal === 'plex' ? ' selected' : '') + '>IBM Plex Mono</option>' +
+          '<option value="fira"' + (fontVal === 'fira' ? ' selected' : '') + '>Fira Code</option>' +
+          '<option value="source"' + (fontVal === 'source' ? ' selected' : '') + '>Source Code Pro</option>' +
+          '<option value="system"' + (fontVal === 'system' ? ' selected' : '') + '>System SF Mono</option>' +
+        '</select>' +
+        '<select id="pop-s-size">' +
+          '<option value="12"' + (sizeVal === '12' ? ' selected' : '') + '>12px Code</option>' +
+          '<option value="13"' + (sizeVal === '13' ? ' selected' : '') + '>13px Code (Default)</option>' +
+          '<option value="14"' + (sizeVal === '14' ? ' selected' : '') + '>14px Code</option>' +
+        '</select>' +
+        '<select id="pop-s-color">' +
+          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Signal Crimson Links</option>' +
+          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Terminal Green Links</option>' +
+          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Silicon Indigo Links</option>' +
+          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Copper Amber Links</option>' +
+          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
+        '</select>' +
+        '<select id="pop-s-under">' +
+          '<option value="hover"' + (underVal === 'hover' ? ' selected' : '') + '>Underline on Hover</option>' +
+          '<option value="always"' + (underVal === 'always' ? ' selected' : '') + '>Always Underlined</option>' +
+        '</select>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;">' +
+        '<button type="button" class="btn-primary" id="pop-s-ok">Apply Style</button>' +
+        '<button type="button" class="btn-secondary" id="pop-cancel">Close</button>' +
+      '</div>',
+      function () {
+        var fontStacks = {
+          jetbrains: '"JetBrains Mono", ui-monospace, monospace',
+          plex: '"IBM Plex Mono", ui-monospace, monospace',
+          fira: '"Fira Code", ui-monospace, monospace',
+          source: '"Source Code Pro", ui-monospace, monospace',
+          system: 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        };
+        var linkColors = {
+          blue: ['#d91e4e', '#df748e'],
+          emerald: ['#0d8a5f', '#55b890'],
+          indigo: ['#4f46e5', '#8e98e6'],
+          amber: ['#c26a0a', '#d9a24b'],
+          rose: ['#0f62fe', '#6fa3e8']
+        };
+        document.getElementById('pop-cancel').addEventListener('click', closePopover);
+        document.getElementById('pop-s-ok').addEventListener('click', function () {
+          var fId = document.getElementById('pop-s-font').value;
+          var sPx = Number(document.getElementById('pop-s-size').value) || 13;
+          var cId = document.getElementById('pop-s-color').value;
+          var uMode = document.getElementById('pop-s-under').value;
+          var nextPrefs = {
+            codeFontId: fId,
+            codeFontStack: fontStacks[fId] || fontStacks.jetbrains,
+            codeSizePx: sPx,
+            linkColorId: cId,
+            linkLight: (linkColors[cId] || linkColors.blue)[0],
+            linkDark: (linkColors[cId] || linkColors.blue)[1],
+            linkUnderline: uMode
+          };
+          try { localStorage.setItem('kestrel-appearance-prefs', JSON.stringify(nextPrefs)); } catch (e) {}
+          var root = document.documentElement;
+          root.style.setProperty('--code-font', nextPrefs.codeFontStack);
+          root.style.setProperty('--code-size', nextPrefs.codeSizePx + 'px');
+          root.style.setProperty('--link-light', nextPrefs.linkLight);
+          root.style.setProperty('--link-dark', nextPrefs.linkDark);
+          root.style.setProperty('--link-decoration', uMode === 'always' ? 'underline' : 'none');
+          setStatus('Updated code font and link styling across previews &amp; articles.', 'ok');
+          closePopover();
+        });
+      }
+    );
+  });
+
+  // View mode switcher
+  document.querySelectorAll('[data-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      viewMode = btn.getAttribute('data-view');
+      document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      workspaceEl.className = 'writer-workspace' + (viewMode !== 'split' ? ' mode-' + viewMode : '');
+      editorPaneEl.hidden = viewMode === 'preview' || viewMode === 'toml';
+      previewEl.hidden = viewMode === 'write';
+      renderMarkdownPreview();
+    });
+  });
+
+  // Library drawer controls
+  document.getElementById('btn-toggle-library').addEventListener('click', function () {
+    if (libraryEl.hasAttribute('hidden')) {
+      libraryEl.removeAttribute('hidden');
+      renderLibrary();
+    } else {
+      libraryEl.setAttribute('hidden', '');
+    }
+  });
+
+  document.querySelectorAll('.library-tab[data-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      libraryFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.library-tab[data-filter]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderLibrary();
+    });
+  });
+
+  librarySearchEl.addEventListener('input', renderLibrary);
+
+  coverFileEl.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    saveImageAsset(f).then(function (url) {
+      coverEl.value = url;
+      updateAll();
+      setStatus('Cover image ready at <code>' + escapeHtml(url) + '</code>.', 'ok');
+    });
+  });
+
+  clearCoverBtn.addEventListener('click', function () {
+    coverEl.value = '';
+    updateAll();
+  });
+
+  bodyEl.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) ? Array.prototype.slice.call(e.clipboardData.items) : [];
+    var imgItem = items.find(function (it) { return it.type && it.type.indexOf('image/') === 0; });
+    if (!imgItem) return;
+    var f = imgItem.getAsFile();
+    if (!f) return;
+    e.preventDefault();
+    saveImageAsset(f).then(function (url) {
+      insertAtCursor('![Hardware figure](' + url + ')');
+      setStatus('Pasted image saved to <code>' + escapeHtml(url) + '</code>.', 'ok');
+    });
+  });
+
+  bodyEl.addEventListener('dragover', function (e) {
+    if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') !== -1) {
+      e.preventDefault();
+      bodyEl.classList.add('drag-over');
+    }
+  });
+  bodyEl.addEventListener('dragleave', function () {
+    bodyEl.classList.remove('drag-over');
+  });
+  bodyEl.addEventListener('drop', function (e) {
+    bodyEl.classList.remove('drag-over');
+    var files = (e.dataTransfer && e.dataTransfer.files) ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+    var imgs = files.filter(function (f) { return f.type && f.type.indexOf('image/') === 0; });
+    if (!imgs.length) return;
+    e.preventDefault();
+    imgs.forEach(function (f) {
+      saveImageAsset(f).then(function (url) {
+        var alt = f.name ? f.name.replace(/\.[^.]+$/, '') : 'Hardware figure';
+        insertAtCursor('![' + alt + '](' + url + ')');
+        setStatus('Dropped image saved to <code>' + escapeHtml(url) + '</code>.', 'ok');
+      });
+    });
+  });
+
+  linkFolderBtn.addEventListener('click', async function () {
+    if (!window.showDirectoryPicker) return;
+    try {
+      linkedDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      setStatus('Linked folder <strong>' + escapeHtml(linkedDirHandle.name) + '</strong>. Publishing writes directly into <code>content/posts/</code> and live-reloads Hugo.', 'ok');
+      await refreshDiskPostsFromFolder();
+    } catch (e) {}
+  });
+
+  // Keyboard shortcuts inside editor
+  bodyEl.addEventListener('keydown', function (e) {
+    if (!(e.metaKey || e.ctrlKey)) return;
+    var k = e.key.toLowerCase();
+    if (k === 'b') { e.preventDefault(); wrapSelection('**', 'bold text'); }
+    if (k === 'i') { e.preventDefault(); wrapSelection('*', 'italic text'); }
+    if (k === 'k') { e.preventDefault(); document.getElementById('btn-pop-link').click(); }
+    if (k === 's') { e.preventDefault(); saveOrPublish(true); }
+  });
+
+  titleEl.addEventListener('input', function () {
+    if (!slugManuallyEdited) slugEl.value = slugify(titleEl.value);
+    updateAll();
+  });
+  slugEl.addEventListener('input', function () { slugManuallyEdited = true; updateAll(); });
+  [sectionEl, tagsEl, deskEl, seriesEl, summaryEl, coverEl, bodyEl].forEach(function (el) {
+    el.addEventListener('input', updateAll);
+  });
+
+  document.getElementById('btn-new-post').addEventListener('click', resetBlankPost);
+
+  function downloadFile(filename, content) {
+    var blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('btn-download-md').addEventListener('click', function () {
+    var b = buildBundle(false);
+    downloadFile(b.slug + '.md', b.markdown);
+    setStatus('Downloaded <code>' + escapeHtml(b.slug) + '.md</code>. Move it into <code>content/posts/</code>.', 'ok');
+  });
+
+  document.getElementById('btn-copy-cli').addEventListener('click', function () {
+    var b = buildBundle(false);
+    var cmd = "cat << 'EOF' > content/posts/" + b.slug + ".md\n" + b.markdown + "EOF";
+    navigator.clipboard.writeText(cmd).then(function () {
+      setStatus('Copied terminal command for <code>content/posts/' + escapeHtml(b.slug) + '.md</code>.', 'ok');
+    });
+  });
+
+  async function saveOrPublish(asDraft) {
+    if (!titleEl.value.trim()) {
+      setStatus('Please enter a post title first.', 'warn');
+      return;
+    }
+    var b = buildBundle(asDraft);
+
+    if (writerOnline) {
+      try {
+        var r = await fetch(WRITER_API + '/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: b.slug, content: b.markdown })
+        });
+        var res = await r.json();
+        if (res && res.ok) {
+          var year = b.date.slice(0, 4);
+          var url = '/posts/' + year + '/' + b.slug + '/';
+          refreshWriterApiPosts();
+          setStatus((asDraft ? 'Saved draft ' : 'Published ') + '<code>' + escapeHtml(res.path) + '</code> &mdash; <a href="' + url + '" style="color:var(--accent);font-weight:600;">Open page &rarr;</a>', 'ok');
+          return;
+        }
+      } catch (e) {}
+    }
+
+    if (linkedDirHandle) {
+      try {
+        await writeDiskPostToFolder(b.slug, b.markdown);
+        var yr = b.date.slice(0, 4);
+        var postUrl = '/posts/' + yr + '/' + b.slug + '/';
+        setStatus((asDraft ? 'Saved draft ' : 'Published ') + '<code>content/posts/' + escapeHtml(b.slug) + '.md</code> &mdash; <a href="' + postUrl + '" style="color:var(--accent);font-weight:600;">Open page &rarr;</a>', 'ok');
+        return;
+      } catch (err) {
+        setStatus('Folder write failed: ' + escapeHtml(err.message), 'warn');
+        return;
+      }
+    }
+
+    if (asDraft) {
+      saveBrowserDraft({
+        slug: b.slug,
+        title: titleEl.value.trim(),
+        date: b.date,
+        draft: true,
+        section: sectionEl.value,
+        tags: tagsEl.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
+        desk: deskEl.value,
+        series: seriesEl.value,
+        summary: summaryEl.value,
+        cover: coverEl.value,
+        specs: specsState,
+        body: bodyEl.value
+      });
+      renderLibrary();
+      setStatus('Draft <code>' + escapeHtml(b.slug) + '</code> saved in browser storage (open Posts &amp; Drafts anytime, or click Download .md / Link Hugo Folder to save to disk).', 'ok');
+      return;
+    }
+
+    if (window.showSaveFilePicker) {
+      try {
+        var handle = await window.showSaveFilePicker({
+          suggestedName: b.slug + '.md',
+          types: [{ description: 'Hugo Markdown', accept: { 'text/markdown': ['.md'] } }]
+        });
+        var writable = await handle.createWritable();
+        await writable.write(b.markdown);
+        await writable.close();
+        setStatus('Saved <code>' + escapeHtml(b.slug) + '.md</code> directly to disk.', 'ok');
+        return;
+      } catch (e) {}
+    }
+    downloadFile(b.slug + '.md', b.markdown);
+    setStatus('Downloaded <code>' + escapeHtml(b.slug) + '.md</code>. Place into <code>content/posts/</code>.', 'ok');
+  }
+
+  document.getElementById('btn-save-draft').addEventListener('click', function () { saveOrPublish(true); });
+  document.getElementById('btn-publish').addEventListener('click', function () { saveOrPublish(false); });
+
+  // Initialization: detect ?edit=slug, writer.mjs, or autosaved draft
+  bodyEl.value = DEFAULT_STARTER_BODY;
+  var params = new URLSearchParams(window.location.search);
+  var editParam = params.get('edit');
+  if (editParam) {
+    var matchBuilt = hugoBuiltPosts.find(function (p) { return p.slug === editParam; });
+    if (matchBuilt) loadPostIntoEditor(matchBuilt);
+  } else {
+    try {
+      var saved = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null');
+      if (saved && (saved.title || saved.body)) {
+        specsState = Array.isArray(saved.specs) ? saved.specs : [];
+        titleEl.value = saved.title || '';
+        sectionEl.value = saved.section || 'AI Systems';
+        slugEl.value = saved.slug || '';
+        tagsEl.value = saved.tags || 'engineering, reliability';
+        deskEl.value = saved.desk || 'techjournal Editorial Desk';
+        seriesEl.value = saved.series || '';
+        summaryEl.value = saved.summary || '';
+        coverEl.value = saved.cover || '';
+        activeEditDate = saved.date || '';
+        if (saved.body) bodyEl.value = saved.body;
+        renderSpecsEditor();
+      }
+    } catch (e) {}
+  }
+
+  fetch(WRITER_API + '/api/health')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.ok) {
+        writerOnline = true;
+        setStatus('Local writer companion active (<code>writer.mjs</code>). Create, read, edit, upload images, and publish straight into <code>content/posts/</code>.', 'ok');
+        refreshWriterApiPosts();
+        if (editParam) {
+          fetch(WRITER_API + '/api/posts/' + encodeURIComponent(editParam))
+            .then(function (r) { return r.json(); })
+            .then(function (res) { if (res && res.ok && res.post) loadPostIntoEditor(res.post); });
+        }
+      }
+    })
+    .catch(function () {
+      writerOnline = false;
+      if (window.showDirectoryPicker) {
+        linkFolderBtn.style.display = 'inline-block';
+        setStatus('Running in pure local mode. Click <strong>Link Project Folder</strong> once to edit &amp; save directly inside <code>content/posts/</code>, or publish via Export / Save Picker.', '');
+      } else {
+        setStatus('Running in pure local mode. Open <strong>Posts &amp; Drafts</strong> to read/edit any story, or save via <strong>Export .md</strong>.', '');
+      }
+    });
+
+  renderSpecsEditor();
+  syncCoverThumb();
+  renderMarkdownPreview();
+  renderLibrary();
+})();
+</script>
+{{ else }}
+<section class="swiss-hero">
+  <p class="article-deck">Redirecting to <a href="{{ "/" | relURL }}">techjournal</a>...</p>
+  <meta http-equiv="refresh" content="0; url={{ "/" | relURL }}" />
+</section>
+{{ end }}
+{{ end }}

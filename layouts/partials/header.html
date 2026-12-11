@@ -1,0 +1,51 @@
+{{ $rel := .RelPermalink }}
+<header class="site-header">
+  <div class="container header-grid">
+    <a href="{{ "/" | relURL }}" class="brand">
+      <span class="brand-word">techjournal</span><span class="brand-slash" aria-hidden="true">/</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="{{ "/" | relURL }}" class="{{ if or .IsHome (eq .Section "posts") }}is-active{{ end }}">Latest</a>
+      <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if in $rel "/categories/ai-systems" }}is-active cat-ai-systems-line{{ end }}">AI Systems</a>
+      <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if in $rel "/categories/engineering" }}is-active cat-engineering-line{{ end }}">Engineering</a>
+      <a href="{{ "/categories/linux/" | relURL }}" class="{{ if in $rel "/categories/linux" }}is-active cat-linux-line{{ end }}">Linux</a>
+      <a href="{{ "/categories/silicon/" | relURL }}" class="{{ if in $rel "/categories/silicon" }}is-active cat-silicon-line{{ end }}">Silicon</a>
+      <a href="{{ "/categories/security/" | relURL }}" class="{{ if in $rel "/categories/security" }}is-active cat-security-line{{ end }}">Security</a>
+      <a href="{{ "/posts/" | relURL }}" class="{{ if eq $rel "/posts/" }}is-active{{ end }}">Archive</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="{{ "/bookmarks/" | relURL }}" class="bookmark-nav-btn {{ if in $rel "/bookmarks" }}is-active{{ end }}" aria-label="Open saved reading list">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+        <span>Bookmarks</span>
+        <span id="tj-bookmark-count" class="bookmark-count-pill" hidden>0</span>
+      </a>
+      <button type="button" id="kestrel-open-search" class="search-trigger">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <span>Search</span>
+        <kbd>&#8984;K</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="site-utility-bar">
+  <div class="container utility-grid">
+    <nav class="utility-topics" aria-label="Topic desks">
+      <a href="{{ "/" | relURL }}" class="utility-pill {{ if .IsHome }}is-active{{ end }}">All</a>
+      <a href="{{ "/categories/ai-systems/" | relURL }}" class="utility-pill {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}"><span class="u-dot dot-ai-systems"></span>AI Systems</a>
+      <a href="{{ "/categories/engineering/" | relURL }}" class="utility-pill {{ if in $rel "/categories/engineering" }}is-active{{ end }}"><span class="u-dot dot-engineering"></span>Engineering</a>
+      <a href="{{ "/categories/linux/" | relURL }}" class="utility-pill {{ if in $rel "/categories/linux" }}is-active{{ end }}"><span class="u-dot dot-linux"></span>Linux</a>
+      <a href="{{ "/categories/silicon/" | relURL }}" class="utility-pill {{ if in $rel "/categories/silicon" }}is-active{{ end }}"><span class="u-dot dot-silicon"></span>Silicon</a>
+      <a href="{{ "/categories/security/" | relURL }}" class="utility-pill {{ if in $rel "/categories/security" }}is-active{{ end }}"><span class="u-dot dot-security"></span>Security</a>
+      <a href="{{ "/categories/workflows/" | relURL }}" class="utility-pill {{ if in $rel "/categories/workflows" }}is-active{{ end }}"><span class="u-dot dot-workflows"></span>Workflows</a>
+      <a href="{{ "/bookmarks/" | relURL }}" class="utility-pill {{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
+      <a href="{{ "/about/" | relURL }}" class="utility-pill {{ if in $rel "/about" }}is-active{{ end }}">About</a>
+    </nav>
+
+    <button type="button" class="utility-theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme">
+      <span id="theme-toggle-label">Theme</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tj-beam" x1="8" y1="0" x2="56" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D91E4E" />
+      <stop offset="52%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#0E7490" />
+    </linearGradient>
+    <linearGradient id="tj-slash" x1="34" y1="20" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DF748E" />
+      <stop offset="55%" stop-color="#8E98E6" />
+      <stop offset="100%" stop-color="#54B4C7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#13151A" stroke="#2D3342" stroke-width="2" />
+  <rect x="10" y="9" width="44" height="3" rx="1.5" fill="url(#tj-beam)" />
+  <path d="M14 21H35V26.5H27.4V46H21.6V26.5H14V21Z" fill="#F4F6FA" />
+  <path d="M45.5 21H51L39.8 46H34.3L45.5 21Z" fill="url(#tj-slash)" />
+</svg>

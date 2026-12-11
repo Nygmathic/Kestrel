@@ -1,0 +1,288 @@
+{{ define "main" }}
+{{ if .IsHome }}
+  {{ $posts := where site.RegularPages "Section" "posts" }}
+  {{ if gt (len $posts) 0 }}
+    {{ $lead := index $posts 0 }}
+    {{ range $posts }}
+      {{ if eq .Params.featured "lead" }}{{ $lead = . }}{{ end }}
+    {{ end }}
+
+    {{ $secondary := slice }}
+    {{ range $posts }}
+      {{ if and (ne .RelPermalink $lead.RelPermalink) (eq .Params.featured "secondary") (lt (len $secondary) 2) }}
+        {{ $secondary = $secondary | append . }}
+      {{ end }}
+    {{ end }}
+    {{ if eq (len $secondary) 0 }}
+      {{ range $posts }}
+        {{ if and (ne .RelPermalink $lead.RelPermalink) (lt (len $secondary) 2) }}
+          {{ $secondary = $secondary | append . }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+
+    {{ $used := slice $lead.RelPermalink }}
+    {{ range $secondary }}{{ $used = $used | append .RelPermalink }}{{ end }}
+    {{ $dispatches := slice }}
+    {{ range $posts }}
+      {{ if not (in $used .RelPermalink) }}
+        {{ $dispatches = $dispatches | append . }}
+      {{ end }}
+    {{ end }}
+
+    {{ $leadCat := "Engineering" }}
+    {{ with $lead.Params.categories }}{{ $leadCat = index . 0 }}{{ end }}
+    {{ $leadSlug := "" }}
+    {{ with $lead.Params.slug }}{{ $leadSlug = . }}{{ else }}{{ with $lead.File }}{{ $leadSlug = .ContentBaseName }}{{ end }}{{ end }}
+    <section class="lead-hero-card" aria-label="Featured guide">
+      <div class="lead-top-beam" aria-hidden="true"></div>
+      <div class="lead-hero-grid">
+        <div class="lead-hero-copy">
+          <div>
+            <div class="lead-meta">
+              <span class="cat-badge cat-{{ $leadCat | urlize }}">{{ $leadCat }}</span>
+              <span aria-hidden="true">/</span>
+              <time datetime="{{ $lead.Date.Format "2006-01-02" }}">{{ $lead.Date.Format "Jan 2, 2006" }}</time>
+              <span aria-hidden="true">/</span>
+              <span>{{ $lead.ReadingTime }} min read</span>
+            </div>
+            <h1 class="lead-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
+            {{ with $lead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
+          </div>
+          <div class="lead-bottom">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Guide &rarr;</a>
+              <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $leadSlug }}"><span class="tj-bm-label">Save</span></button>
+            </div>
+            {{ with $lead.Params.tags }}
+            <span class="lead-tags">{{ delimit (first 3 .) " / " }}</span>
+            {{ end }}
+          </div>
+        </div>
+        <div class="lead-hero-media">
+          <span class="corner-tick corner-tl" aria-hidden="true"></span>
+          <span class="corner-tick corner-br" aria-hidden="true"></span>
+          {{ $leadImg := "" }}
+          {{ with $lead.Params.cover }}{{ with .image }}{{ $leadImg = . }}{{ end }}{{ end }}
+          {{ if $leadImg }}
+          <a href="{{ $lead.RelPermalink }}" class="lead-img-frame">
+            <img src="{{ $leadImg | relURL }}" alt="{{ $lead.Title }}" />
+          </a>
+          {{ else }}
+          <a href="{{ $lead.RelPermalink }}" class="lead-fallback-frame">
+            <span class="cat-badge cat-{{ $leadCat | urlize }}">techjournal &middot; {{ $leadCat }}</span>
+            <strong>{{ $lead.Title }}</strong>
+          </a>
+          {{ end }}
+        </div>
+      </div>
+    </section>
+
+    {{ if gt (len $secondary) 0 }}
+    <section class="featured-band" aria-label="Featured guides">
+      <div class="band-head">
+        <h2>Practical AI Infrastructure &amp; Isolation</h2>
+        <span>Local Compute &middot; Security</span>
+      </div>
+      <div class="featured-grid">
+        {{ range $secondary }}
+        {{ $sCat := "Engineering" }}
+        {{ with .Params.categories }}{{ $sCat = index . 0 }}{{ end }}
+        {{ $sSlug := "" }}
+        {{ with .Params.slug }}{{ $sSlug = . }}{{ else }}{{ with .File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
+        {{ $sImg := "" }}
+        {{ with .Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
+        <article class="feature-card">
+          <a href="{{ .RelPermalink }}" class="feature-img-box">
+            {{ if $sImg }}
+            <img src="{{ $sImg | relURL }}" alt="{{ .Title }}" />
+            {{ else }}
+            <span class="feature-img-fallback">{{ $sCat }}</span>
+            {{ end }}
+          </a>
+          <div class="feature-card-body">
+            <div>
+              <div class="feature-meta">
+                <span class="cat-badge cat-{{ $sCat | urlize }}"><span class="u-dot dot-{{ $sCat | urlize }}"></span>{{ $sCat }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ .ReadingTime }} min read</span>
+              </div>
+              <h3 class="feature-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+              {{ with .Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
+            </div>
+            <div class="feature-foot">
+              <a href="{{ .RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read guide &rarr;</a>
+              <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $sSlug }}"><span class="tj-bm-label">Save</span></button>
+            </div>
+          </div>
+        </article>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    {{ if gt (len $dispatches) 0 }}
+    <section class="dispatch-band" aria-label="More field guides">
+      <div class="band-head band-head-ruled">
+        <h2>Systems Hardening, Silicon &amp; Resilience</h2>
+        <span>{{ len $dispatches }} guides</span>
+      </div>
+      <div class="dispatch-list">
+        {{ range $dispatches }}
+        {{ $dCat := "Engineering" }}
+        {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
+        {{ $dSlug := "" }}
+        {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+        <article class="dispatch-row">
+          <div class="dispatch-meta">
+            <span class="u-dot dot-{{ $dCat | urlize }}"></span>
+            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            <span aria-hidden="true">/</span>
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          </div>
+          <div class="dispatch-copy">
+            <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+          </div>
+          <div class="dispatch-actions">
+            <span class="dispatch-time">{{ .ReadingTime }} min</span>
+            <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
+          </div>
+        </article>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+  {{ end }}
+
+{{ else if eq .RelPermalink "/bookmarks/" }}
+  <header class="section-header" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+    <div>
+      <div id="tj-bm-meta" class="section-kicker">Saved Reading List &middot; Browser-Local</div>
+      <h1 class="section-title">Bookmarked Guides</h1>
+      <p class="section-desc">Keep long-form field guides queued privately on this device and export any saved piece cleanly as PDF.</p>
+    </div>
+    <button type="button" id="tj-bm-clear" class="mini-action-btn" hidden>Clear Reading List</button>
+  </header>
+  <div id="tj-bookmarks-root">
+    <p class="section-desc">Loading reading list...</p>
+  </div>
+
+{{ else if eq .Kind "taxonomy" }}
+  <header class="section-header">
+    <div class="section-kicker">{{ len .Pages }} {{ if eq (len .Pages) 1 }}Topic{{ else }}Topics{{ end }} &middot; techjournal</div>
+    <h1 class="section-title">{{ .Title }}</h1>
+  </header>
+  <div class="dispatch-list">
+    {{ range .Pages }}
+    <article class="dispatch-row">
+      <div class="dispatch-meta">
+        <span class="cat-badge">{{ $.Title | singularize }}</span>
+      </div>
+      <div class="dispatch-copy">
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      </div>
+      <div class="dispatch-actions">
+        <span class="dispatch-time">{{ len .Pages }} {{ if eq (len .Pages) 1 }}guide{{ else }}guides{{ end }}</span>
+      </div>
+    </article>
+    {{ end }}
+  </div>
+
+{{ else }}
+  {{ $pages := .Pages }}
+  {{ if eq (len $pages) 0 }}
+    <article class="reading-shell">
+      <header class="article-header">
+        <div class="article-meta">
+          <span class="cat-badge">techjournal</span>
+        </div>
+        <h1>{{ .Title }}</h1>
+        {{ with .Params.summary }}<p class="article-deck">{{ . }}</p>{{ end }}
+      </header>
+      <div class="prose">
+        {{ .Content }}
+      </div>
+    </article>
+  {{ else }}
+    <header class="section-header">
+      <div class="section-kicker">{{ len $pages }} {{ if eq (len $pages) 1 }}Guide{{ else }}Guides{{ end }} &middot; techjournal</div>
+      <h1 class="section-title">{{ .Title }}</h1>
+      {{ with .Params.summary }}<p class="section-desc">{{ . }}</p>{{ end }}
+    </header>
+
+    {{ $secLead := index $pages 0 }}
+    {{ $secCat := "Engineering" }}
+    {{ with $secLead.Params.categories }}{{ $secCat = index . 0 }}{{ end }}
+    {{ $secSlug := "" }}
+    {{ with $secLead.Params.slug }}{{ $secSlug = . }}{{ else }}{{ with $secLead.File }}{{ $secSlug = .ContentBaseName }}{{ end }}{{ end }}
+    {{ $secImg := "" }}
+    {{ with $secLead.Params.cover }}{{ with .image }}{{ $secImg = . }}{{ end }}{{ end }}
+    <section class="section-lead-split">
+      <div class="lead-hero-copy">
+        <div>
+          <div class="lead-meta">
+            <span class="cat-badge cat-{{ $secCat | urlize }}">{{ $secCat }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime="{{ $secLead.Date.Format "2006-01-02" }}">{{ $secLead.Date.Format "Jan 2, 2006" }}</time>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ $secLead.ReadingTime }} min read</span>
+          </div>
+          <h2 class="section-lead-title"><a href="{{ $secLead.RelPermalink }}">{{ $secLead.Title }}</a></h2>
+          {{ with $secLead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
+        </div>
+        <div style="margin-top:20px;display:flex;align-items:center;gap:10px;">
+          <a href="{{ $secLead.RelPermalink }}" class="lead-cta">Read Guide &rarr;</a>
+          {{ if $secSlug }}
+          <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $secSlug }}"><span class="tj-bm-label">Save</span></button>
+          {{ end }}
+        </div>
+      </div>
+      <div class="lead-hero-media">
+        {{ if $secImg }}
+        <a href="{{ $secLead.RelPermalink }}" class="lead-img-frame">
+          <img src="{{ $secImg | relURL }}" alt="{{ $secLead.Title }}" />
+        </a>
+        {{ else }}
+        <a href="{{ $secLead.RelPermalink }}" class="lead-fallback-frame">
+          <span class="cat-badge cat-{{ $secCat | urlize }}">Field Bench &middot; {{ $secCat }}</span>
+          <strong>{{ $secLead.Title }}</strong>
+        </a>
+        {{ end }}
+      </div>
+    </section>
+
+    {{ $secRest := after 1 $pages }}
+    {{ if gt (len $secRest) 0 }}
+    <div class="dispatch-list">
+      {{ range $secRest }}
+      {{ $dCat := "Engineering" }}
+      {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
+      {{ $dSlug := "" }}
+      {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+      <article class="dispatch-row">
+        <div class="dispatch-meta">
+          <span class="u-dot dot-{{ $dCat | urlize }}"></span>
+          <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+          <span aria-hidden="true">&middot;</span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+        </div>
+        <div class="dispatch-copy">
+          <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+        </div>
+        <div class="dispatch-actions">
+          <span class="dispatch-time">{{ .ReadingTime }} min</span>
+          {{ if $dSlug }}
+          <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
+          {{ end }}
+        </div>
+      </article>
+      {{ end }}
+    </div>
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ end }}

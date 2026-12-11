@@ -1,0 +1,108 @@
+{{ define "main" }}
+{{ $cat := .Section | title }}
+{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+{{ $artSlug := "" }}
+{{ with .Params.slug }}{{ $artSlug = . }}{{ else }}{{ with .File }}{{ $artSlug = .ContentBaseName }}{{ end }}{{ end }}
+<div id="kestrel-read-progress" aria-hidden="true"><div id="kestrel-read-bar"></div></div>
+<article class="article-page">
+  <div class="article-top-nav">
+    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; All Guides</a>
+    <div class="article-actions-row">
+      <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
+      <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
+    </div>
+  </div>
+
+  <header class="article-header">
+    <div class="article-meta">
+      <span class="cat-badge cat-{{ $cat | urlize }}">{{ $cat }}</span>
+      <span>&middot;</span>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+      <span>&middot;</span>
+      <span>{{ .ReadingTime }} min read</span>
+    </div>
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.summary }}<p class="article-deck">{{ . }}</p>{{ end }}
+    {{ with .Params.desk }}<p class="article-desk">techjournal &middot; {{ . }}</p>{{ end }}
+  </header>
+
+  {{ with .Params.cover }}
+    {{ with .image }}
+    <figure class="article-cover">
+      <img src="{{ . | relURL }}" alt="{{ $.Params.cover.alt | default $.Title }}" />
+      {{ with $.Params.cover.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+    </figure>
+    {{ end }}
+  {{ end }}
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+
+  {{ with .Params.specs }}
+  <section class="article-specs" aria-label="Measured profile">
+    <div class="specs-head">
+      <h2>Measured Reference Profile</h2>
+      <span>{{ len . }} items</span>
+    </div>
+    <dl class="specs-grid">
+      {{ range . }}
+      <div class="specs-cell">
+        <dt>{{ .label }}</dt>
+        <dd>{{ .value }}</dd>
+      </div>
+      {{ end }}
+    </dl>
+  </section>
+  {{ end }}
+
+  <footer class="article-footer">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div class="article-footer-meta">
+        <strong>techjournal</strong>
+        {{ with .Params.tags }}
+        <span>&middot;</span>
+        <span>{{ delimit (first 4 .) " · " }}</span>
+        {{ end }}
+      </div>
+      <div class="article-actions-row">
+        <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
+        <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
+      </div>
+    </div>
+    {{ if or .NextInSection .PrevInSection }}
+    <div class="article-pager">
+      <div>
+        {{ with .NextInSection }}
+        <a href="{{ .RelPermalink }}" class="pager-link">
+          <span class="pager-dir">&larr; Newer Guide</span>
+          <strong>{{ .Title }}</strong>
+        </a>
+        {{ end }}
+      </div>
+      <div class="pager-right">
+        {{ with .PrevInSection }}
+        <a href="{{ .RelPermalink }}" class="pager-link">
+          <span class="pager-dir">Older Guide &rarr;</span>
+          <strong>{{ .Title }}</strong>
+        </a>
+        {{ end }}
+      </div>
+    </div>
+    {{ end }}
+  </footer>
+</article>
+<script>
+  (function () {
+    var bar = document.getElementById('kestrel-read-bar');
+    if (!bar) return;
+    function updateBar() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      bar.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  })();
+</script>
+{{ end }}

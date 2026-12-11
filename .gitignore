@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+public/*
+!public/favicon.svg
+!public/_redirects
+!public/_headers
+resources/
+.hugo_build.lock
+hugo-site/public/
+hugo-site/resources/
+hugo-site/.hugo_build.lock

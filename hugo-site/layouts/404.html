@@ -1,0 +1,9 @@
+{{ define "main" }}
+<section class="section-header">
+  <div class="section-kicker">404 &middot; Page Not Found</div>
+  <h1 class="section-title">That guide or route was not found.</h1>
+</section>
+<div class="prose" style="max-width: 580px;">
+  <p>Return to <a href="{{ "/" | relURL }}">Latest Guides</a>, check your <a href="{{ "/bookmarks/" | relURL }}">Bookmarks</a>, or browse the <a href="{{ "/posts/" | relURL }}">Archive</a>.</p>
+</div>
+{{ end }}

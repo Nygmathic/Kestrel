@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --kestrel-bg: #FFFFFF;
+  --kestrel-surface: #F7F7F5;
+  --kestrel-surface-alt: #EEEEEC;
+  --kestrel-ink: #181A20;
+  --kestrel-prose: #2B2E36;
+  --kestrel-muted: #616572;
+  --kestrel-accent: #D91E4E;
+  --kestrel-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --kestrel-code-size: 13px;
+  --kestrel-link-light: #D91E4E;
+  --kestrel-link-dark: #D96883;
+  --kestrel-link-decoration: none;
+}
+
+html.dark {
+  --kestrel-bg: #13151A;
+  --kestrel-surface: #191C23;
+  --kestrel-surface-alt: #1D212A;
+  --kestrel-ink: #C9D0DC;
+  --kestrel-prose: #AAB2C2;
+  --kestrel-muted: #778092;
+  --kestrel-accent: #D96883;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    background-color: var(--kestrel-bg);
+    color: var(--kestrel-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--kestrel-code-font);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.kestrel-prose-link {
+  color: var(--kestrel-link-light);
+  text-decoration: var(--kestrel-link-decoration);
+  text-underline-offset: 4px;
+}
+
+.kestrel-prose-link:hover {
+  text-decoration: underline;
+}
+
+html.dark .kestrel-prose-link {
+  color: var(--kestrel-link-dark);
+}
+
+html[data-code-line-nos="false"] .kestrel-code-lineno {
+  display: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.kestrel-futuristic-bg {
+  background-color: #FFFFFF;
+  background-image: radial-gradient(rgba(24, 26, 32, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html.dark .kestrel-futuristic-bg {
+  background-color: #13151A;
+  background-image: radial-gradient(rgba(201, 208, 220, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+

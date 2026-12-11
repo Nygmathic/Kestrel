@@ -1,0 +1,9 @@
+{{- $items := slice -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $cat := "Engineering" -}}
+  {{- with .Params.categories -}}{{ $cat = index . 0 }}{{- end -}}
+  {{- $slug := "" -}}
+  {{- with .Params.slug -}}{{- $slug = . -}}{{- else -}}{{- with .File -}}{{- $slug = .ContentBaseName -}}{{- end -}}{{- end -}}
+  {{- $items = $items | append (dict "slug" $slug "title" .Title "url" .RelPermalink "date" (.Date.Format "Jan 2, 2006") "category" $cat "readingTime" .ReadingTime "summary" (.Params.summary | default "") "tags" (.Params.tags | default slice)) -}}
+{{- end -}}
+{{- $items | jsonify -}}

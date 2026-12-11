@@ -12,7 +12,7 @@ techjournal does not require user accounts, newsletter sign-in walls, or trackin
 
 To preserve your comfort settings without a remote account server, techjournal uses standard browser storage solely on your device for:
 
-- **Theme preference** (pure white light mode or soft-contrast dark slate mode).
+- **Theme preference** (light mineral mode or obsidian dark mode).
 - **Bookmarked Reading List** (the list of guides you save to read later stays strictly local to your browser).
 - **Display preferences** if adjusted in reader settings.
 

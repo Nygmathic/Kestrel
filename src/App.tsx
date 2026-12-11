@@ -280,7 +280,7 @@ export default function App() {
   const isFocusReading = route.type === 'article' && focusMode;
 
   return (
-    <div className="min-h-screen flex flex-col kestrel-futuristic-bg text-[#181A20] dark:text-[#C9D0DC]">
+    <div className="min-h-screen flex flex-col kestrel-futuristic-bg text-[#0F1419] dark:text-[#E6EDF5]">
       {!isFocusReading && (
         <>
           <Header
@@ -365,19 +365,19 @@ export default function App() {
               onDeletePost={handleDeleteCustomPost}
             />
           ) : (
-            <div className="py-20 text-center rounded-2xl border border-black/[0.09] dark:border-white/[0.08] bg-[#F7F7F5] dark:bg-[#191C23]">
-              <h1 className="font-display text-2xl font-bold mb-2 text-[#181A20] dark:text-[#C9D0DC]">
-                Article not found
+            <div className="py-20 text-center rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620]">
+              <h1 className="font-display text-2xl font-semibold mb-2 text-[#0F1419] dark:text-[#E6EDF5]">
+                Study not found
               </h1>
-              <p className="text-sm text-[#616572] dark:text-[#AAB2C2] mb-6">
-                No published guide exists at that address.
+              <p className="text-sm text-[#5B6573] dark:text-[#7D899B] mb-6">
+                No published monograph exists at that address.
               </p>
               <button
                 type="button"
                 onClick={() => navigate({ type: 'home' })}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#D91E4E] text-[#FFFFFF] dark:bg-[#242834] dark:text-[#DF748E] dark:border dark:border-[#DF748E]/40 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-[4px] bg-[#0F1419] text-[#FAFAFB] hover:bg-[#1E40AF] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:hover:bg-[#60A5FA] cursor-pointer"
               >
-                Return to Latest
+                Return to Index
               </button>
             </div>
           ))}

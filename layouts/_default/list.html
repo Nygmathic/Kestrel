@@ -34,12 +34,13 @@
     {{ with $lead.Params.categories }}{{ $leadCat = index . 0 }}{{ end }}
     {{ $leadSlug := "" }}
     {{ with $lead.Params.slug }}{{ $leadSlug = . }}{{ else }}{{ with $lead.File }}{{ $leadSlug = .ContentBaseName }}{{ end }}{{ end }}
-    <section class="lead-hero-card" aria-label="Featured guide">
-      <div class="lead-top-beam" aria-hidden="true"></div>
+    <section class="lead-hero-card" aria-label="Featured monograph">
       <div class="lead-hero-grid">
         <div class="lead-hero-copy">
           <div>
             <div class="lead-meta">
+              <span class="index-num">01</span>
+              <span aria-hidden="true">/</span>
               <span class="cat-badge cat-{{ $leadCat | urlize }}">{{ $leadCat }}</span>
               <span aria-hidden="true">/</span>
               <time datetime="{{ $lead.Date.Format "2006-01-02" }}">{{ $lead.Date.Format "Jan 2, 2006" }}</time>
@@ -48,20 +49,28 @@
             </div>
             <h1 class="lead-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
             {{ with $lead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
+            {{ with $lead.Params.specs }}
+            <dl class="lead-specs-grid">
+              {{ range first 4 . }}
+              <div class="lead-spec-item">
+                <dt>{{ .label }}</dt>
+                <dd>{{ .value }}</dd>
+              </div>
+              {{ end }}
+            </dl>
+            {{ end }}
           </div>
           <div class="lead-bottom">
             <div style="display:flex;align-items:center;gap:10px;">
-              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Guide &rarr;</a>
+              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Monograph &rarr;</a>
               <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $leadSlug }}"><span class="tj-bm-label">Save</span></button>
             </div>
             {{ with $lead.Params.tags }}
-            <span class="lead-tags">{{ delimit (first 3 .) " / " }}</span>
+            <span class="lead-tags">{{ delimit (first 3 .) " · " }}</span>
             {{ end }}
           </div>
         </div>
         <div class="lead-hero-media">
-          <span class="corner-tick corner-tl" aria-hidden="true"></span>
-          <span class="corner-tick corner-br" aria-hidden="true"></span>
           {{ $leadImg := "" }}
           {{ with $lead.Params.cover }}{{ with .image }}{{ $leadImg = . }}{{ end }}{{ end }}
           {{ if $leadImg }}
@@ -79,23 +88,23 @@
     </section>
 
     {{ if gt (len $secondary) 0 }}
-    <section class="featured-band" aria-label="Featured guides">
+    <section class="featured-band" aria-label="Featured engineering studies">
       <div class="band-head">
-        <h2>Practical AI Infrastructure &amp; Isolation</h2>
-        <span>Local Compute &middot; Security</span>
+        <h2>Systems Architecture &amp; Empirical Benchmarks</h2>
+        <span>Verified Playbooks</span>
       </div>
       <div class="featured-grid">
-        {{ range $secondary }}
+        {{ range $sIdx, $sPage := $secondary }}
         {{ $sCat := "Engineering" }}
-        {{ with .Params.categories }}{{ $sCat = index . 0 }}{{ end }}
+        {{ with $sPage.Params.categories }}{{ $sCat = index . 0 }}{{ end }}
         {{ $sSlug := "" }}
-        {{ with .Params.slug }}{{ $sSlug = . }}{{ else }}{{ with .File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
+        {{ with $sPage.Params.slug }}{{ $sSlug = . }}{{ else }}{{ with $sPage.File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
         {{ $sImg := "" }}
-        {{ with .Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
+        {{ with $sPage.Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
         <article class="feature-card">
-          <a href="{{ .RelPermalink }}" class="feature-img-box">
+          <a href="{{ $sPage.RelPermalink }}" class="feature-img-box">
             {{ if $sImg }}
-            <img src="{{ $sImg | relURL }}" alt="{{ .Title }}" />
+            <img src="{{ $sImg | relURL }}" alt="{{ $sPage.Title }}" />
             {{ else }}
             <span class="feature-img-fallback">{{ $sCat }}</span>
             {{ end }}
@@ -103,17 +112,19 @@
           <div class="feature-card-body">
             <div>
               <div class="feature-meta">
-                <span class="cat-badge cat-{{ $sCat | urlize }}"><span class="u-dot dot-{{ $sCat | urlize }}"></span>{{ $sCat }}</span>
-                <span aria-hidden="true">&middot;</span>
-                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-                <span aria-hidden="true">&middot;</span>
-                <span>{{ .ReadingTime }} min read</span>
+                <span class="index-num">{{ printf "%02d" (add $sIdx 2) }}</span>
+                <span aria-hidden="true">/</span>
+                <span class="cat-badge cat-{{ $sCat | urlize }}">{{ $sCat }}</span>
+                <span aria-hidden="true">/</span>
+                <time datetime="{{ $sPage.Date.Format "2006-01-02" }}">{{ $sPage.Date.Format "Jan 2, 2006" }}</time>
+                <span aria-hidden="true">/</span>
+                <span>{{ $sPage.ReadingTime }} min</span>
               </div>
-              <h3 class="feature-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-              {{ with .Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
+              <h3 class="feature-title"><a href="{{ $sPage.RelPermalink }}">{{ $sPage.Title }}</a></h3>
+              {{ with $sPage.Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
             </div>
             <div class="feature-foot">
-              <a href="{{ .RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read guide &rarr;</a>
+              <a href="{{ $sPage.RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read study &rarr;</a>
               <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $sSlug }}"><span class="tj-bm-label">Save</span></button>
             </div>
           </div>
@@ -124,30 +135,31 @@
     {{ end }}
 
     {{ if gt (len $dispatches) 0 }}
-    <section class="dispatch-band" aria-label="More field guides">
+    <section class="dispatch-band" aria-label="Technical research index">
       <div class="band-head band-head-ruled">
-        <h2>Systems Hardening, Silicon &amp; Resilience</h2>
-        <span>{{ len $dispatches }} guides</span>
+        <h2>Technical Research Index</h2>
+        <span>{{ len $dispatches }} entries</span>
       </div>
       <div class="dispatch-list">
-        {{ range $dispatches }}
+        {{ range $dIdx, $dPage := $dispatches }}
         {{ $dCat := "Engineering" }}
-        {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
+        {{ with $dPage.Params.categories }}{{ $dCat = index . 0 }}{{ end }}
         {{ $dSlug := "" }}
-        {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+        {{ with $dPage.Params.slug }}{{ $dSlug = . }}{{ else }}{{ with $dPage.File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
         <article class="dispatch-row">
           <div class="dispatch-meta">
-            <span class="u-dot dot-{{ $dCat | urlize }}"></span>
-            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            <span class="index-num">{{ printf "%02d" (add $dIdx 4) }}</span>
             <span aria-hidden="true">/</span>
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime="{{ $dPage.Date.Format "2006-01-02" }}">{{ $dPage.Date.Format "Jan 2, 2006" }}</time>
           </div>
           <div class="dispatch-copy">
-            <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-            {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+            <h3><a href="{{ $dPage.RelPermalink }}">{{ $dPage.Title }}</a></h3>
+            {{ with $dPage.Params.summary }}<p>{{ . }}</p>{{ end }}
           </div>
           <div class="dispatch-actions">
-            <span class="dispatch-time">{{ .ReadingTime }} min</span>
+            <span class="dispatch-time">{{ $dPage.ReadingTime }} min</span>
             <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
           </div>
         </article>
@@ -264,7 +276,6 @@
       {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
       <article class="dispatch-row">
         <div class="dispatch-meta">
-          <span class="u-dot dot-{{ $dCat | urlize }}"></span>
           <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
           <span aria-hidden="true">&middot;</span>
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>

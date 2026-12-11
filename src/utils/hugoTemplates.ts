@@ -80,7 +80,7 @@ export const HUGO_BASEOF_HTML = `<!DOCTYPE html>
   <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fira+Code:wght@400..600&family=IBM+Plex+Mono:ital,wght@0,400..600;1,400&family=JetBrains+Mono:ital,wght@0,400..600;1,400&family=Manrope:wght@600;700;800&family=Source+Code+Pro:wght@400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400..600&family=IBM+Plex+Mono:ital,wght@0,400..600;1,400&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..600;1,400&family=Public+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ "css/swiss.css" | relURL }}" />
   <script>
     (function () {
@@ -189,11 +189,11 @@ export const HUGO_BASEOF_HTML = `<!DOCTYPE html>
           p.push('BT /' + font + ' ' + size + ' Tf ' + r + ' ' + g + ' ' + b + ' rg ' + (marginX + (xOffset || 0)) + ' ' + y.toFixed(1) + ' Td (' + pdfEsc(text) + ') Tj ET');
           y -= leading;
         }
-        pages[0].push('0.851 0.118 0.306 rg 52 758 508 2.5 re f');
-        addLine('techjournal  |  Independent Technical Field Guide', 'F2', 8.5, 0.38, 0.40, 0.45, 16);
-        addLine(pdfSanitize((docData.category || 'Guide').toUpperCase() + '  /  ' + (docData.date || '') + (docData.readingTime ? '  /  ' + docData.readingTime + ' min read' : '')), 'F2', 8.5, 0.851, 0.118, 0.306, 20);
+        pages[0].push('0.118 0.251 0.686 rg 52 758 508 1.75 re f');
+        addLine('techjournal  |  Independent Technical Monograph', 'F2', 8.5, 0.36, 0.40, 0.45, 16);
+        addLine(pdfSanitize((docData.category || 'Study').toUpperCase() + '  /  ' + (docData.date || '') + (docData.readingTime ? '  /  ' + docData.readingTime + ' min read' : '')), 'F2', 8.5, 0.118, 0.251, 0.686, 20);
         var titleLines = wrapChars(docData.title || 'Article', 50);
-        titleLines.forEach(function (tl) { addLine(tl, 'F2', 17, 0.094, 0.102, 0.125, 22); });
+        titleLines.forEach(function (tl) { addLine(tl, 'F2', 17, 0.059, 0.078, 0.098, 22); });
         y -= 4;
         if (docData.summary) {
           var sumLines = wrapChars(docData.summary, 76);
@@ -382,7 +382,7 @@ export const HUGO_BASEOF_HTML = `<!DOCTYPE html>
           }
           bmRoot.innerHTML = '<div class="dispatch-list">' + items.map(function (p) {
             return '<article class="dispatch-row">' +
-              '<div class="dispatch-meta"><span class="u-dot dot-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '"></span><span class="cat-badge cat-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '">' + String(p.category || '') + '</span><span>&middot;</span><span>' + String(p.date || '') + '</span></div>' +
+              '<div class="dispatch-meta"><span class="cat-badge cat-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '">' + String(p.category || '') + '</span><span>&middot;</span><span>' + String(p.date || '') + '</span></div>' +
               '<div class="dispatch-copy"><h3><a href="' + p.url + '">' + String(p.title || '') + '</a></h3><p>' + String(p.summary || '') + '</p></div>' +
               '<div class="dispatch-actions">' +
                 '<button type="button" class="mini-action-btn" data-pdf-slug="' + p.slug + '">PDF</button>' +
@@ -517,7 +517,7 @@ export const HUGO_HEADER_HTML = `{{ $rel := .RelPermalink }}
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
-      <a href="{{ "/" | relURL }}" class="{{ if or .IsHome (eq .Section "posts") }}is-active{{ end }}">Latest</a>
+      <a href="{{ "/" | relURL }}" class="{{ if or .IsHome (eq .Section "posts") }}is-active{{ end }}">Index</a>
       <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if in $rel "/categories/ai-systems" }}is-active cat-ai-systems-line{{ end }}">AI Systems</a>
       <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if in $rel "/categories/engineering" }}is-active cat-engineering-line{{ end }}">Engineering</a>
       <a href="{{ "/categories/linux/" | relURL }}" class="{{ if in $rel "/categories/linux" }}is-active cat-linux-line{{ end }}">Linux</a>
@@ -545,12 +545,12 @@ export const HUGO_HEADER_HTML = `{{ $rel := .RelPermalink }}
   <div class="container utility-grid">
     <nav class="utility-topics" aria-label="Topic desks">
       <a href="{{ "/" | relURL }}" class="utility-pill {{ if .IsHome }}is-active{{ end }}">All</a>
-      <a href="{{ "/categories/ai-systems/" | relURL }}" class="utility-pill {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}"><span class="u-dot dot-ai-systems"></span>AI Systems</a>
-      <a href="{{ "/categories/engineering/" | relURL }}" class="utility-pill {{ if in $rel "/categories/engineering" }}is-active{{ end }}"><span class="u-dot dot-engineering"></span>Engineering</a>
-      <a href="{{ "/categories/linux/" | relURL }}" class="utility-pill {{ if in $rel "/categories/linux" }}is-active{{ end }}"><span class="u-dot dot-linux"></span>Linux</a>
-      <a href="{{ "/categories/silicon/" | relURL }}" class="utility-pill {{ if in $rel "/categories/silicon" }}is-active{{ end }}"><span class="u-dot dot-silicon"></span>Silicon</a>
-      <a href="{{ "/categories/security/" | relURL }}" class="utility-pill {{ if in $rel "/categories/security" }}is-active{{ end }}"><span class="u-dot dot-security"></span>Security</a>
-      <a href="{{ "/categories/workflows/" | relURL }}" class="utility-pill {{ if in $rel "/categories/workflows" }}is-active{{ end }}"><span class="u-dot dot-workflows"></span>Workflows</a>
+      <a href="{{ "/categories/ai-systems/" | relURL }}" class="utility-pill {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">AI Systems</a>
+      <a href="{{ "/categories/engineering/" | relURL }}" class="utility-pill {{ if in $rel "/categories/engineering" }}is-active{{ end }}">Engineering</a>
+      <a href="{{ "/categories/linux/" | relURL }}" class="utility-pill {{ if in $rel "/categories/linux" }}is-active{{ end }}">Linux</a>
+      <a href="{{ "/categories/silicon/" | relURL }}" class="utility-pill {{ if in $rel "/categories/silicon" }}is-active{{ end }}">Silicon</a>
+      <a href="{{ "/categories/security/" | relURL }}" class="utility-pill {{ if in $rel "/categories/security" }}is-active{{ end }}">Security</a>
+      <a href="{{ "/categories/workflows/" | relURL }}" class="utility-pill {{ if in $rel "/categories/workflows" }}is-active{{ end }}">Workflows</a>
       <a href="{{ "/bookmarks/" | relURL }}" class="utility-pill {{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
       <a href="{{ "/about/" | relURL }}" class="utility-pill {{ if in $rel "/about" }}is-active{{ end }}">About</a>
     </nav>
@@ -622,12 +622,13 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
     {{ with $lead.Params.categories }}{{ $leadCat = index . 0 }}{{ end }}
     {{ $leadSlug := "" }}
     {{ with $lead.Params.slug }}{{ $leadSlug = . }}{{ else }}{{ with $lead.File }}{{ $leadSlug = .ContentBaseName }}{{ end }}{{ end }}
-    <section class="lead-hero-card" aria-label="Featured guide">
-      <div class="lead-top-beam" aria-hidden="true"></div>
+    <section class="lead-hero-card" aria-label="Featured monograph">
       <div class="lead-hero-grid">
         <div class="lead-hero-copy">
           <div>
             <div class="lead-meta">
+              <span class="index-num">01</span>
+              <span aria-hidden="true">/</span>
               <span class="cat-badge cat-{{ $leadCat | urlize }}">{{ $leadCat }}</span>
               <span aria-hidden="true">/</span>
               <time datetime="{{ $lead.Date.Format "2006-01-02" }}">{{ $lead.Date.Format "Jan 2, 2006" }}</time>
@@ -636,20 +637,28 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
             </div>
             <h1 class="lead-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
             {{ with $lead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
+            {{ with $lead.Params.specs }}
+            <dl class="lead-specs-grid">
+              {{ range first 4 . }}
+              <div class="lead-spec-item">
+                <dt>{{ .label }}</dt>
+                <dd>{{ .value }}</dd>
+              </div>
+              {{ end }}
+            </dl>
+            {{ end }}
           </div>
           <div class="lead-bottom">
             <div style="display:flex;align-items:center;gap:10px;">
-              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Guide &rarr;</a>
+              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Monograph &rarr;</a>
               <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $leadSlug }}"><span class="tj-bm-label">Save</span></button>
             </div>
             {{ with $lead.Params.tags }}
-            <span class="lead-tags">{{ delimit (first 3 .) " / " }}</span>
+            <span class="lead-tags">{{ delimit (first 3 .) " · " }}</span>
             {{ end }}
           </div>
         </div>
         <div class="lead-hero-media">
-          <span class="corner-tick corner-tl" aria-hidden="true"></span>
-          <span class="corner-tick corner-br" aria-hidden="true"></span>
           {{ $leadImg := "" }}
           {{ with $lead.Params.cover }}{{ with .image }}{{ $leadImg = . }}{{ end }}{{ end }}
           {{ if $leadImg }}
@@ -667,23 +676,23 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
     </section>
 
     {{ if gt (len $secondary) 0 }}
-    <section class="featured-band" aria-label="Featured guides">
+    <section class="featured-band" aria-label="Featured engineering studies">
       <div class="band-head">
-        <h2>Practical AI Infrastructure &amp; Isolation</h2>
-        <span>Local Compute &middot; Security</span>
+        <h2>Systems Architecture &amp; Empirical Benchmarks</h2>
+        <span>Verified Playbooks</span>
       </div>
       <div class="featured-grid">
-        {{ range $secondary }}
+        {{ range $sIdx, $sPage := $secondary }}
         {{ $sCat := "Engineering" }}
-        {{ with .Params.categories }}{{ $sCat = index . 0 }}{{ end }}
+        {{ with $sPage.Params.categories }}{{ $sCat = index . 0 }}{{ end }}
         {{ $sSlug := "" }}
-        {{ with .Params.slug }}{{ $sSlug = . }}{{ else }}{{ with .File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
+        {{ with $sPage.Params.slug }}{{ $sSlug = . }}{{ else }}{{ with $sPage.File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
         {{ $sImg := "" }}
-        {{ with .Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
+        {{ with $sPage.Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
         <article class="feature-card">
-          <a href="{{ .RelPermalink }}" class="feature-img-box">
+          <a href="{{ $sPage.RelPermalink }}" class="feature-img-box">
             {{ if $sImg }}
-            <img src="{{ $sImg | relURL }}" alt="{{ .Title }}" />
+            <img src="{{ $sImg | relURL }}" alt="{{ $sPage.Title }}" />
             {{ else }}
             <span class="feature-img-fallback">{{ $sCat }}</span>
             {{ end }}
@@ -691,17 +700,19 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
           <div class="feature-card-body">
             <div>
               <div class="feature-meta">
-                <span class="cat-badge cat-{{ $sCat | urlize }}"><span class="u-dot dot-{{ $sCat | urlize }}"></span>{{ $sCat }}</span>
-                <span aria-hidden="true">&middot;</span>
-                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-                <span aria-hidden="true">&middot;</span>
-                <span>{{ .ReadingTime }} min read</span>
+                <span class="index-num">{{ printf "%02d" (add $sIdx 2) }}</span>
+                <span aria-hidden="true">/</span>
+                <span class="cat-badge cat-{{ $sCat | urlize }}">{{ $sCat }}</span>
+                <span aria-hidden="true">/</span>
+                <time datetime="{{ $sPage.Date.Format "2006-01-02" }}">{{ $sPage.Date.Format "Jan 2, 2006" }}</time>
+                <span aria-hidden="true">/</span>
+                <span>{{ $sPage.ReadingTime }} min</span>
               </div>
-              <h3 class="feature-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-              {{ with .Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
+              <h3 class="feature-title"><a href="{{ $sPage.RelPermalink }}">{{ $sPage.Title }}</a></h3>
+              {{ with $sPage.Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
             </div>
             <div class="feature-foot">
-              <a href="{{ .RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read guide &rarr;</a>
+              <a href="{{ $sPage.RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read study &rarr;</a>
               <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $sSlug }}"><span class="tj-bm-label">Save</span></button>
             </div>
           </div>
@@ -712,30 +723,31 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
     {{ end }}
 
     {{ if gt (len $dispatches) 0 }}
-    <section class="dispatch-band" aria-label="More field guides">
+    <section class="dispatch-band" aria-label="Technical research index">
       <div class="band-head band-head-ruled">
-        <h2>Systems Hardening, Silicon &amp; Resilience</h2>
-        <span>{{ len $dispatches }} guides</span>
+        <h2>Technical Research Index</h2>
+        <span>{{ len $dispatches }} entries</span>
       </div>
       <div class="dispatch-list">
-        {{ range $dispatches }}
+        {{ range $dIdx, $dPage := $dispatches }}
         {{ $dCat := "Engineering" }}
-        {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
+        {{ with $dPage.Params.categories }}{{ $dCat = index . 0 }}{{ end }}
         {{ $dSlug := "" }}
-        {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+        {{ with $dPage.Params.slug }}{{ $dSlug = . }}{{ else }}{{ with $dPage.File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
         <article class="dispatch-row">
           <div class="dispatch-meta">
-            <span class="u-dot dot-{{ $dCat | urlize }}"></span>
-            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            <span class="index-num">{{ printf "%02d" (add $dIdx 4) }}</span>
             <span aria-hidden="true">/</span>
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime="{{ $dPage.Date.Format "2006-01-02" }}">{{ $dPage.Date.Format "Jan 2, 2006" }}</time>
           </div>
           <div class="dispatch-copy">
-            <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-            {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+            <h3><a href="{{ $dPage.RelPermalink }}">{{ $dPage.Title }}</a></h3>
+            {{ with $dPage.Params.summary }}<p>{{ . }}</p>{{ end }}
           </div>
           <div class="dispatch-actions">
-            <span class="dispatch-time">{{ .ReadingTime }} min</span>
+            <span class="dispatch-time">{{ $dPage.ReadingTime }} min</span>
             <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
           </div>
         </article>
@@ -852,7 +864,6 @@ export const HUGO_LIST_HTML = `{{ define "main" }}
       {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
       <article class="dispatch-row">
         <div class="dispatch-meta">
-          <span class="u-dot dot-{{ $dCat | urlize }}"></span>
           <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
           <span aria-hidden="true">&middot;</span>
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
@@ -884,7 +895,7 @@ export const HUGO_SINGLE_HTML = `{{ define "main" }}
 <div id="kestrel-read-progress" aria-hidden="true"><div id="kestrel-read-bar"></div></div>
 <article class="article-page">
   <div class="article-top-nav">
-    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; All Guides</a>
+    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; Research Index</a>
     <div class="article-actions-row">
       <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
       <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
@@ -894,9 +905,9 @@ export const HUGO_SINGLE_HTML = `{{ define "main" }}
   <header class="article-header">
     <div class="article-meta">
       <span class="cat-badge cat-{{ $cat | urlize }}">{{ $cat }}</span>
-      <span>&middot;</span>
+      <span>/</span>
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-      <span>&middot;</span>
+      <span>/</span>
       <span>{{ .ReadingTime }} min read</span>
     </div>
     <h1>{{ .Title }}</h1>
@@ -953,7 +964,7 @@ export const HUGO_SINGLE_HTML = `{{ define "main" }}
       <div>
         {{ with .NextInSection }}
         <a href="{{ .RelPermalink }}" class="pager-link">
-          <span class="pager-dir">&larr; Newer Guide</span>
+          <span class="pager-dir">&larr; Newer Study</span>
           <strong>{{ .Title }}</strong>
         </a>
         {{ end }}
@@ -961,7 +972,7 @@ export const HUGO_SINGLE_HTML = `{{ define "main" }}
       <div class="pager-right">
         {{ with .PrevInSection }}
         <a href="{{ .RelPermalink }}" class="pager-link">
-          <span class="pager-dir">Older Guide &rarr;</span>
+          <span class="pager-dir">Older Study &rarr;</span>
           <strong>{{ .Title }}</strong>
         </a>
         {{ end }}
@@ -1071,58 +1082,53 @@ export const HUGO_INDEX_JSON = `{{- $items := slice -}}
 `;
 
 export const HUGO_SWISS_CSS = `:root {
-  --bg: #ffffff;
-  --surface: #f7f7f5;
-  --surface-alt: #eeeeec;
-  --ink: #181a20;
-  --prose-ink: #2b2e36;
-  --muted: #616572;
-  --rule: rgba(24, 24, 29, 0.11);
-  --rule-strong: rgba(24, 24, 29, 0.22);
-  --accent: #d91e4e;
-  --accent-contrast: #ffffff;
-  --code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg: #fafafb;
+  --surface: #f4f5f7;
+  --surface-alt: #eaecef;
+  --ink: #0f1419;
+  --prose-ink: #27303a;
+  --muted: #5b6573;
+  --rule: rgba(15, 20, 25, 0.10);
+  --rule-strong: rgba(15, 20, 25, 0.22);
+  --accent: #1e40af;
+  --accent-contrast: #fafafb;
+  --code-font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --code-size: 13px;
-  --link-light: #d91e4e;
-  --link-dark: #df748e;
+  --link-light: #1e40af;
+  --link-dark: #60a5fa;
   --link-decoration: none;
-  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html.dark {
-  --bg: #13151a;
-  --surface: #191c23;
-  --surface-alt: #1d212a;
-  --ink: #c9d0dc;
-  --prose-ink: #aab2c2;
-  --muted: #778092;
-  --rule: rgba(210, 218, 232, 0.09);
-  --rule-strong: rgba(210, 218, 232, 0.2);
-  --accent: #df748e;
-  --accent-contrast: #13151a;
+  --bg: #0b0e14;
+  --surface: #111620;
+  --surface-alt: #181f2c;
+  --ink: #e6edf5;
+  --prose-ink: #b8c3d1;
+  --muted: #7d899b;
+  --rule: rgba(230, 237, 245, 0.10);
+  --rule-strong: rgba(230, 237, 245, 0.22);
+  --accent: #60a5fa;
+  --accent-contrast: #0b0e14;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(24, 26, 32, 0.065) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--ink);
   font-family: var(--font-sans);
   font-optical-sizing: auto;
-  line-height: 1.64;
-  letter-spacing: -0.005em;
+  line-height: 1.7;
+  letter-spacing: -0.004em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-html.dark body {
-  background-image: radial-gradient(rgba(201, 208, 220, 0.055) 1px, transparent 1px);
 }
 
 h1, h2, h3, .font-display {
@@ -1143,11 +1149,11 @@ h1, h2, h3, .font-display {
   top: 0;
   z-index: 30;
   border-bottom: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(18px);
+  background: rgba(250, 250, 251, 0.94);
+  backdrop-filter: blur(12px);
 }
 html.dark .site-header {
-  background: rgba(19, 21, 26, 0.88);
+  background: rgba(11, 14, 20, 0.94);
 }
 
 .header-grid {
@@ -1160,7 +1166,7 @@ html.dark .site-header {
 
 .brand {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 3px;
   text-decoration: none;
   flex-shrink: 0;
@@ -1168,16 +1174,16 @@ html.dark .site-header {
 .brand-word {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.45rem;
+  font-size: 1.48rem;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 .brand-slash {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.45rem;
+  font-size: 1.48rem;
   line-height: 1;
   color: var(--accent);
 }
@@ -1207,10 +1213,7 @@ html.dark .site-header {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: linear-gradient(90deg, #d91e4e, #4f46e5, #0e7490);
-}
-html.dark .site-nav a.is-active::after {
-  background: linear-gradient(90deg, #df748e, #8e98e6, #54b4c7);
+  background: var(--accent);
 }
 
 .header-actions {
@@ -1224,7 +1227,7 @@ html.dark .site-nav a.is-active::after {
   align-items: center;
   gap: 7px;
   padding: 6px 11px;
-  border-radius: 9px;
+  border-radius: 3px;
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--ink);
@@ -1241,7 +1244,7 @@ html.dark .site-nav a.is-active::after {
   font-family: var(--code-font);
   font-size: 0.65rem;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface-alt);
   color: var(--ink);
 }
@@ -1256,7 +1259,7 @@ html.dark .site-nav a.is-active::after {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: 3px;
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--muted);
@@ -1268,95 +1271,22 @@ html.dark .site-nav a.is-active::after {
 }
 .mini-action-btn:hover { border-color: var(--rule-strong); color: var(--ink); }
 .mini-action-btn.is-saved {
-  border-color: rgba(217, 30, 78, 0.45);
-  color: var(--accent);
-  background: rgba(217, 30, 78, 0.08);
-}
-.bookmarks-empty {
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--surface);
-  padding: 40px 28px;
-  max-width: 600px;
-}
-.bookmarks-empty h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-.bookmarks-empty p {
-  font-size: 0.9rem;
-  color: var(--prose-ink);
-}
-
-.header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.bookmark-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.bookmark-nav-btn:hover, .bookmark-nav-btn.is-active {
   border-color: var(--accent);
   color: var(--accent);
+  background: rgba(30, 64, 175, 0.08);
 }
-.bookmark-count-pill {
-  font-family: var(--code-font);
-  font-size: 0.65rem;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--surface-alt);
-  color: var(--ink);
-}
-.dispatch-actions, .article-actions-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
-}
-.mini-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.mini-action-btn:hover { border-color: var(--rule-strong); color: var(--ink); }
-.mini-action-btn.is-saved {
-  border-color: rgba(217, 30, 78, 0.45);
-  color: var(--accent);
-  background: rgba(217, 30, 78, 0.08);
+html.dark .mini-action-btn.is-saved {
+  background: rgba(96, 165, 250, 0.12);
 }
 .bookmarks-empty {
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--surface);
   padding: 40px 28px;
   max-width: 600px;
 }
 .bookmarks-empty h2 {
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 700;
   margin-bottom: 8px;
 }
@@ -1370,7 +1300,7 @@ html.dark .site-nav a.is-active::after {
   align-items: center;
   gap: 9px;
   padding: 6px 11px;
-  border-radius: 9px;
+  border-radius: 3px;
   border: 1px solid var(--rule);
   background: var(--surface);
   color: var(--ink);
@@ -1380,21 +1310,21 @@ html.dark .site-nav a.is-active::after {
   cursor: pointer;
   white-space: nowrap;
 }
-.search-trigger:hover { border-color: #4f46e5; }
+.search-trigger:hover { border-color: var(--rule-strong); }
 .search-trigger svg { color: var(--muted); }
 .search-trigger kbd {
   font-family: var(--code-font);
   font-size: 0.65rem;
   color: var(--muted);
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface-alt);
   border: 1px solid var(--rule);
 }
 
 .site-utility-bar {
   border-bottom: 1px solid var(--rule);
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 .utility-grid {
   display: flex;
@@ -1414,8 +1344,8 @@ html.dark .site-nav a.is-active::after {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
-  border-radius: 8px;
+  padding: 4px 10px;
+  border-radius: 3px;
   border: 1px solid transparent;
   font-size: 0.75rem;
   font-weight: 500;
@@ -1425,16 +1355,16 @@ html.dark .site-nav a.is-active::after {
 }
 .utility-pill:hover { color: var(--ink); }
 .utility-pill.is-active {
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
   border-color: var(--rule);
 }
 
 .utility-theme-btn {
   padding: 4px 11px;
-  border-radius: 8px;
+  border-radius: 3px;
   border: 1px solid var(--rule);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
   font-family: inherit;
   font-size: 0.75rem;
@@ -1445,50 +1375,37 @@ html.dark .site-nav a.is-active::after {
 }
 .utility-theme-btn:hover { border-color: var(--rule-strong); }
 
-/* Section Dots & Colors */
-.u-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex-shrink: 0;
-}
+/* Subdued Engineering Section Inks */
 .cat-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: var(--code-font);
+  font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
   color: var(--accent);
 }
-.cat-ai-systems, .dot-ai-systems { color: #d91e4e; }
-.dot-ai-systems { background: #d91e4e; }
-.cat-engineering, .dot-engineering { color: #4f46e5; }
-.dot-engineering { background: #4f46e5; }
-.cat-linux, .dot-linux { color: #0d8a5f; }
-.dot-linux { background: #0d8a5f; }
-.cat-silicon, .dot-silicon { color: #c26a0a; }
-.dot-silicon { background: #c26a0a; }
-.cat-security, .dot-security { color: #0e7490; }
-.dot-security { background: #0e7490; }
-.cat-workflows, .dot-workflows { color: #b82973; }
-.dot-workflows { background: #b82973; }
+.index-num {
+  font-family: var(--code-font);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cat-ai-systems { color: #1e40af; }
+.cat-engineering { color: #0f4c81; }
+.cat-linux { color: #0f766e; }
+.cat-silicon { color: #4338ca; }
+.cat-security { color: #334155; }
+.cat-workflows { color: #1d4ed8; }
 
-html.dark .cat-ai-systems { color: #df748e; }
-html.dark .dot-ai-systems { background: #df748e; }
-html.dark .cat-engineering { color: #8e98e6; }
-html.dark .dot-engineering { background: #8e98e6; }
-html.dark .cat-linux { color: #55b890; }
-html.dark .dot-linux { background: #55b890; }
-html.dark .cat-silicon { color: #d9a24b; }
-html.dark .dot-silicon { background: #d9a24b; }
-html.dark .cat-security { color: #54b4c7; }
-html.dark .dot-security { background: #54b4c7; }
-html.dark .cat-workflows { color: #d478a8; }
-html.dark .dot-workflows { background: #d478a8; }
+html.dark .cat-ai-systems { color: #60a5fa; }
+html.dark .cat-engineering { color: #7dd3fc; }
+html.dark .cat-linux { color: #5eead4; }
+html.dark .cat-silicon { color: #a5b4fc; }
+html.dark .cat-security { color: #cbd5e1; }
+html.dark .cat-workflows { color: #93c5fd; }
 
 .main-content {
   flex: 1;
@@ -1496,29 +1413,38 @@ html.dark .dot-workflows { background: #d478a8; }
   padding-bottom: 64px;
 }
 
-/* Tier 1: Futuristic Verge-Style Lead Story Card */
+/* Tier 1: Engineering Monograph Lead Feature */
 .lead-hero-card {
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  background: var(--surface);
-  padding: 36px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 28px 0 44px;
   margin-bottom: 52px;
 }
-html.dark .lead-hero-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+.lead-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
-.lead-top-beam {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #d91e4e 0%, #4f46e5 55%, #0e7490 100%);
+.lead-spec-item dt {
+  font-family: var(--code-font);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
-html.dark .lead-top-beam {
-  background: linear-gradient(90deg, #df748e 0%, #8e98e6 55%, #54b4c7 100%);
+.lead-spec-item dd {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lead-hero-grid {
@@ -1537,44 +1463,24 @@ html.dark .lead-top-beam {
   position: relative;
   grid-column: span 6;
 }
-.corner-tick {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  z-index: 2;
-  pointer-events: none;
-}
-.corner-tl {
-  top: -5px;
-  left: -5px;
-  border-top: 2px solid rgba(217, 30, 78, 0.6);
-  border-left: 2px solid rgba(217, 30, 78, 0.6);
-}
-.corner-br {
-  bottom: -5px;
-  right: -5px;
-  border-bottom: 2px solid rgba(79, 70, 229, 0.6);
-  border-right: 2px solid rgba(79, 70, 229, 0.6);
-}
-html.dark .corner-tl { border-color: rgba(223, 116, 142, 0.6); }
-html.dark .corner-br { border-color: rgba(142, 152, 230, 0.6); }
 
 .lead-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 0.75rem;
+  font-family: var(--code-font);
+  font-size: 0.72rem;
   color: var(--muted);
   margin-bottom: 18px;
   font-variant-numeric: tabular-nums;
 }
 
 .lead-title {
-  font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.022em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin-bottom: 18px;
 }
 .lead-title a { color: var(--ink); text-decoration: none; }
@@ -1582,7 +1488,7 @@ html.dark .corner-br { border-color: rgba(142, 152, 230, 0.6); }
 
 .lead-summary {
   font-size: 1.025rem;
-  line-height: 1.64;
+  line-height: 1.66;
   color: var(--prose-ink);
   margin-bottom: 24px;
 }
@@ -1600,8 +1506,8 @@ html.dark .corner-br { border-color: rgba(142, 152, 230, 0.6); }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 11px;
+  padding: 9px 18px;
+  border-radius: 3px;
   background: var(--ink);
   color: var(--bg);
   font-size: 0.75rem;
@@ -1611,15 +1517,6 @@ html.dark .corner-br { border-color: rgba(142, 152, 230, 0.6); }
   transition: background-color 0.15s ease;
 }
 .lead-cta:hover { background: var(--accent); color: var(--accent-contrast); }
-html.dark .lead-cta {
-  background: #232734;
-  color: #e2e8f2;
-  border: 1px solid rgba(142, 152, 230, 0.35);
-}
-html.dark .lead-cta:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
 
 .lead-tags {
   font-family: var(--code-font);
@@ -1631,20 +1528,20 @@ html.dark .lead-cta:hover {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 300px;
-  border-radius: 14px;
+  min-height: 310px;
+  border-radius: 2px;
   overflow: hidden;
   border: 1px solid var(--rule);
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 .lead-img-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.3s ease;
+  transition: transform 0.35s ease;
 }
-.lead-img-frame:hover img { transform: scale(1.02); }
+.lead-img-frame:hover img { transform: scale(1.015); }
 
 .lead-fallback-frame {
   display: flex;
@@ -1653,19 +1550,19 @@ html.dark .lead-cta:hover {
   height: 100%;
   min-height: 260px;
   padding: 28px;
-  border-radius: 14px;
+  border-radius: 2px;
   border: 1px solid var(--rule);
-  background: var(--surface-alt);
+  background: var(--surface);
   text-decoration: none;
   color: var(--ink);
 }
 .lead-fallback-frame strong {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: 1.45rem;
+  line-height: 1.22;
 }
 
-/* Tier 2: Featured 2-Column Hardware Grid */
+/* Tier 2: Featured 2-Column Editorial Grid */
 .featured-band {
   padding-bottom: 52px;
   border-bottom: 1px solid var(--rule);
@@ -1684,17 +1581,17 @@ html.dark .lead-cta:hover {
   margin-bottom: 0;
 }
 .band-head h2 {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 .band-head span {
   font-family: var(--code-font);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
 }
 
 .featured-grid {
@@ -1706,14 +1603,13 @@ html.dark .lead-cta:hover {
 .feature-card {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 3px;
   overflow: hidden;
   border: 1px solid var(--rule);
   background: var(--surface);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 .feature-card:hover {
-  transform: translateY(-2px);
   border-color: var(--rule-strong);
 }
 
@@ -1757,10 +1653,10 @@ html.dark .lead-cta:hover {
   margin-bottom: 10px;
 }
 .feature-title {
-  font-size: 1.325rem;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.018em;
   margin-bottom: 10px;
 }
 .feature-title a { color: var(--ink); text-decoration: none; }
@@ -1787,7 +1683,7 @@ html.dark .lead-cta:hover {
 .dispatch-list { display: flex; flex-direction: column; }
 .dispatch-row {
   display: grid;
-  grid-template-columns: 230px 1fr 110px;
+  grid-template-columns: 230px 1fr 130px;
   gap: 24px;
   padding: 22px 0;
   border-bottom: 1px solid var(--rule);
@@ -1802,10 +1698,10 @@ html.dark .lead-cta:hover {
   font-variant-numeric: tabular-nums;
 }
 .dispatch-copy h3 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.24;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   margin-bottom: 5px;
 }
 .dispatch-copy h3 a { color: var(--ink); text-decoration: none; }
@@ -1826,18 +1722,18 @@ html.dark .lead-cta:hover {
 }
 .section-kicker {
   font-family: var(--code-font);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.14em;
   color: var(--accent);
   margin-bottom: 8px;
 }
 .section-title {
   font-size: clamp(2rem, 4.2vw, 3rem);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.024em;
   margin-bottom: 10px;
 }
 .section-desc { font-size: 1rem; color: var(--prose-ink); max-width: 62ch; }
@@ -1850,10 +1746,10 @@ html.dark .lead-cta:hover {
   margin-bottom: 12px;
 }
 .section-lead-title {
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
   font-weight: 700;
   line-height: 1.14;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   margin-bottom: 14px;
 }
 .section-lead-title a { color: var(--ink); text-decoration: none; }
@@ -1877,7 +1773,7 @@ html.dark .lead-cta:hover {
 }
 
 .article-page, .reading-shell {
-  max-width: 580px;
+  max-width: 680px;
   margin: 0 auto;
 }
 .article-top-nav {
@@ -1910,57 +1806,51 @@ html.dark .lead-cta:hover {
 }
 .article-header h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.4vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.028em;
+  font-size: clamp(1.9rem, 3.5vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   margin-bottom: 14px;
 }
-.article-deck { font-family: var(--font-sans); font-size: 1.03rem; font-weight: 430; line-height: 1.58; color: var(--prose-ink); }
-.article-desk { margin-top: 14px; font-family: var(--code-font); font-size: 0.75rem; color: var(--muted); }
+.article-deck { font-family: var(--font-sans); font-size: 1.06rem; font-weight: 430; line-height: 1.64; color: var(--prose-ink); }
+.article-desk { margin-top: 14px; font-family: var(--code-font); font-size: 0.72rem; color: var(--muted); }
 
 .article-cover { margin: 0 0 36px; }
 .article-cover img {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: 4px;
   border: 1px solid var(--rule);
   display: block;
 }
-.article-cover figcaption { margin-top: 10px; font-size: 0.75rem; color: var(--muted); }
+.article-cover figcaption { margin-top: 10px; font-family: var(--code-font); font-size: 0.75rem; color: var(--muted); }
 
 .prose {
   font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 430;
-  line-height: 1.68;
-  letter-spacing: -0.004em;
-  color: #22252c;
-}
-html.dark .prose {
-  font-weight: 450;
-  letter-spacing: 0.004em;
-  color: #b4bccb;
+  font-size: 1.02rem;
+  font-weight: 420;
+  line-height: 1.72;
+  color: var(--prose-ink);
 }
 .prose h2 {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.022em;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
   color: var(--ink);
-  margin-top: 38px;
+  margin-top: 40px;
   margin-bottom: 16px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--rule);
 }
 .prose h3 {
   font-family: var(--font-display);
-  font-size: 1.09375rem;
+  font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -0.016em;
+  letter-spacing: -0.014em;
   color: var(--ink);
   margin-top: 28px;
   margin-bottom: 10px;
@@ -1982,7 +1872,7 @@ html.dark .prose a { color: var(--link-dark); }
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 18px;
   overflow-x: auto;
   margin: 24px 0;
@@ -1992,8 +1882,8 @@ html.dark .prose a { color: var(--link-dark); }
   font-size: 0.86em;
   background: var(--surface-alt);
   color: var(--ink);
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 2px 5px;
+  border-radius: 2px;
 }
 .prose pre code { background: none; padding: 0; font-size: inherit; }
 
@@ -2010,34 +1900,36 @@ html.dark .prose a { color: var(--link-dark); }
   padding: 11px 14px;
   text-align: left;
 }
-.prose th { background: var(--surface-alt); color: var(--ink); font-weight: 600; }
-.prose td { background: var(--surface); color: var(--prose-ink); }
+.prose th { background: var(--surface); color: var(--ink); font-weight: 600; }
+.prose td { background: var(--bg); color: var(--prose-ink); }
 
 .callout {
   font-family: var(--font-sans);
   border: 1px solid var(--rule);
   background: var(--surface);
-  border-radius: 14px;
+  border-radius: 4px;
   padding: 18px 20px;
   margin: 24px 0;
 }
-.callout-tip { border-color: rgba(13, 138, 95, 0.28); }
-.callout-warn { border-color: rgba(194, 106, 10, 0.35); }
 .callout-title {
   font-family: var(--code-font);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   margin-bottom: 6px;
   color: var(--accent);
 }
-.callout-tip .callout-title { color: #0d8a5f; }
-html.dark .callout-tip .callout-title { color: #55b890; }
+.callout-tip .callout-title { color: #0f766e; }
+html.dark .callout-tip .callout-title { color: #5eead4; }
+.callout-warn .callout-title { color: #b45309; }
+html.dark .callout-warn .callout-title { color: #fbbf24; }
 
 .benchmark-card {
   font-family: var(--font-sans);
   border: 1px solid var(--rule);
   background: var(--surface);
-  border-radius: 16px;
+  border-radius: 3px;
   padding: 22px;
   margin: 28px 0;
 }
@@ -2050,18 +1942,23 @@ html.dark .callout-tip .callout-title { color: #55b890; }
   border-bottom: 1px solid var(--rule);
   margin-bottom: 16px;
 }
-.benchmark-kicker { font-family: var(--code-font); font-size: 0.72rem; color: var(--muted); }
-.benchmark-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--ink); }
+.benchmark-kicker {
+  font-family: var(--code-font);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.benchmark-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; color: var(--ink); }
 .benchmark-rows { display: flex; flex-direction: column; gap: 14px; }
 .benchmark-row-top { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500; color: var(--ink); }
-.benchmark-val { font-family: var(--code-font); color: #0d8a5f; font-weight: 600; }
-html.dark .benchmark-val { color: #55b890; }
+.benchmark-val { font-family: var(--code-font); color: var(--accent); font-weight: 600; }
 .benchmark-note { font-family: var(--code-font); font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 
 .bench-bar-track {
   width: 100%;
-  height: 7px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: 2px;
   background: var(--surface-alt);
   border: 1px solid var(--rule);
   overflow: hidden;
@@ -2069,14 +1966,13 @@ html.dark .benchmark-val { color: #55b890; }
 }
 .bench-bar-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0d8a5f, #0e7490);
+  border-radius: 1px;
+  background: var(--accent);
 }
-html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7); }
 
 .article-specs {
   margin-top: 44px;
-  border-radius: 16px;
+  border-radius: 3px;
   border: 1px solid var(--rule);
   background: var(--surface);
   overflow: hidden;
@@ -2091,10 +1987,10 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
 }
 .specs-head h2 {
   font-family: var(--code-font);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   color: var(--muted);
 }
 .specs-head span {
@@ -2116,7 +2012,7 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
   font-family: var(--code-font);
   font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--muted);
   margin-bottom: 2px;
 }
@@ -2145,7 +2041,7 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
 .pager-right { text-align: right; }
 .pager-link { display: inline-flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
 .pager-dir { font-size: 0.72rem; color: var(--muted); }
-.pager-link strong { font-family: var(--font-display); font-size: 0.92rem; font-weight: 700; }
+.pager-link strong { font-family: var(--font-display); font-size: 0.96rem; font-weight: 700; }
 .pager-link:hover strong { color: var(--accent); }
 
 /* Search Modal */
@@ -2153,7 +2049,7 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(12, 14, 18, 0.56);
+  background: rgba(20, 20, 19, 0.56);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-start;
@@ -2164,9 +2060,9 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
 .search-dialog {
   width: 100%;
   max-width: 640px;
-  border-radius: 16px;
+  border-radius: 3px;
   border: 1px solid var(--rule-strong);
-  background: var(--surface);
+  background: var(--bg);
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
 }
@@ -2202,16 +2098,16 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
 }
-.search-item:hover { background: var(--surface-alt); }
+.search-item:hover { background: var(--surface); }
 .search-item-meta { display: flex; gap: 7px; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; }
-.search-item-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.search-item-title { font-family: var(--font-display); font-weight: 700; font-size: 0.98rem; color: var(--ink); }
 .search-item-sum { font-size: 0.78rem; color: var(--prose-ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search-empty { padding: 40px 20px; text-align: center; font-size: 0.875rem; color: var(--muted); }
 .search-foot {
   display: flex;
   justify-content: space-between;
   padding: 9px 16px;
-  background: var(--surface-alt);
+  background: var(--surface);
   font-family: var(--code-font);
   font-size: 0.68rem;
   color: var(--muted);
@@ -2220,45 +2116,48 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--rule);
-  background: var(--surface-alt);
+  background: var(--surface);
   padding: 28px 0;
   font-size: 0.75rem;
   color: var(--muted);
 }
 .footer-grid { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .footer-brand-line { display: inline-flex; align-items: center; gap: 8px; }
-.footer-logo { font-family: var(--font-display); font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
-.footer-slash { color: var(--accent); font-size: 0.875rem; font-weight: 800; }
+.footer-logo { font-family: var(--font-display); font-size: 0.92rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); }
+.footer-slash { color: var(--accent); font-size: 0.92rem; font-weight: 800; }
 .footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .footer-actions a { color: var(--muted); text-decoration: none; }
 .footer-actions a:hover { color: var(--ink); }
 
 .prose blockquote {
-  margin: 26px 0;
+  margin: 28px 0;
   padding: 20px 8px;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   font-family: var(--font-display);
+  font-style: normal;
   font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.38;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
   color: var(--ink);
 }
 .prose ul, .prose ol { margin: 16px 0 20px 24px; }
 .prose li { margin-bottom: 6px; }
-.prose img { max-width: 100%; border-radius: 12px; border: 1px solid var(--rule); margin: 20px 0; }
+.prose img { max-width: 100%; border-radius: 2px; border: 1px solid var(--rule); margin: 20px 0; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 28px 0; }
 
 /* Embedded Graphical Markdown Studio (/write/) */
 .hero-kicker {
   font-family: var(--code-font);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: var(--accent);
   margin-bottom: 6px;
 }
-.hero-title { font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+.hero-title { font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .writer-studio { display: flex; flex-direction: column; gap: 20px; }
 .writer-header {
   display: flex;
@@ -2275,7 +2174,7 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
   background: var(--accent);
   color: var(--accent-contrast);
   border: 1px solid var(--accent);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 8px 16px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -2287,7 +2186,7 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 3px;
   padding: 8px 14px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -2297,16 +2196,16 @@ html.dark .bench-bar-fill { background: linear-gradient(90deg, #55b890, #54b4c7)
 .btn-secondary:hover { border-color: var(--ink); }
 .btn-danger {
   background: transparent;
-  color: #b91c1c;
-  border: 1px solid rgba(185, 28, 28, 0.3);
-  border-radius: 10px;
+  color: #b45309;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  border-radius: 4px;
   padding: 8px 12px;
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
-html.dark .btn-danger { color: #e07a7a; border-color: rgba(224, 122, 122, 0.3); }
+html.dark .btn-danger { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
 
 .writer-status-bar {
   display: flex;
@@ -2316,38 +2215,38 @@ html.dark .btn-danger { color: #e07a7a; border-color: rgba(224, 122, 122, 0.3); 
   gap: 12px;
   padding: 12px 16px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--surface);
   font-size: 0.75rem;
   color: var(--muted);
 }
 .writer-status-bar strong, .writer-status-bar code { color: var(--ink); }
-.writer-status-bar.ok { border-color: rgba(13, 138, 95, 0.35); }
-.writer-status-bar.warn { border-color: rgba(194, 106, 10, 0.45); color: #c26a0a; }
-html.dark .writer-status-bar.warn { color: #d9a24b; }
+.writer-status-bar.ok { border-color: rgba(15, 118, 110, 0.45); }
+.writer-status-bar.warn { border-color: rgba(180, 83, 9, 0.45); color: #b45309; }
+html.dark .writer-status-bar.warn { color: #fbbf24; }
 
 .writer-library {
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--surface);
   padding: 18px;
 }
 .library-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
-.library-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid var(--rule); background: var(--bg); }
-.library-tab { background: transparent; border: 0; border-radius: 7px; padding: 5px 12px; font-size: 0.75rem; font-weight: 500; color: var(--muted); cursor: pointer; }
+.library-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 4px; border: 1px solid var(--rule); background: var(--bg); }
+.library-tab { background: transparent; border: 0; border-radius: 2px; padding: 5px 12px; font-size: 0.75rem; font-weight: 500; color: var(--muted); cursor: pointer; }
 .library-tab.active { background: var(--surface); color: var(--ink); font-weight: 600; }
-.library-search { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 6px 12px; font-size: 0.8125rem; min-width: 220px; }
+.library-search { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 6px 12px; font-size: 0.8125rem; min-width: 220px; }
 .library-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; max-height: 300px; overflow-y: auto; }
-.library-item { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); text-align: left; }
+.library-item { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); text-align: left; }
 .library-item.active { border-color: var(--accent); }
 .library-item-meta { font-family: var(--code-font); font-size: 0.7rem; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
 .library-item-title { font-size: 0.875rem; font-weight: 600; color: var(--ink); line-height: 1.35; }
 .library-item-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
 .library-link-btn { background: none; border: 0; padding: 0; font-size: 0.75rem; font-weight: 500; color: var(--accent); cursor: pointer; text-decoration: none; }
-.library-link-btn.danger { color: #b91c1c; }
-html.dark .library-link-btn.danger { color: #e07a7a; }
+.library-link-btn.danger { color: #b45309; }
+html.dark .library-link-btn.danger { color: #fbbf24; }
 
-.writer-meta-card { border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); padding: 18px 20px; }
+.writer-meta-card { border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); padding: 18px 20px; }
 .writer-meta-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
 .field-8 { grid-column: span 8; }
 .field-6 { grid-column: span 6; }
@@ -2357,7 +2256,7 @@ html.dark .library-link-btn.danger { color: #e07a7a; }
 .field input, .field select {
   width: 100%;
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--bg);
   color: var(--ink);
   padding: 8px 12px;
@@ -2367,7 +2266,7 @@ html.dark .library-link-btn.danger { color: #e07a7a; }
 .details-toggle { margin-top: 12px; background: none; border: 0; padding: 0; font-size: 0.75rem; font-weight: 500; color: var(--accent); cursor: pointer; }
 .specs-builder { grid-column: span 12; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
 .spec-row-edit { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
-.spec-row-edit input { border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 6px 10px; font-size: 0.8125rem; }
+.spec-row-edit input { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 6px 10px; font-size: 0.8125rem; }
 
 .writer-toolbar-bar {
   display: flex;
@@ -2377,27 +2276,27 @@ html.dark .library-link-btn.danger { color: #e07a7a; }
   gap: 10px;
   padding: 8px 12px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 4px;
   background: var(--surface);
   position: relative;
 }
 .toolbar-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .toolbar-sep { width: 1px; height: 18px; background: var(--rule); margin: 0 4px; }
-.fmt-btn { border: 1px solid transparent; background: transparent; color: var(--ink); border-radius: 8px; padding: 5px 9px; font-size: 0.75rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.fmt-btn { border: 1px solid transparent; background: transparent; color: var(--ink); border-radius: 4px; padding: 5px 9px; font-size: 0.75rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .fmt-btn:hover { background: var(--bg); border-color: var(--rule); }
 .fmt-btn.accent { color: var(--accent); }
-.writer-popover { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.writer-popover { border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .popover-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-.popover-row input, .popover-row select { border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 7px 10px; font-size: 0.8125rem; }
+.popover-row input, .popover-row select { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); padding: 7px 10px; font-size: 0.8125rem; }
 
 .writer-workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-.writer-workspace.mode-write, .writer-workspace.mode-preview, .writer-workspace.mode-toml { grid-template-columns: minmax(0, 580px); justify-content: center; }
+.writer-workspace.mode-write, .writer-workspace.mode-preview, .writer-workspace.mode-toml { grid-template-columns: minmax(0, 680px); justify-content: center; }
 .writer-textarea {
   width: 100%;
   min-height: 540px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--surface);
+  border-radius: 4px;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--code-font);
   font-size: var(--code-size);
@@ -2406,13 +2305,14 @@ html.dark .library-link-btn.danger { color: #e07a7a; }
   resize: vertical;
 }
 .writer-textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-.writer-textarea.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 30, 78, 0.2); }
-.writer-preview { border: 1px solid var(--rule); border-radius: 14px; padding: 28px; min-height: 540px; max-height: 760px; overflow-y: auto; background: var(--surface); }
-.preview-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 24px; border: 1px solid var(--rule); }
+.writer-textarea.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2); }
+.writer-preview { border: 1px solid var(--rule); border-radius: 4px; padding: 28px; min-height: 540px; max-height: 760px; overflow-y: auto; background: var(--surface); }
+.preview-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; margin-bottom: 24px; border: 1px solid var(--rule); }
 
 @media (max-width: 900px) {
-  .lead-hero-card { padding: 22px; }
+  .lead-hero-card { padding: 22px 0 32px; }
   .lead-hero-copy, .lead-hero-media { grid-column: span 12; }
+  .lead-specs-grid { grid-template-columns: 1fr; }
   .featured-grid { grid-template-columns: 1fr; }
   .dispatch-row { grid-template-columns: 1fr; gap: 8px; }
   .dispatch-time { text-align: left; }
@@ -2474,7 +2374,7 @@ techjournal does not require user accounts, newsletter sign-in walls, or trackin
 
 To preserve your comfort settings without a remote account server, techjournal uses standard browser storage solely on your device for:
 
-- **Theme preference** (pure white light mode or soft-contrast dark slate mode).
+- **Theme preference** (light mineral mode or obsidian dark mode).
 - **Bookmarked Reading List** (the list of guides you save to read later stays strictly local to your browser).
 - **Display preferences** if adjusted in reader settings.
 
@@ -2590,11 +2490,11 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
     <div id="writer-extra-details" class="writer-meta-grid" style="margin-top:16px;" hidden>
       <div class="field field-4">
         <label for="w-slug">URL Slug</label>
-        <input id="w-slug" type="text" placeholder="post-url-slug" style="font-family: 'JetBrains Mono', monospace;" />
+        <input id="w-slug" type="text" placeholder="post-url-slug" style="font-family: var(--code-font);" />
       </div>
       <div class="field field-4">
         <label for="w-tags">Tags (comma-separated)</label>
-        <input id="w-tags" type="text" value="engineering, reliability" style="font-family: 'JetBrains Mono', monospace;" />
+        <input id="w-tags" type="text" value="engineering, reliability" style="font-family: var(--code-font);" />
       </div>
       <div class="field field-4">
         <label for="w-desk">Editorial Desk / Byline</label>
@@ -2651,7 +2551,7 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
     </div>
 
     <div class="toolbar-group">
-      <span id="w-stats" style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted); margin-right:6px;">0 words</span>
+      <span id="w-stats" style="font-family:var(--code-font); font-size:0.72rem; color:var(--muted); margin-right:6px;">0 words</span>
       <div class="library-tabs">
         <button type="button" class="library-tab active" data-view="split">Split</button>
         <button type="button" class="library-tab" data-view="write">Write</button>
@@ -3028,7 +2928,7 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
           codeBuf.push(lines[i]);
           i++;
         }
-        var header = langInfo ? '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;color:var(--muted);margin-bottom:8px;">' + escapeHtml(langInfo) + '</div>' : '';
+        var header = langInfo ? '<div style="font-family:var(--code-font);font-size:0.7rem;color:var(--muted);margin-bottom:8px;">' + escapeHtml(langInfo) + '</div>' : '';
         html.push('<pre>' + header + '<code>' + escapeHtml(codeBuf.join('\\n')) + '</code></pre>');
         i++;
         continue;
@@ -3684,7 +3584,7 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
   document.getElementById('btn-pop-style').addEventListener('click', function () {
     var savedPrefs = {};
     try { savedPrefs = JSON.parse(localStorage.getItem('kestrel-appearance-prefs') || '{}'); } catch (e) {}
-    var fontVal = savedPrefs.codeFontId || 'jetbrains';
+    var fontVal = savedPrefs.codeFontId || 'plex';
     var sizeVal = String(savedPrefs.codeSizePx || 13);
     var colorVal = savedPrefs.linkColorId || 'blue';
     var underVal = savedPrefs.linkUnderline || 'hover';
@@ -3693,8 +3593,8 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
       '<div style="font-size:0.75rem;font-weight:600;">Customize Code Fonts &amp; Link Style</div>' +
       '<div class="popover-row">' +
         '<select id="pop-s-font">' +
-          '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
           '<option value="plex"' + (fontVal === 'plex' ? ' selected' : '') + '>IBM Plex Mono</option>' +
+          '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
           '<option value="fira"' + (fontVal === 'fira' ? ' selected' : '') + '>Fira Code</option>' +
           '<option value="source"' + (fontVal === 'source' ? ' selected' : '') + '>Source Code Pro</option>' +
           '<option value="system"' + (fontVal === 'system' ? ' selected' : '') + '>System SF Mono</option>' +
@@ -3705,11 +3605,11 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
           '<option value="14"' + (sizeVal === '14' ? ' selected' : '') + '>14px Code</option>' +
         '</select>' +
         '<select id="pop-s-color">' +
-          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Signal Crimson Links</option>' +
-          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Terminal Green Links</option>' +
-          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Silicon Indigo Links</option>' +
-          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Copper Amber Links</option>' +
-          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
+          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
+          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Steel Indigo Links</option>' +
+          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Lab Teal Links</option>' +
+          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Precision Amber Links</option>' +
+          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Graphite Slate Links</option>' +
         '</select>' +
         '<select id="pop-s-under">' +
           '<option value="hover"' + (underVal === 'hover' ? ' selected' : '') + '>Underline on Hover</option>' +
@@ -3722,18 +3622,18 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
       '</div>',
       function () {
         var fontStacks = {
-          jetbrains: '"JetBrains Mono", ui-monospace, monospace',
           plex: '"IBM Plex Mono", ui-monospace, monospace',
+          jetbrains: '"JetBrains Mono", ui-monospace, monospace',
           fira: '"Fira Code", ui-monospace, monospace',
           source: '"Source Code Pro", ui-monospace, monospace',
           system: 'ui-monospace, SFMono-Regular, Menlo, monospace'
         };
         var linkColors = {
-          blue: ['#d91e4e', '#df748e'],
-          emerald: ['#0d8a5f', '#55b890'],
-          indigo: ['#4f46e5', '#8e98e6'],
-          amber: ['#c26a0a', '#d9a24b'],
-          rose: ['#0f62fe', '#6fa3e8']
+          blue: ['#1e40af', '#60a5fa'],
+          indigo: ['#4338ca', '#a5b4fc'],
+          emerald: ['#0f766e', '#5eead4'],
+          amber: ['#b45309', '#fbbf24'],
+          rose: ['#334155', '#cbd5e1']
         };
         document.getElementById('pop-cancel').addEventListener('click', closePopover);
         document.getElementById('pop-s-ok').addEventListener('click', function () {
@@ -3743,7 +3643,7 @@ export const HUGO_WRITE_HTML = `{{ define "main" }}
           var uMode = document.getElementById('pop-s-under').value;
           var nextPrefs = {
             codeFontId: fId,
-            codeFontStack: fontStacks[fId] || fontStacks.jetbrains,
+            codeFontStack: fontStacks[fId] || fontStacks.plex,
             codeSizePx: sPx,
             linkColorId: cId,
             linkLight: (linkColors[cId] || linkColors.blue)[0],
@@ -4263,22 +4163,10 @@ process.on('SIGTERM', shutdown);
 `;
 
 export const HUGO_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="tj-beam" x1="8" y1="0" x2="56" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D91E4E" />
-      <stop offset="52%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#0E7490" />
-    </linearGradient>
-    <linearGradient id="tj-slash" x1="34" y1="20" x2="50" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#DF748E" />
-      <stop offset="55%" stop-color="#8E98E6" />
-      <stop offset="100%" stop-color="#54B4C7" />
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#13151A" stroke="#2D3342" stroke-width="2" />
-  <rect x="10" y="9" width="44" height="3" rx="1.5" fill="url(#tj-beam)" />
-  <path d="M14 21H35V26.5H27.4V46H21.6V26.5H14V21Z" fill="#F4F6FA" />
-  <path d="M45.5 21H51L39.8 46H34.3L45.5 21Z" fill="url(#tj-slash)" />
+  <rect x="2" y="2" width="60" height="60" rx="6" fill="#0B0E14" stroke="#1E293B" stroke-width="2" />
+  <rect x="10" y="10" width="44" height="2" fill="#1E40AF" />
+  <path d="M16 21H36V25.5H28.5V46H23.5V25.5H16V21Z" fill="#FAFAFB" />
+  <path d="M44.5 21H48.5L38.5 46H34.5L44.5 21Z" fill="#60A5FA" />
 </svg>
 `;
 
@@ -4293,12 +4181,12 @@ export function exportHugoProjectZip(
 
   const customizedSwissCss = HUGO_SWISS_CSS
     .replace(
-      '--code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '--code-font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;',
       `--code-font: ${fontOpt.stack};`
     )
     .replace('--code-size: 13px;', `--code-size: ${prefs.codeSizePx}px;`)
-    .replace('--link-light: #d91e4e;', `--link-light: ${colorOpt.light};`)
-    .replace('--link-dark: #df748e;', `--link-dark: ${colorOpt.dark};`)
+    .replace('--link-light: #1e40af;', `--link-light: ${colorOpt.light};`)
+    .replace('--link-dark: #60a5fa;', `--link-dark: ${colorOpt.dark};`)
     .replace(
       '--link-decoration: none;',
       `--link-decoration: ${prefs.linkUnderline === 'always' ? 'underline' : 'none'};`

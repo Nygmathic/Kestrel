@@ -65,11 +65,11 @@
     <div id="writer-extra-details" class="writer-meta-grid" style="margin-top:16px;" hidden>
       <div class="field field-4">
         <label for="w-slug">URL Slug</label>
-        <input id="w-slug" type="text" placeholder="post-url-slug" style="font-family: 'JetBrains Mono', monospace;" />
+        <input id="w-slug" type="text" placeholder="post-url-slug" style="font-family: var(--code-font);" />
       </div>
       <div class="field field-4">
         <label for="w-tags">Tags (comma-separated)</label>
-        <input id="w-tags" type="text" value="engineering, reliability" style="font-family: 'JetBrains Mono', monospace;" />
+        <input id="w-tags" type="text" value="engineering, reliability" style="font-family: var(--code-font);" />
       </div>
       <div class="field field-4">
         <label for="w-desk">Editorial Desk / Byline</label>
@@ -126,7 +126,7 @@
     </div>
 
     <div class="toolbar-group">
-      <span id="w-stats" style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted); margin-right:6px;">0 words</span>
+      <span id="w-stats" style="font-family:var(--code-font); font-size:0.72rem; color:var(--muted); margin-right:6px;">0 words</span>
       <div class="library-tabs">
         <button type="button" class="library-tab active" data-view="split">Split</button>
         <button type="button" class="library-tab" data-view="write">Write</button>
@@ -503,7 +503,7 @@
           codeBuf.push(lines[i]);
           i++;
         }
-        var header = langInfo ? '<div style="font-family:JetBrains Mono,monospace;font-size:0.7rem;color:var(--muted);margin-bottom:8px;">' + escapeHtml(langInfo) + '</div>' : '';
+        var header = langInfo ? '<div style="font-family:var(--code-font);font-size:0.7rem;color:var(--muted);margin-bottom:8px;">' + escapeHtml(langInfo) + '</div>' : '';
         html.push('<pre>' + header + '<code>' + escapeHtml(codeBuf.join('\n')) + '</code></pre>');
         i++;
         continue;
@@ -1159,7 +1159,7 @@
   document.getElementById('btn-pop-style').addEventListener('click', function () {
     var savedPrefs = {};
     try { savedPrefs = JSON.parse(localStorage.getItem('kestrel-appearance-prefs') || '{}'); } catch (e) {}
-    var fontVal = savedPrefs.codeFontId || 'jetbrains';
+    var fontVal = savedPrefs.codeFontId || 'plex';
     var sizeVal = String(savedPrefs.codeSizePx || 13);
     var colorVal = savedPrefs.linkColorId || 'blue';
     var underVal = savedPrefs.linkUnderline || 'hover';
@@ -1168,8 +1168,8 @@
       '<div style="font-size:0.75rem;font-weight:600;">Customize Code Fonts &amp; Link Style</div>' +
       '<div class="popover-row">' +
         '<select id="pop-s-font">' +
-          '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
           '<option value="plex"' + (fontVal === 'plex' ? ' selected' : '') + '>IBM Plex Mono</option>' +
+          '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
           '<option value="fira"' + (fontVal === 'fira' ? ' selected' : '') + '>Fira Code</option>' +
           '<option value="source"' + (fontVal === 'source' ? ' selected' : '') + '>Source Code Pro</option>' +
           '<option value="system"' + (fontVal === 'system' ? ' selected' : '') + '>System SF Mono</option>' +
@@ -1180,11 +1180,11 @@
           '<option value="14"' + (sizeVal === '14' ? ' selected' : '') + '>14px Code</option>' +
         '</select>' +
         '<select id="pop-s-color">' +
-          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Signal Crimson Links</option>' +
-          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Terminal Green Links</option>' +
-          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Silicon Indigo Links</option>' +
-          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Copper Amber Links</option>' +
-          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
+          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
+          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Steel Indigo Links</option>' +
+          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Lab Teal Links</option>' +
+          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Precision Amber Links</option>' +
+          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Graphite Slate Links</option>' +
         '</select>' +
         '<select id="pop-s-under">' +
           '<option value="hover"' + (underVal === 'hover' ? ' selected' : '') + '>Underline on Hover</option>' +
@@ -1197,18 +1197,18 @@
       '</div>',
       function () {
         var fontStacks = {
-          jetbrains: '"JetBrains Mono", ui-monospace, monospace',
           plex: '"IBM Plex Mono", ui-monospace, monospace',
+          jetbrains: '"JetBrains Mono", ui-monospace, monospace',
           fira: '"Fira Code", ui-monospace, monospace',
           source: '"Source Code Pro", ui-monospace, monospace',
           system: 'ui-monospace, SFMono-Regular, Menlo, monospace'
         };
         var linkColors = {
-          blue: ['#d91e4e', '#df748e'],
-          emerald: ['#0d8a5f', '#55b890'],
-          indigo: ['#4f46e5', '#8e98e6'],
-          amber: ['#c26a0a', '#d9a24b'],
-          rose: ['#0f62fe', '#6fa3e8']
+          blue: ['#1e40af', '#60a5fa'],
+          indigo: ['#4338ca', '#a5b4fc'],
+          emerald: ['#0f766e', '#5eead4'],
+          amber: ['#b45309', '#fbbf24'],
+          rose: ['#334155', '#cbd5e1']
         };
         document.getElementById('pop-cancel').addEventListener('click', closePopover);
         document.getElementById('pop-s-ok').addEventListener('click', function () {
@@ -1218,7 +1218,7 @@
           var uMode = document.getElementById('pop-s-under').value;
           var nextPrefs = {
             codeFontId: fId,
-            codeFontStack: fontStacks[fId] || fontStacks.jetbrains,
+            codeFontStack: fontStacks[fId] || fontStacks.plex,
             codeSizePx: sPx,
             linkColorId: cId,
             linkLight: (linkColors[cId] || linkColors.blue)[0],

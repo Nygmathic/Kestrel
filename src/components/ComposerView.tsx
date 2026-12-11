@@ -349,13 +349,13 @@ export function ComposerView({
 
   return (
     <form onSubmit={handlePublish} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-black/[0.08] dark:border-white/[0.1]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12]">
         <div>
-          <p className="text-xs font-mono font-medium text-[#0071E3] dark:text-[#38BDF8] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.14em] font-semibold text-[#1E40AF] dark:text-[#60A5FA] mb-1">
             techjournal · Author Studio
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#181A20] dark:text-[#C9D0DC]">
-            {existingPost ? 'Edit Story' : 'Write New Story'}
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0F1419] dark:text-[#E6EDF5]">
+            {existingPost ? 'Edit Study' : 'Write New Study'}
           </h1>
         </div>
 
@@ -363,7 +363,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#EEEEEC] dark:bg-[#1D212A] text-[#181A20] dark:text-[#C9D0DC] hover:border-black/20 dark:hover:border-white/25 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#0F1419]/35 dark:hover:border-[#E6EDF5]/35 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export .md</span>
@@ -372,7 +372,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => submitWithDraftFlag(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#D97706]/30 dark:border-[#FBBF24]/30 bg-[#D97706]/[0.07] dark:bg-[#FBBF24]/[0.1] text-[#B45309] dark:text-[#FBBF24] hover:border-[#D97706] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.14] bg-[#F4F5F7] dark:bg-[#111620] text-[#334155] dark:text-[#CBD5E1] hover:border-[#1E40AF] cursor-pointer"
           >
             <FileEdit className="w-3.5 h-3.5" />
             <span>Save Draft</span>
@@ -381,7 +381,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-black/[0.08] dark:border-white/[0.1] text-[#6E6E73] dark:text-[#A1A9B8] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
             <span>Cancel</span>
@@ -389,17 +389,17 @@ export function ComposerView({
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-[#0071E3] text-white hover:bg-[#0062C4] dark:bg-[#2997FF] dark:text-black dark:hover:bg-[#58AEFF] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-[4px] bg-[#1E40AF] text-[#FAFAFB] hover:bg-[#1D4ED8] dark:bg-[#60A5FA] dark:text-[#0B0E14] dark:hover:bg-[#93C5FD] transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>{existingPost && !existingPost.draft ? 'Save Changes' : 'Publish Story'}</span>
+            <span>{existingPost && !existingPost.draft ? 'Save Changes' : 'Publish Study'}</span>
           </button>
         </div>
       </div>
 
       {drafts.length > 0 && !existingPost && onSelectDraft && (
-        <div className="p-4 rounded-2xl border border-[#D97706]/25 dark:border-[#FBBF24]/25 bg-[#D97706]/[0.05] dark:bg-[#FBBF24]/[0.06] flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-mono text-[#B45309] dark:text-[#FBBF24]">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-mono text-[#1E40AF] dark:text-[#60A5FA]">
             Resume saved draft ({drafts.length}):
           </span>
           <div className="flex flex-wrap gap-2">
@@ -408,7 +408,7 @@ export function ComposerView({
                 key={d.id}
                 type="button"
                 onClick={() => onSelectDraft(d.slug)}
-                className="px-3 py-1 text-xs font-medium rounded-lg bg-white dark:bg-[#171C26] border border-black/[0.08] dark:border-white/[0.12] text-[#181A20] dark:text-[#C9D0DC] hover:border-[#0071E3] cursor-pointer"
+                className="px-3 py-1 text-xs font-medium rounded-[4px] bg-[#FAFAFB] dark:bg-[#181F2C] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer"
               >
                 {d.title}
               </button>
@@ -420,16 +420,16 @@ export function ComposerView({
       {errorMsg && (
         <div
           role="alert"
-          className="p-3.5 rounded-xl border border-red-300 dark:border-red-900 bg-red-50 dark:bg-red-950/30 text-xs font-medium text-red-700 dark:text-red-300"
+          className="p-3.5 rounded-[4px] border border-[#1E40AF]/40 dark:border-[#60A5FA]/40 bg-[#1E40AF]/[0.06] dark:bg-[#60A5FA]/[0.1] text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA]"
         >
           {errorMsg}
         </div>
       )}
 
-      <div className="p-5 sm:p-6 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-[#EEEEEC] dark:bg-[#191C23] space-y-4">
+      <div className="p-5 sm:p-6 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620] space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-8">
-            <label htmlFor="post-title" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+            <label htmlFor="post-title" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
               Title
             </label>
             <input
@@ -438,19 +438,19 @@ export function ComposerView({
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="e.g. Tuning PipeWire and Wayland on Studio Linux Workstations"
-              className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+              className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
             />
           </div>
 
           <div className="md:col-span-4">
-            <label htmlFor="post-section" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+            <label htmlFor="post-section" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
               Section
             </label>
             <select
               id="post-section"
               value={section}
               onChange={(e) => setSection(e.target.value as TopicCategory)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+              className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
             >
               {SECTIONS.map((s) => (
                 <option key={s} value={s}>
@@ -461,7 +461,7 @@ export function ComposerView({
           </div>
 
           <div className="md:col-span-12">
-            <label htmlFor="post-summary" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+            <label htmlFor="post-summary" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
               Summary
             </label>
             <input
@@ -470,7 +470,7 @@ export function ComposerView({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="One-sentence summary shown on the front page and RSS feed."
-              className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+              className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
             />
           </div>
         </div>
@@ -478,15 +478,15 @@ export function ComposerView({
         <button
           type="button"
           onClick={() => setShowDetails((prev) => !prev)}
-          className="text-xs font-medium text-[#0071E3] dark:text-[#38BDF8] hover:underline cursor-pointer"
+          className="text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline cursor-pointer"
         >
           {showDetails ? 'Hide post details, cover image & specs ↑' : 'Show post details, cover image & specs ↓'}
         </button>
 
         {showDetails && (
-          <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="pt-4 border-t border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08] grid grid-cols-1 md:grid-cols-12 gap-4">
             <div className="md:col-span-4">
-              <label htmlFor="post-desk" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-desk" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Editorial Desk / Byline
               </label>
               <input
@@ -495,12 +495,12 @@ export function ComposerView({
                 value={desk}
                 onChange={(e) => setDesk(e.target.value)}
                 placeholder="Linux Systems Team"
-                className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="post-kind" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-kind" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Article Kind
               </label>
               <input
@@ -509,12 +509,12 @@ export function ComposerView({
                 value={kind}
                 onChange={(e) => setKind(e.target.value)}
                 placeholder="Lab Review / Tuning Guide"
-                className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="post-slug" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-slug" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Slug
               </label>
               <input
@@ -526,12 +526,12 @@ export function ComposerView({
                   setSlug(e.target.value);
                 }}
                 placeholder="pipewire-wayland-studio-linux"
-                className="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                className="w-full px-3.5 py-2 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="post-tags" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-tags" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Tags (comma-separated)
               </label>
               <input
@@ -540,12 +540,12 @@ export function ComposerView({
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="linux, pipewire, benchmark"
-                className="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                className="w-full px-3.5 py-2 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="post-series" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-series" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Series (optional)
               </label>
               <input
@@ -554,12 +554,12 @@ export function ComposerView({
                 value={series}
                 onChange={(e) => setSeries(e.target.value)}
                 placeholder="Daily Desk Hardware"
-                className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                className="w-full px-3.5 py-2 text-sm rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="post-cover" className="block text-xs font-medium text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">
+              <label htmlFor="post-cover" className="block text-xs font-medium text-[#5B6573] dark:text-[#7D899B] mb-1.5">
                 Cover Image URL or Upload
               </label>
               <div className="flex items-center gap-2">
@@ -569,10 +569,10 @@ export function ComposerView({
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
                   placeholder="/src/assets/images/..."
-                  className="flex-1 min-w-0 px-3 py-2 text-xs font-mono rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                  className="flex-1 min-w-0 px-3 py-2 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA]"
                 />
-                <label className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC] hover:border-[#0071E3] cursor-pointer shrink-0">
-                  <ImagePlus className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#38BDF8]" />
+                <label className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer shrink-0">
+                  <ImagePlus className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" />
                   <span>Upload</span>
                   <input type="file" accept="image/*" onChange={handleLocalImageSelect} className="sr-only" />
                 </label>
@@ -581,28 +581,28 @@ export function ComposerView({
                     type="button"
                     onClick={() => setCoverImage('')}
                     aria-label="Remove cover image"
-                    className="p-2 text-xs rounded-xl border border-black/[0.08] dark:border-white/[0.1] text-[#6E6E73] hover:text-red-500 cursor-pointer shrink-0"
+                    className="p-2 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] text-[#5B6573] hover:text-red-500 cursor-pointer shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {coverImage && (
-                <div className="mt-2 aspect-[16/9] w-40 overflow-hidden rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23]">
+                <div className="mt-2 aspect-[16/9] w-40 overflow-hidden rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]">
                   <img src={coverImage} alt="Cover preview" className="w-full h-full object-cover" />
                 </div>
               )}
             </div>
 
-            <div className="md:col-span-12 pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3">
+            <div className="md:col-span-12 pt-3 border-t border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[#6E6E73] dark:text-[#A1A9B8]">
+                <span className="text-xs font-mono font-medium text-[#5B6573] dark:text-[#7D899B]">
                   Tested Hardware Specs (optional)
                 </span>
                 <button
                   type="button"
                   onClick={() => setSpecs((prev) => [...prev, { label: '', value: '' }])}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0071E3] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Spec Row</span>
@@ -620,7 +620,7 @@ export function ComposerView({
                         )
                       }
                       placeholder="Label (e.g. Kernel)"
-                      className="w-1/3 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC]"
+                      className="w-1/3 px-2.5 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5]"
                     />
                     <input
                       type="text"
@@ -631,13 +631,13 @@ export function ComposerView({
                         )
                       }
                       placeholder="Value (e.g. Linux 6.12)"
-                      className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] text-[#181A20] dark:text-[#C9D0DC]"
+                      className="flex-1 px-2.5 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5]"
                     />
                     <button
                       type="button"
                       onClick={() => setSpecs((prev) => prev.filter((_, i) => i !== idx))}
                       aria-label="Remove spec row"
-                      className="p-1.5 text-[#6E6E73] hover:text-red-500 cursor-pointer"
+                      className="p-1.5 text-[#5B6573] hover:text-red-500 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -650,13 +650,13 @@ export function ComposerView({
       </div>
 
       {/* Graphical Formatting Toolbar */}
-      <div className="p-2 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#EEEEEC] dark:bg-[#1D212A] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-2 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#EAECEF] dark:bg-[#181F2C] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             title="Bold (Ctrl/Cmd+B)"
             onClick={() => wrapSelection('**', 'bold text')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Bold className="w-3.5 h-3.5" />
           </button>
@@ -664,7 +664,7 @@ export function ComposerView({
             type="button"
             title="Italic (Ctrl/Cmd+I)"
             onClick={() => wrapSelection('*', 'italic text')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Italic className="w-3.5 h-3.5" />
           </button>
@@ -672,7 +672,7 @@ export function ComposerView({
             type="button"
             title="Heading 2"
             onClick={() => toggleLinePrefix('## ')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Heading2 className="w-3.5 h-3.5" />
           </button>
@@ -680,18 +680,18 @@ export function ComposerView({
             type="button"
             title="Heading 3"
             onClick={() => toggleLinePrefix('### ')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Heading3 className="w-3.5 h-3.5" />
           </button>
 
-          <span aria-hidden="true" className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.1] mx-1" />
+          <span aria-hidden="true" className="w-px h-4 bg-[#0F1419]/[0.12] dark:bg-[#E6EDF5]/[0.12] mx-1" />
 
           <button
             type="button"
             title="Bullet List"
             onClick={() => toggleLinePrefix('- ')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <List className="w-3.5 h-3.5" />
           </button>
@@ -699,7 +699,7 @@ export function ComposerView({
             type="button"
             title="Numbered List"
             onClick={() => toggleLinePrefix('1. ')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <ListOrdered className="w-3.5 h-3.5" />
           </button>
@@ -707,7 +707,7 @@ export function ComposerView({
             type="button"
             title="Blockquote"
             onClick={() => toggleLinePrefix('> ')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <MessageSquareQuote className="w-3.5 h-3.5" />
           </button>
@@ -715,12 +715,12 @@ export function ComposerView({
             type="button"
             title="Inline Code"
             onClick={() => wrapSelection('`', 'code')}
-            className="p-2 rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="p-2 rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Code2 className="w-3.5 h-3.5" />
           </button>
 
-          <span aria-hidden="true" className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.1] mx-1" />
+          <span aria-hidden="true" className="w-px h-4 bg-[#0F1419]/[0.12] dark:bg-[#E6EDF5]/[0.12] mx-1" />
 
           <button
             type="button"
@@ -732,10 +732,10 @@ export function ComposerView({
               }
               setActivePopover((p) => (p === 'link' ? null : 'link'));
             }}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] cursor-pointer ${
               activePopover === 'link'
-                ? 'bg-white dark:bg-[#1E2532] text-[#0071E3] dark:text-[#38BDF8]'
-                : 'text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532]'
+                ? 'bg-[#FAFAFB] dark:bg-[#111620] text-[#1E40AF] dark:text-[#60A5FA]'
+                : 'text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620]'
             }`}
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -745,10 +745,10 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => setActivePopover((p) => (p === 'image' ? null : 'image'))}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] cursor-pointer ${
               activePopover === 'image'
-                ? 'bg-white dark:bg-[#1E2532] text-[#0071E3] dark:text-[#38BDF8]'
-                : 'text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532]'
+                ? 'bg-[#FAFAFB] dark:bg-[#111620] text-[#1E40AF] dark:text-[#60A5FA]'
+                : 'text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620]'
             }`}
           >
             <ImagePlus className="w-3.5 h-3.5" />
@@ -758,7 +758,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => setActivePopover((p) => (p === 'code' ? null : 'code'))}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Terminal className="w-3.5 h-3.5" />
             <span>Code Block</span>
@@ -767,7 +767,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => setActivePopover((p) => (p === 'benchmark' ? null : 'benchmark'))}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#059669] dark:text-[#34D399] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] text-[#0F766E] dark:text-[#5EEAD4] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <BarChart3 className="w-3.5 h-3.5" />
             <span>Benchmark</span>
@@ -776,7 +776,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => setActivePopover((p) => (p === 'callout' ? null : 'callout'))}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-medium rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             Tip Box
           </button>
@@ -788,21 +788,21 @@ export function ComposerView({
                 '| Metric | System A | System B |\n| :--- | :--- | :--- |\n| Refresh Rate | 60 Hz | 120 Hz LTPO |'
               )
             }
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#181A20] dark:text-[#C9D0DC] hover:bg-white dark:hover:bg-[#1E2532] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] text-[#0F1419] dark:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620] cursor-pointer"
           >
             <Table2 className="w-3.5 h-3.5" />
             <span>Table</span>
           </button>
 
-          <span aria-hidden="true" className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.1] mx-1" />
+          <span aria-hidden="true" className="w-px h-4 bg-[#0F1419]/[0.12] dark:bg-[#E6EDF5]/[0.12] mx-1" />
 
           <button
             type="button"
             onClick={() => setActivePopover((p) => (p === 'style' ? null : 'style'))}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] cursor-pointer ${
               activePopover === 'style'
-                ? 'bg-white dark:bg-[#1E2532] text-[#0071E3] dark:text-[#38BDF8]'
-                : 'text-[#6E6E73] dark:text-[#A1A9B8] hover:text-[#1D1D1F] dark:hover:text-white hover:bg-white dark:hover:bg-[#1E2532]'
+                ? 'bg-[#FAFAFB] dark:bg-[#111620] text-[#1E40AF] dark:text-[#60A5FA]'
+                : 'text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] hover:bg-[#FAFAFB] dark:hover:bg-[#111620]'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -811,19 +811,19 @@ export function ComposerView({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-[#6E6E73] dark:text-[#8E95A2] tabular-nums">
+          <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
             {wordCount} words · {readTime} min
           </span>
-          <div className="inline-flex p-0.5 rounded-xl bg-white dark:bg-[#0E131B] border border-black/[0.06] dark:border-white/[0.08]">
+          <div className="inline-flex p-0.5 rounded-[4px] bg-[#FAFAFB] dark:bg-[#0B0E14] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]">
             {(['split', 'write', 'preview', 'toml'] as ComposerViewMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-lg capitalize cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-[3px] capitalize cursor-pointer ${
                   viewMode === mode
-                    ? 'bg-[#F5F6F8] dark:bg-[#1E2532] text-[#181A20] dark:text-[#C9D0DC]'
-                    : 'text-[#6E6E73] dark:text-[#8E95A2]'
+                    ? 'bg-[#EAECEF] dark:bg-[#181F2C] text-[#0F1419] dark:text-[#E6EDF5]'
+                    : 'text-[#5B6573] dark:text-[#7D899B]'
                 }`}
               >
                 {mode === 'toml' ? 'TOML' : mode}
@@ -835,21 +835,21 @@ export function ComposerView({
 
       {/* Graphical Popovers */}
       {activePopover === 'link' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] space-y-3">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <input
               type="text"
               value={linkLabel}
               onChange={(e) => setLinkLabel(e.target.value)}
               placeholder="Link text"
-              className="flex-1 min-w-[160px] px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="flex-1 min-w-[160px] px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             <input
               type="text"
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://... or #/posts/..."
-              className="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             {allPosts.length > 0 && (
               <select
@@ -862,7 +862,7 @@ export function ComposerView({
                   }
                 }}
                 aria-label="Pick an existing techjournal story"
-                className="px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27] max-w-[240px]"
+                className="px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] max-w-[240px]"
               >
                 <option value="">Link to existing story...</option>
                 {allPosts.map((p) => (
@@ -878,14 +878,14 @@ export function ComposerView({
                 insertAtCursor(`[${linkLabel.trim() || 'link'}](${linkUrl.trim() || 'https://'})`);
                 setActivePopover(null);
               }}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#0071E3] text-white cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B0E14] cursor-pointer"
             >
               Insert Link
             </button>
             <button
               type="button"
               onClick={() => setActivePopover(null)}
-              className="px-3 py-1.5 text-xs text-[#6E6E73] cursor-pointer"
+              className="px-3 py-1.5 text-xs text-[#5B6573] cursor-pointer"
             >
               Cancel
             </button>
@@ -894,15 +894,15 @@ export function ComposerView({
       )}
 
       {activePopover === 'image' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] space-y-3">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[#181A20] dark:text-[#C9D0DC]">
+            <span className="font-medium text-[#0F1419] dark:text-[#E6EDF5]">
               Insert Image — upload a file, paste a URL, or drag &amp; paste images directly into the editor
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27] hover:border-[#0071E3] cursor-pointer">
-              <ImagePlus className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#38BDF8]" />
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer">
+              <ImagePlus className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" />
               <span>Choose Image File</span>
               <input type="file" accept="image/*" onChange={handlePopoverImageSelect} className="sr-only" />
             </label>
@@ -911,14 +911,14 @@ export function ComposerView({
               value={inlineImgUrl}
               onChange={(e) => setInlineImgUrl(e.target.value)}
               placeholder="Or paste image URL (/images/photo.jpg or https://...)"
-              className="flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             <input
               type="text"
               value={inlineImgAlt}
               onChange={(e) => setInlineImgAlt(e.target.value)}
               placeholder="Alt caption (shown below image)"
-              className="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             <button
               type="button"
@@ -929,14 +929,14 @@ export function ComposerView({
                 setInlineImgAlt('');
                 setActivePopover(null);
               }}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#0071E3] text-white cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B0E14] cursor-pointer"
             >
               Insert Image
             </button>
             <button
               type="button"
               onClick={() => setActivePopover(null)}
-              className="px-3 py-1.5 text-xs text-[#6E6E73] cursor-pointer"
+              className="px-3 py-1.5 text-xs text-[#5B6573] cursor-pointer"
             >
               Cancel
             </button>
@@ -946,7 +946,7 @@ export function ComposerView({
               <img
                 src={inlineImgUrl}
                 alt={inlineImgAlt || 'Preview'}
-                className="max-h-36 rounded-lg border border-black/[0.08] dark:border-white/[0.1] object-contain"
+                className="max-h-36 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] object-contain"
               />
             </div>
           )}
@@ -954,15 +954,15 @@ export function ComposerView({
       )}
 
       {activePopover === 'style' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] space-y-4">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#181A20] dark:text-[#C9D0DC]">
+            <span className="text-xs font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
               Customize Code Fonts &amp; Link Appearance
             </span>
             <button
               type="button"
               onClick={() => setActivePopover(null)}
-              className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer"
+              className="text-xs text-[#5B6573] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] cursor-pointer"
             >
               Done
             </button>
@@ -970,11 +970,11 @@ export function ComposerView({
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
             <div className="md:col-span-4">
-              <label className="block text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">Code Font Family</label>
+              <label className="block text-[#5B6573] dark:text-[#7D899B] mb-1.5">Code Font Family</label>
               <select
                 value={appearance.codeFont}
                 onChange={(e) => updateAppearance({ codeFont: e.target.value as SiteAppearancePrefs['codeFont'] })}
-                className="w-full px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+                className="w-full px-3 py-1.5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
               >
                 {CODE_FONT_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -985,11 +985,11 @@ export function ComposerView({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">Code Size</label>
+              <label className="block text-[#5B6573] dark:text-[#7D899B] mb-1.5">Code Size</label>
               <select
                 value={appearance.codeSizePx}
                 onChange={(e) => updateAppearance({ codeSizePx: Number(e.target.value) as 12 | 13 | 14 })}
-                className="w-full px-3 py-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+                className="w-full px-3 py-1.5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
               >
                 <option value={12}>12px</option>
                 <option value={13}>13px (Default)</option>
@@ -1001,10 +1001,10 @@ export function ComposerView({
               <button
                 type="button"
                 onClick={() => updateAppearance({ showLineNumbers: !appearance.showLineNumbers })}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[4px] border text-xs font-medium cursor-pointer ${
                   appearance.showLineNumbers
-                    ? 'border-[#0071E3] bg-[#0071E3]/10 text-[#0071E3] dark:text-[#38BDF8]'
-                    : 'border-black/[0.08] dark:border-white/[0.1] text-[#6E6E73]'
+                    ? 'border-[#1E40AF] dark:border-[#60A5FA] bg-[#1E40AF]/10 dark:bg-[#60A5FA]/10 text-[#1E40AF] dark:text-[#60A5FA]'
+                    : 'border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] text-[#5B6573]'
                 }`}
               >
                 Line Nos: {appearance.showLineNumbers ? 'On' : 'Off'}
@@ -1012,7 +1012,7 @@ export function ComposerView({
             </div>
 
             <div className="md:col-span-4">
-              <label className="block text-[#6E6E73] dark:text-[#A1A9B8] mb-1.5">Link Color &amp; Underline</label>
+              <label className="block text-[#5B6573] dark:text-[#7D899B] mb-1.5">Link Color &amp; Underline</label>
               <div className="flex flex-wrap items-center gap-2">
                 {LINK_COLOR_OPTIONS.map((c) => (
                   <button
@@ -1022,7 +1022,7 @@ export function ComposerView({
                     onClick={() => updateAppearance({ linkColor: c.id })}
                     className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
                       appearance.linkColor === c.id
-                        ? 'scale-110 border-[#1D1D1F] dark:border-white'
+                        ? 'scale-110 border-[#0F1419] dark:border-[#E6EDF5]'
                         : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c.light }}
@@ -1035,7 +1035,7 @@ export function ComposerView({
                       linkUnderline: appearance.linkUnderline === 'always' ? 'hover' : 'always',
                     })
                   }
-                  className="ml-auto px-2.5 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27] text-xs cursor-pointer"
+                  className="ml-auto px-2.5 py-1 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-xs cursor-pointer"
                 >
                   Underline: {appearance.linkUnderline === 'always' ? 'Always' : 'Hover'}
                 </button>
@@ -1046,11 +1046,11 @@ export function ComposerView({
       )}
 
       {activePopover === 'code' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] flex flex-wrap items-center gap-3">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] flex flex-wrap items-center gap-3">
           <select
             value={codeLang}
             onChange={(e) => setCodeLang(e.target.value)}
-            className="px-3 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+            className="px-3 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
           >
             {['bash', 'c', 'rust', 'go', 'python', 'nix', 'toml', 'swift', 'diff'].map((l) => (
               <option key={l} value={l}>
@@ -1063,7 +1063,7 @@ export function ComposerView({
             value={codeFile}
             onChange={(e) => setCodeFile(e.target.value)}
             placeholder="Optional filename (e.g. sysctl.conf)"
-            className="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+            className="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
           />
           <button
             type="button"
@@ -1072,14 +1072,14 @@ export function ComposerView({
               insertAtCursor(`\`\`\`${info}\n# command or source code\n\`\`\``);
               setActivePopover(null);
             }}
-            className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#0071E3] text-white cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B0E14] cursor-pointer"
           >
             Insert Code Block
           </button>
           <button
             type="button"
             onClick={() => setActivePopover(null)}
-            className="px-3 py-1.5 text-xs text-[#6E6E73] cursor-pointer"
+            className="px-3 py-1.5 text-xs text-[#5B6573] cursor-pointer"
           >
             Cancel
           </button>
@@ -1087,26 +1087,26 @@ export function ComposerView({
       )}
 
       {activePopover === 'benchmark' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] space-y-3">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               value={benchTitle}
               onChange={(e) => setBenchTitle(e.target.value)}
               placeholder="Chart title"
-              className="px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             <input
               type="text"
               value={benchUnit}
               onChange={(e) => setBenchUnit(e.target.value)}
               placeholder="Unit (ms, GB/s, W)"
-              className="px-3 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="px-3 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             />
             <select
               value={benchDir}
               onChange={(e) => setBenchDir(e.target.value as 'higher' | 'lower')}
-              className="px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+              className="px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
             >
               <option value="higher">Higher is better</option>
               <option value="lower">Lower is better</option>
@@ -1124,7 +1124,7 @@ export function ComposerView({
                     )
                   }
                   placeholder="System / Device"
-                  className="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+                  className="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
                 />
                 <input
                   type="text"
@@ -1135,7 +1135,7 @@ export function ComposerView({
                     )
                   }
                   placeholder="Numeric score"
-                  className="sm:col-span-2 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+                  className="sm:col-span-2 px-2.5 py-1.5 text-xs font-mono rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
                 />
                 <input
                   type="text"
@@ -1146,12 +1146,12 @@ export function ComposerView({
                     )
                   }
                   placeholder="Short note"
-                  className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+                  className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
                 />
                 <button
                   type="button"
                   onClick={() => setBenchRows((prev) => prev.filter((_, i) => i !== idx))}
-                  className="sm:col-span-1 text-xs text-[#6E6E73] hover:text-red-500 cursor-pointer"
+                  className="sm:col-span-1 text-xs text-[#5B6573] hover:text-red-500 cursor-pointer"
                 >
                   ×
                 </button>
@@ -1162,7 +1162,7 @@ export function ComposerView({
             <button
               type="button"
               onClick={() => setBenchRows((prev) => [...prev, { label: '', value: '', note: '' }])}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-black/[0.08] dark:border-white/[0.1] cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] cursor-pointer"
             >
               + Add Row
             </button>
@@ -1177,14 +1177,14 @@ export function ComposerView({
                 );
                 setActivePopover(null);
               }}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#059669] text-white cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#0F766E] dark:bg-[#5EEAD4] text-white dark:text-[#0B0E14] cursor-pointer"
             >
               Insert Benchmark
             </button>
             <button
               type="button"
               onClick={() => setActivePopover(null)}
-              className="px-3 py-1.5 text-xs text-[#6E6E73] cursor-pointer"
+              className="px-3 py-1.5 text-xs text-[#5B6573] cursor-pointer"
             >
               Cancel
             </button>
@@ -1193,11 +1193,11 @@ export function ComposerView({
       )}
 
       {activePopover === 'callout' && (
-        <div className="p-4 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] flex flex-wrap items-center gap-3">
+        <div className="p-4 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] flex flex-wrap items-center gap-3">
           <select
             value={calloutKind}
             onChange={(e) => setCalloutKind(e.target.value as 'tip' | 'note' | 'warning')}
-            className="px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+            className="px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
           >
             <option value="tip">Tip</option>
             <option value="note">Note</option>
@@ -1208,14 +1208,14 @@ export function ComposerView({
             value={calloutTitle}
             onChange={(e) => setCalloutTitle(e.target.value)}
             placeholder="Title"
-            className="w-44 px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+            className="w-44 px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
           />
           <input
             type="text"
             value={calloutBody}
             onChange={(e) => setCalloutBody(e.target.value)}
             placeholder="Observation text"
-            className="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-lg border border-black/[0.08] dark:border-white/[0.1] bg-[#F5F6F8] dark:bg-[#181D27]"
+            className="flex-1 min-w-[200px] px-3 py-1.5 text-xs rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14]"
           />
           <button
             type="button"
@@ -1225,14 +1225,14 @@ export function ComposerView({
               );
               setActivePopover(null);
             }}
-            className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#0071E3] text-white cursor-pointer"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#1E40AF] dark:bg-[#60A5FA] text-white dark:text-[#0B0E14] cursor-pointer"
           >
             Insert Callout
           </button>
           <button
             type="button"
             onClick={() => setActivePopover(null)}
-            className="px-3 py-1.5 text-xs text-[#6E6E73] cursor-pointer"
+            className="px-3 py-1.5 text-xs text-[#5B6573] cursor-pointer"
           >
             Cancel
           </button>
@@ -1272,47 +1272,47 @@ export function ComposerView({
                 fontFamily: 'var(--kestrel-code-font)',
                 fontSize: 'var(--kestrel-code-size)',
               }}
-              className={`w-full h-full min-h-[520px] p-5 font-mono leading-6 rounded-2xl border bg-[#F7F7F5] dark:bg-[#171A21] text-[#181A20] dark:text-[#C9D0DC] focus:outline-none focus:ring-2 focus:ring-[#D91E4E] resize-y transition-colors ${
+              className={`w-full h-full min-h-[520px] p-5 font-mono leading-6 rounded-[4px] border bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-[#60A5FA] resize-y transition-colors ${
                 isDraggingImage
-                  ? 'border-[#D91E4E] ring-2 ring-[#D91E4E]/40'
-                  : 'border-black/[0.09] dark:border-white/[0.1]'
+                  ? 'border-[#1E40AF] ring-2 ring-[#1E40AF]/30'
+                  : 'border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12]'
               }`}
             />
           </div>
         )}
 
         {(viewMode === 'split' || viewMode === 'preview' || viewMode === 'toml') && (
-          <div className="p-6 sm:p-8 rounded-2xl border border-black/[0.09] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#191C23] max-h-[680px] overflow-y-auto">
+          <div className="p-6 sm:p-8 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] max-h-[680px] overflow-y-auto">
             {viewMode === 'toml' ? (
-              <pre className="font-mono text-xs leading-6 text-[#181A20] dark:text-[#B9C1D0] whitespace-pre-wrap">
+              <pre className="font-mono text-xs leading-6 text-[#0F1419] dark:text-[#B8C3D1] whitespace-pre-wrap">
                 {bundleMarkdown}
               </pre>
             ) : (
               <div>
-                <div className={`text-xs font-mono font-semibold ${sectionColor.text} mb-2`}>
+                <div className={`text-[11px] font-mono uppercase tracking-[0.12em] font-semibold ${sectionColor.text} mb-2`}>
                   {draftPreviewPost.section} · {draftPreviewPost.desk} · {draftPreviewPost.date}
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] text-[#181A20] dark:text-[#CFD6E2] mb-4">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0F1419] dark:text-[#E6EDF5] mb-4">
                   {draftPreviewPost.title}
                 </h2>
                 {coverImage && (
                   <img
                     src={coverImage}
                     alt={draftPreviewPost.title}
-                    className="w-full aspect-[16/9] object-cover rounded-xl mb-6 border border-black/[0.06] dark:border-white/[0.08]"
+                    className="w-full aspect-[16/9] object-cover rounded-[4px] mb-6 border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.10]"
                   />
                 )}
                 <MarkdownRenderer markdown={body} />
                 {cleanSpecs.length > 0 && (
-                  <div className="mt-8 pt-5 border-t border-black/[0.08] dark:border-white/[0.1]">
-                    <div className="text-xs font-medium text-[#6E6E73] dark:text-[#8E95A2] mb-3">
+                  <div className="mt-8 pt-5 border-t border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#5B6573] dark:text-[#7D899B] mb-3">
                       Tested Configuration
                     </div>
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       {cleanSpecs.map((s) => (
                         <div key={s.label}>
-                          <dt className="text-[#6E6E73] dark:text-[#8E95A2]">{s.label}</dt>
-                          <dd className="font-medium text-[#181A20] dark:text-[#C9D0DC]">{s.value}</dd>
+                          <dt className="text-[#5B6573] dark:text-[#7D899B]">{s.label}</dt>
+                          <dd className="font-medium text-[#0F1419] dark:text-[#E6EDF5]">{s.value}</dd>
                         </div>
                       ))}
                     </dl>

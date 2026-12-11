@@ -35,18 +35,14 @@ export function downloadArticlePdf(post: Post): void {
     }
   };
 
-  // Top spectrum accent line
-  doc.setFillColor(217, 30, 78);
-  doc.rect(marginX, 34, maxWidth * 0.34, 2.5, 'F');
-  doc.setFillColor(79, 70, 229);
-  doc.rect(marginX + maxWidth * 0.34, 34, maxWidth * 0.33, 2.5, 'F');
-  doc.setFillColor(14, 116, 144);
-  doc.rect(marginX + maxWidth * 0.67, 34, maxWidth * 0.33, 2.5, 'F');
+  // Top precision cobalt engineering rule
+  doc.setFillColor(30, 64, 175);
+  doc.rect(marginX, 34, maxWidth, 1.75, 'F');
 
   // Masthead metadata
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
-  doc.setTextColor(217, 30, 78);
+  doc.setTextColor(30, 64, 175);
   const readMins = computeReadingTimeMinutes(post.body);
   const headerLine = `${post.section.toUpperCase()}  /  ${formatDisplayDate(post.date)}  /  ${readMins} MIN READ`;
   doc.text(headerLine, marginX, y);
@@ -54,8 +50,8 @@ export function downloadArticlePdf(post: Post): void {
 
   // Title
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(20);
-  doc.setTextColor(24, 26, 32);
+  doc.setFontSize(19);
+  doc.setTextColor(15, 20, 25);
   const titleLines = doc.splitTextToSize(post.title, maxWidth) as string[];
   for (const line of titleLines) {
     ensureSpace(26);
@@ -153,12 +149,12 @@ export function downloadArticlePdf(post: Post): void {
           maxWidth - 20
         ) as string[];
         ensureSpace(qLines.length * 15 + 12);
-        doc.setDrawColor(217, 30, 78);
-        doc.setLineWidth(2);
+        doc.setDrawColor(30, 64, 175);
+        doc.setLineWidth(1.5);
         doc.line(marginX + 4, y - 9, marginX + 4, y + qLines.length * 14 - 4);
-        doc.setFont('helvetica', 'italic');
+        doc.setFont('helvetica', 'bold');
         doc.setFontSize(10.5);
-        doc.setTextColor(55, 60, 72);
+        doc.setTextColor(39, 48, 58);
         for (const ql of qLines) {
           doc.text(ql, marginX + 16, y);
           y += 14.5;
@@ -181,7 +177,7 @@ export function downloadArticlePdf(post: Post): void {
         if (block.filename) {
           doc.setFont('courier', 'bold');
           doc.setFontSize(8.5);
-          doc.setTextColor(79, 70, 229);
+          doc.setTextColor(99, 96, 89);
           doc.text(block.filename, marginX + 8, y);
           y += 12;
         }
@@ -189,9 +185,9 @@ export function downloadArticlePdf(post: Post): void {
         doc.setFontSize(8.5);
         for (const cl of wrappedCode) {
           ensureSpace(13);
-          doc.setFillColor(244, 244, 242);
+          doc.setFillColor(244, 245, 247);
           doc.rect(marginX, y - 9, maxWidth, 12.5, 'F');
-          doc.setTextColor(32, 35, 42);
+          doc.setTextColor(15, 20, 25);
           doc.text(cl, marginX + 10, y);
           y += 12;
         }
@@ -253,13 +249,13 @@ export function downloadArticlePdf(post: Post): void {
       case 'callout': {
         const cLines = doc.splitTextToSize(stripInlineFormatting(block.body), maxWidth - 22) as string[];
         ensureSpace(cLines.length * 14 + 26);
-        doc.setDrawColor(13, 138, 95);
-        doc.setLineWidth(2);
+        doc.setDrawColor(35, 71, 51);
+        doc.setLineWidth(1.5);
         doc.line(marginX + 2, y - 8, marginX + 2, y + cLines.length * 14 + 8);
         if (block.title) {
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(10);
-          doc.setTextColor(13, 138, 95);
+          doc.setTextColor(35, 71, 51);
           doc.text(block.title, marginX + 12, y);
           y += 14;
         }

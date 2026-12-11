@@ -88,22 +88,22 @@ ${items}
       role="dialog"
       aria-modal="true"
       aria-label="Run Hugo locally on terminal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0E14]/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-black/[0.11] dark:border-white/[0.11] bg-[#F7F7F5] dark:bg-[#191C23] shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-[4px] border border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.14] bg-[#FAFAFB] dark:bg-[#111620] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#EEEEEC] dark:bg-[#1D212A]">
-          <div className="inline-flex p-0.5 rounded-xl bg-[#F7F7F5] dark:bg-[#15181F] border border-black/[0.09] dark:border-white/[0.08]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#181F2C]">
+          <div className="inline-flex p-0.5 rounded-[4px] bg-[#FAFAFB] dark:bg-[#0B0E14] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]">
             <button
               type="button"
               onClick={() => setTab('cli')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg cursor-pointer ${
+              className={`px-3 py-1 text-xs font-medium rounded-[2px] cursor-pointer ${
                 tab === 'cli'
-                  ? 'bg-[#D91E4E] text-[#FFFFFF] dark:bg-[#242834] dark:text-[#DF748E]'
-                  : 'text-[#616572] dark:text-[#8E96A8]'
+                  ? 'bg-[#0F1419] text-[#FAFAFB] dark:bg-[#E6EDF5] dark:text-[#0B0E14]'
+                  : 'text-[#5B6573] dark:text-[#7D899B]'
               }`}
             >
               Run Locally
@@ -111,10 +111,10 @@ ${items}
             <button
               type="button"
               onClick={() => setTab('toml')}
-              className={`px-3 py-1 text-xs font-mono rounded-lg cursor-pointer ${
+              className={`px-3 py-1 text-xs font-mono rounded-[2px] cursor-pointer ${
                 tab === 'toml'
-                  ? 'bg-[#D91E4E] text-[#FFFFFF] dark:bg-[#242834] dark:text-[#DF748E]'
-                  : 'text-[#616572] dark:text-[#8E96A8]'
+                  ? 'bg-[#0F1419] text-[#FAFAFB] dark:bg-[#E6EDF5] dark:text-[#0B0E14]'
+                  : 'text-[#5B6573] dark:text-[#7D899B]'
               }`}
             >
               hugo.toml
@@ -122,10 +122,10 @@ ${items}
             <button
               type="button"
               onClick={() => setTab('rss')}
-              className={`px-3 py-1 text-xs font-mono rounded-lg cursor-pointer ${
+              className={`px-3 py-1 text-xs font-mono rounded-[2px] cursor-pointer ${
                 tab === 'rss'
-                  ? 'bg-[#D91E4E] text-[#FFFFFF] dark:bg-[#242834] dark:text-[#DF748E]'
-                  : 'text-[#616572] dark:text-[#8E96A8]'
+                  ? 'bg-[#0F1419] text-[#FAFAFB] dark:bg-[#E6EDF5] dark:text-[#0B0E14]'
+                  : 'text-[#5B6573] dark:text-[#7D899B]'
               }`}
             >
               index.xml
@@ -136,11 +136,11 @@ ${items}
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-black/[0.1] dark:border-white/[0.1] bg-[#F7F7F5] dark:bg-[#232732] text-[#181A20] dark:text-[#C9D0DC] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#0D8A5F] dark:text-[#55B890]" />
+                  <Check className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" />
                   <span>Copied</span>
                 </>
               ) : (
@@ -154,7 +154,7 @@ ${items}
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-1 text-[#616572] dark:text-[#7D8596] hover:text-[#181A20] dark:hover:text-[#C9D0DC] cursor-pointer"
+              className="p-1 text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -164,41 +164,41 @@ ${items}
         {tab === 'cli' ? (
           <div className="p-6 space-y-5">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#D91E4E] dark:text-[#DF748E] mb-2">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#1E40AF] dark:text-[#60A5FA] mb-2">
                 <Terminal className="w-3.5 h-3.5" />
                 <span>Local Hugo Package</span>
               </div>
-              <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#181A20] dark:text-[#C9D0DC] mb-2">
+              <h2 className="font-display text-xl font-semibold text-[#0F1419] dark:text-[#E6EDF5] mb-2">
                 Download &amp; Run on Your Terminal
               </h2>
-              <p className="text-sm text-[#494D58] dark:text-[#AAB2C2]">
-                Export the complete Hugo site ({posts.length} Markdown stories, section pages, Privacy/Terms, and the private local writer at <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#EEEEEC] dark:bg-[#1D212A]">/write/</code>). Consumer pages hide all authoring buttons—press <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#EEEEEC] dark:bg-[#1D212A]">Ctrl/Cmd+Shift+E</code> anytime to show or hide author controls in the footer.
+              <p className="text-sm text-[#27303A] dark:text-[#B8C3D1]">
+                Export the complete Hugo site ({posts.length} Markdown studies, section pages, Privacy/Terms, and the private local writer at <code className="font-mono text-xs px-1 py-0.5 rounded-[2px] bg-[#F4F5F7] dark:bg-[#181F2C]">/write/</code>). Consumer pages hide all authoring buttons—press <code className="font-mono text-xs px-1 py-0.5 rounded-[2px] bg-[#F4F5F7] dark:bg-[#181F2C]">Ctrl/Cmd+Shift+E</code> anytime to show or hide author controls in the footer.
               </p>
             </div>
 
-            <div className="rounded-xl border border-black/[0.09] dark:border-white/[0.08] bg-[#EEEEEC] dark:bg-[#15181F] p-4">
-              <div className="text-[11px] font-mono text-[#616572] dark:text-[#7D8596] mb-2">
+            <div className="rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#0B0E14] p-4">
+              <div className="text-[11px] font-mono text-[#5B6573] dark:text-[#7D899B] mb-2">
                 Terminal Commands
               </div>
-              <pre className="font-mono text-xs leading-6 text-[#181A20] dark:text-[#C9D0DC]">
+              <pre className="font-mono text-xs leading-6 text-[#0F1419] dark:text-[#E6EDF5]">
                 {cliCommands}
               </pre>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/[0.08] dark:border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08]">
               <button
                 type="button"
                 onClick={onOpenComposer}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xl border border-black/[0.1] dark:border-white/[0.1] bg-[#EEEEEC] dark:bg-[#1D212A] text-[#181A20] dark:text-[#C9D0DC] hover:border-[#D91E4E] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#181F2C] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors cursor-pointer"
               >
-                <FileEdit className="w-3.5 h-3.5 text-[#D91E4E] dark:text-[#DF748E]" />
+                <FileEdit className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" />
                 <span>Open Writer Studio Preview</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadZip}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#D91E4E] text-[#FFFFFF] hover:bg-[#B81640] dark:bg-[#242834] dark:text-[#DF748E] dark:border dark:border-[#DF748E]/40 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-[4px] bg-[#0F1419] text-[#FAFAFB] hover:bg-[#1E40AF] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:hover:bg-[#60A5FA] transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Hugo Project (.zip)</span>
@@ -206,7 +206,7 @@ ${items}
             </div>
           </div>
         ) : (
-          <pre className="p-5 max-h-[460px] overflow-auto font-mono text-xs leading-6 text-[#181A20] dark:text-[#AAB2C2] bg-[#EEEEEC] dark:bg-[#15181F]">
+          <pre className="p-5 max-h-[460px] overflow-auto font-mono text-xs leading-6 text-[#0F1419] dark:text-[#B8C3D1] bg-[#F4F5F7] dark:bg-[#0B0E14]">
             {activeContent}
           </pre>
         )}

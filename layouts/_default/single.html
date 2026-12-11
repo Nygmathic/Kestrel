@@ -6,7 +6,7 @@
 <div id="kestrel-read-progress" aria-hidden="true"><div id="kestrel-read-bar"></div></div>
 <article class="article-page">
   <div class="article-top-nav">
-    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; All Guides</a>
+    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; Research Index</a>
     <div class="article-actions-row">
       <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
       <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
@@ -16,9 +16,9 @@
   <header class="article-header">
     <div class="article-meta">
       <span class="cat-badge cat-{{ $cat | urlize }}">{{ $cat }}</span>
-      <span>&middot;</span>
+      <span>/</span>
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-      <span>&middot;</span>
+      <span>/</span>
       <span>{{ .ReadingTime }} min read</span>
     </div>
     <h1>{{ .Title }}</h1>
@@ -75,7 +75,7 @@
       <div>
         {{ with .NextInSection }}
         <a href="{{ .RelPermalink }}" class="pager-link">
-          <span class="pager-dir">&larr; Newer Guide</span>
+          <span class="pager-dir">&larr; Newer Study</span>
           <strong>{{ .Title }}</strong>
         </a>
         {{ end }}
@@ -83,7 +83,7 @@
       <div class="pager-right">
         {{ with .PrevInSection }}
         <a href="{{ .RelPermalink }}" class="pager-link">
-          <span class="pager-dir">Older Guide &rarr;</span>
+          <span class="pager-dir">Older Study &rarr;</span>
           <strong>{{ .Title }}</strong>
         </a>
         {{ end }}

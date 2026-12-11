@@ -111,35 +111,35 @@ export function ArchiveView({
 
   return (
     <div className="space-y-12">
-      <header className="pb-8 border-b border-black/[0.11] dark:border-white/[0.09]">
-        <p className="text-xs font-mono font-semibold text-[#D91E4E] dark:text-[#DF748E] mb-2 tabular-nums">
-          Complete Index · {published.length} published guides
+      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
+        <p className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
+          Complete Index · {published.length} published studies
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#181A20] dark:text-[#C9D0DC] mb-3">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-3">
           Archive &amp; Topics
         </h1>
-        <p className="text-base text-[#494D58] dark:text-[#AAB2C2] max-w-2xl">
-          Every deep-dive playbook, benchmark study, and technical field guide published on techjournal.
+        <p className="text-base text-[#27303A] dark:text-[#B8C3D1] max-w-2xl">
+          Every engineering playbook, benchmark study, and architecture monograph published on techjournal.
         </p>
       </header>
 
       {drafts.length > 0 && (
         <section
           aria-label="Saved local drafts"
-          className="p-5 rounded-2xl border border-[#C26A0A]/25 dark:border-[#D9A24B]/25 bg-[#C26A0A]/[0.05] dark:bg-[#D9A24B]/[0.06] space-y-3"
+          className="p-5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-3"
         >
-          <div className="flex items-center justify-between text-xs font-mono text-[#C26A0A] dark:text-[#D9A24B]">
+          <div className="flex items-center justify-between text-xs font-mono text-[#1E40AF] dark:text-[#60A5FA]">
             <span>Saved Local Drafts ({drafts.length})</span>
             <span>Stored in browser</span>
           </div>
-          <div className="divide-y divide-black/[0.08] dark:divide-white/[0.08]">
+          <div className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
             {drafts.map((d) => (
               <div key={d.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-sm font-semibold text-[#181A20] dark:text-[#C9D0DC] mr-2">
+                  <span className="text-sm font-semibold text-[#0F1419] dark:text-[#E6EDF5] mr-2">
                     {d.title}
                   </span>
-                  <span className="text-xs font-mono text-[#616572] dark:text-[#7D8596]">
+                  <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B]">
                     {d.section} · {d.date}
                   </span>
                 </div>
@@ -147,7 +147,7 @@ export function ArchiveView({
                   <button
                     type="button"
                     onClick={() => onEditDraft(d.slug)}
-                    className="text-xs font-medium text-[#D91E4E] dark:text-[#DF748E] hover:underline underline-offset-4 cursor-pointer"
+                    className="text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
                   >
                     Resume Editing &rarr;
                   </button>
@@ -160,14 +160,14 @@ export function ArchiveView({
 
       <section aria-label="Filter archive by tag">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold text-[#181A20] dark:text-[#C9D0DC]">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] font-mono text-[#5B6573] dark:text-[#7D899B]">
             Filter by Tag
           </h2>
           {activeTag && (
             <button
               type="button"
               onClick={() => setActiveTag(null)}
-              className="text-xs font-medium text-[#D91E4E] dark:text-[#DF748E] hover:underline underline-offset-4 cursor-pointer"
+              className="text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
             >
               Clear filter ({activeTag})
             </button>
@@ -181,10 +181,10 @@ export function ArchiveView({
                 key={tag}
                 type="button"
                 onClick={() => setActiveTag(selected ? null : tag)}
-                className={`px-3 py-1.5 text-xs font-mono rounded-lg border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-mono rounded-[4px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                   selected
-                    ? 'bg-[#D91E4E] text-[#FFFFFF] border-[#D91E4E] dark:bg-[#242834] dark:text-[#DF748E] dark:border-[#DF748E]'
-                    : 'bg-[#F7F7F5] dark:bg-[#191C23] text-[#494D58] dark:text-[#98A0B0] border-black/[0.09] dark:border-white/[0.08] hover:border-black/25 dark:hover:border-white/25'
+                    ? 'bg-[#0F1419] text-[#FAFAFB] border-[#0F1419] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:border-[#E6EDF5]'
+                    : 'bg-[#F4F5F7] dark:bg-[#111620] text-[#27303A] dark:text-[#B8C3D1] border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] hover:border-[#0F1419]/30 dark:hover:border-[#E6EDF5]/30'
                 }`}
               >
                 {tag} ({count})
@@ -196,17 +196,17 @@ export function ArchiveView({
 
       <div className="space-y-12">
         {groupedByYear.map(([year, items]) => (
-          <section key={year} aria-label={`Guides from ${year}`}>
-            <div className="flex items-baseline justify-between pb-3 border-b border-black/[0.11] dark:border-white/[0.09]">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#181A20] dark:text-[#C9D0DC] tabular-nums">
+          <section key={year} aria-label={`Studies from ${year}`}>
+            <div className="flex items-baseline justify-between pb-3 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
+              <h2 className="font-display text-2xl font-semibold text-[#0F1419] dark:text-[#E6EDF5] tabular-nums">
                 {year}
               </h2>
-              <span className="text-xs text-[#616572] dark:text-[#7D8596] tabular-nums">
-                {items.length} {items.length === 1 ? 'guide' : 'guides'}
+              <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
+                {items.length} {items.length === 1 ? 'study' : 'studies'}
               </span>
             </div>
 
-            <div className="divide-y divide-black/[0.08] dark:divide-white/[0.08]">
+            <div className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
               {items.map((post) => {
                 const saved = bookmarkedSlugs.includes(post.slug);
                 return (
@@ -214,22 +214,22 @@ export function ArchiveView({
                     key={post.id}
                     className="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-center group"
                   >
-                    <div className="md:col-span-2 text-xs font-mono text-[#616572] dark:text-[#7D8596] tabular-nums">
+                    <div className="md:col-span-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
                       {formatShortDate(post.date)}
                     </div>
                     <div className="md:col-span-6">
                       <button
                         type="button"
                         onClick={() => onOpenArticle(post.slug)}
-                        className="text-left font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-[#181A20] dark:text-[#C9D0DC] group-hover:text-[#D91E4E] dark:group-hover:text-[#DF748E] transition-colors cursor-pointer"
+                        className="text-left font-display text-base sm:text-lg font-semibold text-[#0F1419] dark:text-[#E6EDF5] group-hover:text-[#1E40AF] dark:group-hover:text-[#60A5FA] transition-colors cursor-pointer"
                       >
                         {post.title}
                       </button>
                     </div>
-                    <div className={`md:col-span-2 text-xs font-mono font-semibold ${getSectionTheme(post.section).text}`}>
+                    <div className={`md:col-span-2 text-xs font-mono font-semibold uppercase tracking-[0.04em] ${getSectionTheme(post.section).text}`}>
                       {post.section}
                     </div>
-                    <div className="md:col-span-2 flex items-center md:justify-end gap-3 text-xs font-mono text-[#616572] dark:text-[#7D8596] tabular-nums">
+                    <div className="md:col-span-2 flex items-center md:justify-end gap-3 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
                       <span>
                         {computeWordCount(post.body).toLocaleString()}w · {computeReadingTimeMinutes(post.body)}m
                       </span>
@@ -237,9 +237,9 @@ export function ArchiveView({
                         type="button"
                         onClick={() => onToggleBookmark(post.slug)}
                         aria-label={saved ? 'Remove bookmark' : 'Bookmark for later'}
-                        className="p-1.5 rounded-lg border border-black/[0.08] dark:border-white/[0.08] hover:border-[#D91E4E]/50 dark:hover:border-[#DF748E]/50 cursor-pointer"
+                        className="p-1.5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer"
                       >
-                        <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#D91E4E] dark:text-[#DF748E]' : ''}`} />
+                        <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#1E40AF] dark:text-[#60A5FA]' : ''}`} />
                       </button>
                     </div>
                   </div>
@@ -253,32 +253,31 @@ export function ArchiveView({
       {/* Section RSS Feeds */}
       <section
         aria-label="Topic RSS feeds"
-        className="p-6 rounded-2xl border border-black/[0.09] dark:border-white/[0.09] bg-[#F7F7F5] dark:bg-[#191C23] space-y-4"
+        className="p-6 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620] space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#C26A0A] dark:text-[#D9A24B] mb-1">
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#1E40AF] dark:text-[#60A5FA] mb-1">
               <Rss className="w-3.5 h-3.5" />
               <span>Topic RSS Feeds</span>
             </div>
-            <p className="text-xs text-[#494D58] dark:text-[#AAB2C2]">
-              Download RSS 2.0 XML feeds per desk to follow new field guides in your feed reader.
+            <p className="text-xs text-[#27303A] dark:text-[#B8C3D1]">
+              Download RSS 2.0 XML feeds per domain to follow new engineering studies in your feed reader.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {FEED_SECTIONS.map((sec) => {
-            const color = sec !== 'All' ? getSectionTheme(sec) : null;
             return (
               <button
                 key={sec}
                 type="button"
                 onClick={() => handleDownloadRss(sec)}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium rounded-xl border border-black/[0.09] dark:border-white/[0.1] bg-[#EEEEEC] dark:bg-[#1D212A] hover:border-[#D91E4E] dark:hover:border-[#DF748E] transition-colors cursor-pointer"
+                className="flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors cursor-pointer"
               >
-                <span className={color ? color.text : 'text-[#181A20] dark:text-[#C9D0DC]'}>{sec}</span>
-                <Download className="w-3 h-3 text-[#616572] dark:text-[#7D8596] shrink-0" />
+                <span>{sec}</span>
+                <Download className="w-3 h-3 text-[#5B6573] dark:text-[#7D899B] shrink-0" />
               </button>
             );
           })}

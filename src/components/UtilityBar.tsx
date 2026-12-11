@@ -1,6 +1,5 @@
 import { Sun, Moon } from 'lucide-react';
 import { RouteView, TopicCategory } from '../types/blog';
-import { getSectionTheme } from '../utils/sectionTheme';
 
 export type TopicFilter = 'All' | TopicCategory;
 
@@ -42,17 +41,16 @@ export function UtilityBar({
     route.type === 'terms';
 
   return (
-    <div className="border-b border-black/[0.09] dark:border-white/[0.08] bg-[#EEEEEC] dark:bg-[#191C23]">
+    <div className="border-b border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.08] bg-[#F4F5F7] dark:bg-[#111620]">
       <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-3">
         {showTopics ? (
           <div
             role="tablist"
-            aria-label="Filter articles by topic"
+            aria-label="Filter monographs by topic"
             className="flex items-center gap-1 overflow-x-auto"
           >
             {TOPICS.map((topic) => {
               const active = selectedTopic === topic;
-              const color = topic !== 'All' ? getSectionTheme(topic) : null;
               return (
                 <button
                   key={topic}
@@ -60,19 +58,13 @@ export function UtilityBar({
                   aria-selected={active}
                   type="button"
                   onClick={() => onSelectTopic(topic)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D91E4E] cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-medium rounded-[4px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-[#60A5FA] cursor-pointer ${
                     active
-                      ? 'bg-[#F7F7F5] dark:bg-[#232732] text-[#181A20] dark:text-[#C9D0DC] border border-black/[0.11] dark:border-white/[0.12]'
-                      : 'text-[#616572] dark:text-[#7D8596] hover:text-[#181A20] dark:hover:text-[#C9D0DC] border border-transparent'
+                      ? 'bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] border border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.14]'
+                      : 'text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] border border-transparent'
                   }`}
                 >
-                  {color && (
-                    <span
-                      aria-hidden="true"
-                      className={`w-1.5 h-1.5 rounded-full ${color.dot}`}
-                    />
-                  )}
-                  <span>{topic}</span>
+                  {topic}
                 </button>
               );
             })}
@@ -94,10 +86,10 @@ export function UtilityBar({
                 key={tab.label}
                 type="button"
                 onClick={() => onNavigate(tab.view)}
-                className={`px-3 py-1 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`px-3 py-1 text-xs font-medium rounded-[4px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   tab.active
-                    ? 'bg-[#F7F7F5] dark:bg-[#232732] text-[#181A20] dark:text-[#C9D0DC] border border-black/[0.11] dark:border-white/[0.12]'
-                    : 'text-[#616572] dark:text-[#7D8596] hover:text-[#181A20] dark:hover:text-[#C9D0DC] border border-transparent'
+                    ? 'bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] border border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.14]'
+                    : 'text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5] border border-transparent'
                 }`}
               >
                 {tab.label}
@@ -105,32 +97,32 @@ export function UtilityBar({
             ))}
           </div>
         ) : (
-          <div className="flex items-center gap-4 text-xs text-[#616572] dark:text-[#7D8596]">
+          <div className="flex items-center gap-5 text-xs text-[#5B6573] dark:text-[#7D899B]">
             <button
               type="button"
               onClick={() => onNavigate({ type: 'bookmarks' })}
-              className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Reading List
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ type: 'series' })}
-              className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Series
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ type: 'lab-gear' })}
-              className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Test Bench
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ type: 'about' })}
-              className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               About
             </button>
@@ -142,16 +134,16 @@ export function UtilityBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#181A20] dark:text-[#C9D0DC] bg-[#F7F7F5] dark:bg-[#232732] border border-black/[0.11] dark:border-white/[0.1] rounded-lg hover:border-black/25 dark:hover:border-white/25 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D91E4E] cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#27303A] dark:text-[#B8C3D1] bg-[#FAFAFB] dark:bg-[#0B0E14] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.14] rounded-[4px] hover:border-[#0F1419]/30 dark:hover:border-[#E6EDF5]/30 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-[#60A5FA] cursor-pointer"
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-[#D9A24B]" />
+                <Sun className="w-3.5 h-3.5 text-[#7D899B]" />
                 <span className="hidden sm:inline">Light</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-[#4F46E5]" />
+                <Moon className="w-3.5 h-3.5 text-[#5B6573]" />
                 <span className="hidden sm:inline">Dark</span>
               </>
             )}

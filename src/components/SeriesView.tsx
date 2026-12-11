@@ -8,6 +8,8 @@ interface SeriesViewProps {
 }
 
 const SERIES_DESCRIPTIONS: Record<string, string> = {
+  'Linux Workstation Architecture':
+    'Evaluating Wayland compositors, Rust desktop ecosystems, immutable OS baselines, and workstation upgrade hygiene.',
   'Post-AI Engineering Reliability':
     'Practical engineering gates, runtime observability, and verification playbooks for shipping trustworthy software alongside AI code generation.',
   'Sovereign Compute & Sandboxing':
@@ -36,15 +38,15 @@ export function SeriesView({ posts, onOpenArticle }: SeriesViewProps) {
 
   return (
     <div className="space-y-12">
-      <header className="pb-8 border-b border-black/[0.11] dark:border-white/[0.09]">
-        <p className="text-xs font-mono font-semibold text-[#D91E4E] dark:text-[#DF748E] mb-2 tabular-nums">
-          Curated Reading Tracks · {seriesEntries.length} series
+      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
+        <p className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
+          Structured Research Tracks · {seriesEntries.length} series
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#181A20] dark:text-[#C9D0DC] mb-3">
-          In-Depth Field Series
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-3">
+          In-Depth Research Series
         </h1>
-        <p className="text-base text-[#494D58] dark:text-[#AAB2C2] max-w-2xl">
-          Structured multi-part guides tackling reliability, local AI compute economics, Linux isolation, and digital trust.
+        <p className="text-base text-[#27303A] dark:text-[#B8C3D1] max-w-2xl">
+          Structured multi-part monographs tackling reliability, local AI compute economics, Linux isolation, and digital trust.
         </p>
       </header>
 
@@ -58,45 +60,45 @@ export function SeriesView({ posts, onOpenArticle }: SeriesViewProps) {
           return (
             <section
               key={series.name}
-              className="p-6 sm:p-8 rounded-2xl border border-black/[0.09] dark:border-white/[0.08] bg-[#F7F7F5] dark:bg-[#191C23]"
+              className="p-6 sm:p-8 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620]"
             >
-              <div className="pb-6 border-b border-black/[0.08] dark:border-white/[0.08] mb-6">
-                <div className="text-xs font-mono font-semibold text-[#D91E4E] dark:text-[#DF748E] mb-2 tabular-nums">
+              <div className="pb-6 border-b border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08] mb-6">
+                <div className="text-xs font-mono font-semibold uppercase tracking-[0.06em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
                   Series {String(sIdx + 1).padStart(2, '0')} · {series.posts.length} parts · {totalMinutes} min total
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.024em] text-[#181A20] dark:text-[#C9D0DC]">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
                   {series.name}
                 </h2>
-                <p className="text-sm leading-relaxed text-[#494D58] dark:text-[#AAB2C2] max-w-2xl mt-2">
+                <p className="text-sm leading-relaxed text-[#27303A] dark:text-[#B8C3D1] max-w-2xl mt-2">
                   {series.description}
                 </p>
               </div>
 
-              <ol className="divide-y divide-black/[0.08] dark:divide-white/[0.08]">
+              <ol className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
                 {series.posts.map((post, idx) => (
                   <li key={post.id} className="py-5 first:pt-0 last:pb-0">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
-                      <div className="md:col-span-2 text-xs font-mono text-[#616572] dark:text-[#7D8596] tabular-nums">
+                      <div className="md:col-span-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
                         Part {String(post.seriesOrder ?? idx + 1).padStart(2, '0')}
                       </div>
                       <div className="md:col-span-8">
-                        <h3 className="font-display text-lg font-bold tracking-[-0.02em] text-[#181A20] dark:text-[#C9D0DC] mb-1">
+                        <h3 className="font-display text-lg font-semibold text-[#0F1419] dark:text-[#E6EDF5] mb-1">
                           <button
                             type="button"
                             onClick={() => onOpenArticle(post.slug)}
-                            className="text-left hover:text-[#D91E4E] dark:hover:text-[#DF748E] transition-colors cursor-pointer"
+                            className="text-left hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
                           >
                             {post.title}
                           </button>
                         </h3>
-                        <p className="text-sm text-[#494D58] dark:text-[#AAB2C2]">{post.summary}</p>
+                        <p className="text-sm text-[#27303A] dark:text-[#B8C3D1]">{post.summary}</p>
                       </div>
-                      <div className="md:col-span-2 md:text-right flex md:flex-col items-center md:items-end justify-between gap-1 text-xs text-[#616572] dark:text-[#7D8596] tabular-nums">
+                      <div className="md:col-span-2 md:text-right flex md:flex-col items-center md:items-end justify-between gap-1 text-xs text-[#5B6573] dark:text-[#7D899B] tabular-nums">
                         <span>{formatDisplayDate(post.date)}</span>
                         <button
                           type="button"
                           onClick={() => onOpenArticle(post.slug)}
-                          className="inline-flex items-center gap-1 font-semibold text-[#181A20] dark:text-[#C9D0DC] hover:text-[#D91E4E] dark:hover:text-[#DF748E] cursor-pointer"
+                          className="inline-flex items-center gap-1 font-semibold text-[#0F1419] dark:text-[#E6EDF5] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] cursor-pointer"
                         >
                           <span>Read</span>
                           <ArrowRight className="w-3 h-3" />

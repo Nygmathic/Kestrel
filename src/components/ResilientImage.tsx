@@ -21,7 +21,7 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#EAE7DF] via-[#F2EFE8] to-[#E2DFD5] dark:from-[#191C23] dark:via-[#161920] dark:to-[#1F242E] border border-black/[0.08] dark:border-white/[0.08] text-[#616572] dark:text-[#7D8596] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EAECEF] dark:bg-[#111620] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] text-[#5B6573] dark:text-[#7D899B] p-6 text-center ${className}`}
       >
         <FileCode2 className="w-7 h-7 mb-2 opacity-60" strokeWidth={1.5} />
         <span className="text-xs font-mono tracking-wide">{fallbackLabel}</span>

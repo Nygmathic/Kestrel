@@ -8,7 +8,7 @@
   <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fira+Code:wght@400..600&family=IBM+Plex+Mono:ital,wght@0,400..600;1,400&family=JetBrains+Mono:ital,wght@0,400..600;1,400&family=Manrope:wght@600;700;800&family=Source+Code+Pro:wght@400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400..600&family=IBM+Plex+Mono:ital,wght@0,400..600;1,400&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..600;1,400&family=Public+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ "css/swiss.css" | relURL }}" />
   <script>
     (function () {
@@ -117,11 +117,11 @@
           p.push('BT /' + font + ' ' + size + ' Tf ' + r + ' ' + g + ' ' + b + ' rg ' + (marginX + (xOffset || 0)) + ' ' + y.toFixed(1) + ' Td (' + pdfEsc(text) + ') Tj ET');
           y -= leading;
         }
-        pages[0].push('0.851 0.118 0.306 rg 52 758 508 2.5 re f');
-        addLine('techjournal  |  Independent Technical Field Guide', 'F2', 8.5, 0.38, 0.40, 0.45, 16);
-        addLine(pdfSanitize((docData.category || 'Guide').toUpperCase() + '  /  ' + (docData.date || '') + (docData.readingTime ? '  /  ' + docData.readingTime + ' min read' : '')), 'F2', 8.5, 0.851, 0.118, 0.306, 20);
+        pages[0].push('0.118 0.251 0.686 rg 52 758 508 1.75 re f');
+        addLine('techjournal  |  Independent Technical Monograph', 'F2', 8.5, 0.36, 0.40, 0.45, 16);
+        addLine(pdfSanitize((docData.category || 'Study').toUpperCase() + '  /  ' + (docData.date || '') + (docData.readingTime ? '  /  ' + docData.readingTime + ' min read' : '')), 'F2', 8.5, 0.118, 0.251, 0.686, 20);
         var titleLines = wrapChars(docData.title || 'Article', 50);
-        titleLines.forEach(function (tl) { addLine(tl, 'F2', 17, 0.094, 0.102, 0.125, 22); });
+        titleLines.forEach(function (tl) { addLine(tl, 'F2', 17, 0.059, 0.078, 0.098, 22); });
         y -= 4;
         if (docData.summary) {
           var sumLines = wrapChars(docData.summary, 76);
@@ -310,7 +310,7 @@
           }
           bmRoot.innerHTML = '<div class="dispatch-list">' + items.map(function (p) {
             return '<article class="dispatch-row">' +
-              '<div class="dispatch-meta"><span class="u-dot dot-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '"></span><span class="cat-badge cat-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '">' + String(p.category || '') + '</span><span>&middot;</span><span>' + String(p.date || '') + '</span></div>' +
+              '<div class="dispatch-meta"><span class="cat-badge cat-' + String(p.category || 'engineering').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '">' + String(p.category || '') + '</span><span>&middot;</span><span>' + String(p.date || '') + '</span></div>' +
               '<div class="dispatch-copy"><h3><a href="' + p.url + '">' + String(p.title || '') + '</a></h3><p>' + String(p.summary || '') + '</p></div>' +
               '<div class="dispatch-actions">' +
                 '<button type="button" class="mini-action-btn" data-pdf-slug="' + p.slug + '">PDF</button>' +

@@ -11,7 +11,7 @@ export interface SiteAppearancePrefs {
 }
 
 export const DEFAULT_APPEARANCE_PREFS: SiteAppearancePrefs = {
-  codeFont: 'jetbrains',
+  codeFont: 'plex',
   codeSizePx: 13,
   showLineNumbers: true,
   linkColor: 'blue',
@@ -22,14 +22,14 @@ const STORAGE_KEY = 'kestrel_appearance_prefs_v1';
 
 export const CODE_FONT_OPTIONS: { id: CodeFontId; label: string; stack: string }[] = [
   {
-    id: 'jetbrains',
-    label: 'JetBrains Mono',
-    stack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  },
-  {
     id: 'plex',
     label: 'IBM Plex Mono',
     stack: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  },
+  {
+    id: 'jetbrains',
+    label: 'JetBrains Mono',
+    stack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
   },
   {
     id: 'fira',
@@ -54,11 +54,11 @@ export const LINK_COLOR_OPTIONS: {
   light: string;
   dark: string;
 }[] = [
-  { id: 'blue', label: 'Signal Crimson', light: '#D91E4E', dark: '#DF748E' },
-  { id: 'emerald', label: 'Terminal Green', light: '#0D8A5F', dark: '#55B890' },
-  { id: 'indigo', label: 'Silicon Indigo', light: '#4F46E5', dark: '#8E98E6' },
-  { id: 'amber', label: 'Copper Amber', light: '#C26A0A', dark: '#D9A24B' },
-  { id: 'rose', label: 'Cobalt Blue', light: '#0F62FE', dark: '#6FA3E8' },
+  { id: 'blue', label: 'Cobalt Blue', light: '#1E40AF', dark: '#60A5FA' },
+  { id: 'indigo', label: 'Steel Indigo', light: '#4338CA', dark: '#A5B4FC' },
+  { id: 'emerald', label: 'Lab Teal', light: '#0F766E', dark: '#5EEAD4' },
+  { id: 'amber', label: 'Precision Amber', light: '#B45309', dark: '#FBBF24' },
+  { id: 'rose', label: 'Graphite Slate', light: '#334155', dark: '#CBD5E1' },
 ];
 
 export function loadAppearancePrefs(): SiteAppearancePrefs {

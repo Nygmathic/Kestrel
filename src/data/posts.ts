@@ -60,14 +60,14 @@ export const INITIAL_POSTS: Post[] = [
     lastmod: '2026-12-11',
     section: 'Linux',
     desk: 'Linux Desktop & Compositors',
-    kind: 'Release Dispatch',
+    kind: 'Architecture Monograph',
     tags: ['linux', 'cosmic', 'pop-os', 'wayland', 'fedora'],
     series: 'Linux Workstation Architecture',
     seriesOrder: 1,
     featured: 'lead',
-    coverImage: '/src/assets/images/linux_cosmic_workstation_1797024831105.jpg',
-    coverAlt: 'Minimalist Linux workstation running a tiled Wayland desktop with terminal panes, Rust build output, and live resource monitoring',
-    coverCaption: 'Fig. 01 — Native Wayland tiling compositors and Rust-built desktop utilities shaping late-2026 Linux distributions.',
+    coverImage: '/src/assets/images/linux_engineering_lab_1797027674983.jpg',
+    coverAlt: 'Anodized matte-black Linux engineering workstation displaying monochrome kernel performance and Wayland frame-timing telemetry beside a machined aluminum heatsink',
+    coverCaption: 'Fig. 01 — Workstation thermal and Wayland frame-timing bench built for compositor latency verification.',
     summary:
       'Direct upgrades to Pop!_OS 26.04 LTS and COSMIC 1.12 are rolling out this month right alongside Fedora 45, Linux 7.2, and Plasma 6.8 retiring X11 sessions. Here is what actually changed across distributions and native apps—and how to audit your own workstation before upgrading.',
     specs: [

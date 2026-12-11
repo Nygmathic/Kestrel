@@ -14,20 +14,18 @@ export function Footer({
   onExitAuthorMode,
 }: FooterProps) {
   return (
-    <footer className="mt-20 border-t border-black/[0.11] dark:border-white/[0.09] bg-[#EEEEEC] dark:bg-[#171A21]">
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 text-xs text-[#616572] dark:text-[#778092]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-sm font-extrabold uppercase tracking-[0.06em] text-[#181A20] dark:text-[#C9D0DC]">
+    <footer className="mt-20 border-t border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620]">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 text-xs text-[#5B6573] dark:text-[#7D899B]">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#0F1419] dark:text-[#E6EDF5]">
             techjournal
           </span>
-          <span aria-hidden="true" className="text-sm text-[#D91E4E] dark:text-[#DF748E] font-extrabold">
-            /
-          </span>
+          <span aria-hidden="true">·</span>
           <span>Independent Technical Publication</span>
           <span aria-hidden="true">·</span>
           <a
             href="mailto:info@techjournal.com"
-            className="font-mono text-[#181A20] dark:text-[#C9D0DC] hover:text-[#D91E4E] dark:hover:text-[#DF748E] transition-colors"
+            className="font-mono text-[#0F1419] dark:text-[#E6EDF5] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors"
           >
             info@techjournal.com
           </a>
@@ -37,83 +35,83 @@ export function Footer({
           <button
             type="button"
             onClick={() => onNavigate({ type: 'section', section: 'AI Systems' })}
-            className="hover:text-[#D91E4E] dark:hover:text-[#DF748E] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             AI Systems
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'section', section: 'Engineering' })}
-            className="hover:text-[#4F46E5] dark:hover:text-[#8E98E6] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Engineering
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'section', section: 'Linux' })}
-            className="hover:text-[#0D8A5F] dark:hover:text-[#55B890] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Linux
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'section', section: 'Security' })}
-            className="hover:text-[#0E7490] dark:hover:text-[#54B4C7] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Security
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'bookmarks' })}
-            className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Bookmarks
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'about' })}
-            className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             About
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'privacy' })}
-            className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Privacy Policy
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ type: 'terms' })}
-            className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors cursor-pointer"
+            className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
           >
             Terms of Use
           </button>
 
           {showAuthorTools && (
             <>
-              <span aria-hidden="true" className="text-black/20 dark:text-white/20">
+              <span aria-hidden="true" className="text-[#0F1419]/20 dark:text-[#E6EDF5]/20">
                 |
               </span>
               <button
                 type="button"
                 onClick={() => onNavigate({ type: 'compose' })}
-                className="font-medium text-[#D91E4E] dark:text-[#DF748E] hover:underline cursor-pointer"
+                className="font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline cursor-pointer"
               >
                 Write Post
               </button>
               <button
                 type="button"
                 onClick={onOpenConfig}
-                className="hover:text-[#0D8A5F] dark:hover:text-[#55B890] transition-colors cursor-pointer"
+                className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
               >
                 Run Locally
               </button>
               <button
                 type="button"
                 onClick={onExitAuthorMode}
-                className="hover:text-[#181A20] dark:hover:text-[#C9D0DC] transition-colors cursor-pointer"
+                className="hover:text-[#0F1419] dark:hover:text-[#E6EDF5] transition-colors cursor-pointer"
               >
                 Consumer View
               </button>

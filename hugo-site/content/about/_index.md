@@ -1,12 +1,12 @@
 +++
 title = "About techjournal"
 date = 2026-12-01T08:00:00Z
-summary = "techjournal is an independent systems and engineering publication focused on practical problem-solving in the AI age."
+summary = "techjournal is an independent systems and engineering publication focused on practical problem-solving, empirical hardware benchmarks, and durable craft."
 +++
 
 **techjournal** is an independent engineering and systems publication dedicated to reproducible benchmarks, practical architecture, and empirical field testing.
 
-techjournal focuses squarely on solving hard practical problems people face in the AI age: verifying generated code cleanly, running open models privately without cloud lock-in, sandboxing autonomous tools, hardening rapid prototypes under real users, understanding real silicon constraints, and defending identity against synthetic threats.
+Every study we publish addresses the practical operational challenges software and infrastructure teams encounter in daily production: auditing machine-authored pull requests through deterministic test harnesses, running local open-weight models economically without recurring cloud dependency, isolating autonomous command runners away from sensitive workstation credentials, sizing memory bandwidth honestly against real hardware physics, and preserving durable systems engineering discipline across the entire stack.
 
 ## Editorial Principles
 
@@ -21,7 +21,9 @@ techjournal focuses squarely on solving hard practical problems people face in t
 - **Linux:** Kernel user namespaces, `bubblewrap` workstation sandboxes, cgroups v2 limits, and safe agent execution.
 - **Silicon, Security & Workflows:** Unified memory bandwidth vs TOPS physics, phishing-resistant FIDO2 hardware keys, and durable SQLite FTS5 local-first vaults.
 
-## Communication
+## Communication & Editorial Charter
 
 - **General Communication:** [info@techjournal.com](mailto:info@techjournal.com)
 - **Editorial Desk:** [editorial@techjournal.dev](mailto:editorial@techjournal.dev)
+
+As a living reference monograph series, techjournal treats every field guide as continuously maintained engineering documentation rather than a disposable feed item. Whenever kernel interfaces evolve, new silicon architectures arrive on our test bench, or readers report subtler edge cases from production deployments, we re-measure the underlying numbers, revise the affected playbooks, and record each refinement transparently so practitioners can rely on these pages as a durable, long-term technical archive free from sponsored hype or algorithmic noise.

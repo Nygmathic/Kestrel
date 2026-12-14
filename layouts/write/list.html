@@ -223,6 +223,7 @@
   var activeEditDate = '';
   var pendingDeleteSlug = '';
   var specsState = [];
+  var previewMediaMap = {};
 
   var titleEl = document.getElementById('w-title');
   var sectionEl = document.getElementById('w-section');
@@ -434,10 +435,20 @@
     return { slug: slug, date: date, draft: Boolean(isDraft), markdown: lines.join('\n') };
   }
 
+  function resolvePreviewUrl(url) {
+    if (!url) return '';
+    if (previewMediaMap[url]) return previewMediaMap[url];
+    if (writerOnline && url.indexOf('/images/') === 0) {
+      return WRITER_API + '/api/media/' + encodeURIComponent(url.slice('/images/'.length));
+    }
+    return url;
+  }
+
   function formatInline(rawText) {
     var out = escapeHtml(rawText);
     out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (_, alt, url) {
-      return '<img src="' + url + '" alt="' + alt + '" />';
+      var previewSrc = resolvePreviewUrl(url);
+      return '<img src="' + escapeHtml(previewSrc) + '" alt="' + alt + '" loading="lazy" decoding="async" />';
     });
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, url) {
       return '<a href="' + url + '"' + (url.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + label + '</a>';
@@ -609,7 +620,7 @@
       i++;
     }
 
-    var coverHtml = coverEl.value.trim() ? '<img src="' + escapeHtml(coverEl.value.trim()) + '" alt="" class="preview-cover" />' : '';
+    var coverHtml = coverEl.value.trim() ? '<img src="' + escapeHtml(resolvePreviewUrl(coverEl.value.trim())) + '" alt="" class="preview-cover" />' : '';
     var metaHtml = '<div class="article-meta"><span>' + escapeHtml(sectionEl.value) + '</span><span>&middot;</span><span>' + escapeHtml(bundle.date) + '</span></div>';
     var deckHtml = summaryEl.value.trim() ? '<p class="article-deck" style="margin-bottom:24px;">' + escapeHtml(summaryEl.value.trim()) + '</p>' : '';
     var validSpecs = specsState.filter(function (s) { return s.label.trim() && s.value.trim(); });
@@ -649,7 +660,7 @@
   function syncCoverThumb() {
     var val = (coverEl.value || '').trim();
     if (val) {
-      coverPreviewEl.src = val;
+      coverPreviewEl.src = resolvePreviewUrl(val);
       coverPreviewEl.style.display = 'block';
       clearCoverBtn.style.display = 'inline-block';
     } else {
@@ -838,41 +849,88 @@
     await refreshDiskPostsFromFolder();
   }
 
+  function optimizeImageForUpload(file) {
+    return new Promise(function (resolve) {
+      if (!file || !file.type || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+        var readerRaw = new FileReader();
+        readerRaw.onload = function () { resolve({ dataUrl: readerRaw.result, ext: (file.name.split('.').pop() || 'png').toLowerCase() }); };
+        readerRaw.readAsDataURL(file);
+        return;
+      }
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(objUrl);
+        try {
+          var maxW = 1280;
+          var scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var h = Math.max(1, Math.round(img.naturalHeight * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var webpUrl = canvas.toDataURL('image/webp', 0.82);
+          if (webpUrl.indexOf('data:image/webp') === 0) {
+            resolve({ dataUrl: webpUrl, ext: 'webp' });
+            return;
+          }
+          resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), ext: 'jpg' });
+        } catch (err) {
+          var readerFallback = new FileReader();
+          readerFallback.onload = function () { resolve({ dataUrl: readerFallback.result, ext: 'jpg' }); };
+          readerFallback.readAsDataURL(file);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        var readerErr = new FileReader();
+        readerErr.onload = function () { resolve({ dataUrl: readerErr.result, ext: 'jpg' }); };
+        readerErr.readAsDataURL(file);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(',');
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var bstr = atob(parts[1]);
+    var n = bstr.length;
+    var u8 = new Uint8Array(n);
+    while (n--) u8[n] = bstr.charCodeAt(n);
+    return new Blob([u8], { type: mime });
+  }
+
   async function saveImageAsset(file) {
-    var safeName = (slugify(slugEl.value || titleEl.value || 'post') + '-' + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '')).toLowerCase();
+    var opt = await optimizeImageForUpload(file);
+    var stem = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-');
+    var safeName = (slugify(slugEl.value || titleEl.value || 'post') + '-' + Date.now() + '-' + stem + '.' + opt.ext).toLowerCase();
     if (writerOnline) {
-      return new Promise(function (resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function () {
-          fetch(WRITER_API + '/api/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ filename: safeName, dataUrl: reader.result })
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              if (res && res.ok) resolve(res.url);
-              else reject(new Error((res && res.error) || 'Upload failed'));
-            })
-            .catch(reject);
-        };
-        reader.readAsDataURL(file);
-      });
+      var res = await fetch(WRITER_API + '/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: safeName, dataUrl: opt.dataUrl })
+      }).then(function (r) { return r.json(); });
+      if (res && res.ok) {
+        previewMediaMap[res.url] = res.previewUrl || opt.dataUrl;
+        return res.url;
+      }
+      throw new Error((res && res.error) || 'Upload failed');
     }
     if (linkedDirHandle) {
-      var staticDir = await linkedDirHandle.getDirectoryHandle('static', { create: true });
-      var imgDir = await staticDir.getDirectoryHandle('images', { create: true });
+      var assetsDir = await linkedDirHandle.getDirectoryHandle('assets', { create: true });
+      var imgDir = await assetsDir.getDirectoryHandle('images', { create: true });
       var fileHandle = await imgDir.getFileHandle(safeName, { create: true });
       var writable = await fileHandle.createWritable();
-      await writable.write(file);
+      await writable.write(dataUrlToBlob(opt.dataUrl));
       await writable.close();
-      return '/images/' + safeName;
+      var logicalUrl = '/images/' + safeName;
+      previewMediaMap[logicalUrl] = opt.dataUrl;
+      return logicalUrl;
     }
-    return new Promise(function (resolve) {
-      var reader = new FileReader();
-      reader.onload = function () { resolve(reader.result); };
-      reader.readAsDataURL(file);
-    });
+    return opt.dataUrl;
   }
 
   function deletePostBySlug(slug, source) {
@@ -1021,9 +1079,9 @@
 
   document.getElementById('btn-pop-image').addEventListener('click', function () {
     openPopover(
-      '<div style="font-size:0.75rem;font-weight:600;">Insert Image (Upload to Hugo static/images or paste URL)</div>' +
+      '<div style="font-size:0.75rem;font-weight:600;">Insert Image (Auto-optimized into Hugo assets/images/ or paste URL)</div>' +
       '<div class="popover-row">' +
-        '<input id="pop-img-url" type="text" placeholder="/images/photo.jpg or https://..." />' +
+        '<input id="pop-img-url" type="text" placeholder="/images/photo.webp or https://..." />' +
         '<input id="pop-img-alt" type="text" placeholder="Descriptive alt caption" />' +
       '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
@@ -1159,7 +1217,7 @@
   document.getElementById('btn-pop-style').addEventListener('click', function () {
     var savedPrefs = {};
     try { savedPrefs = JSON.parse(localStorage.getItem('kestrel-appearance-prefs') || '{}'); } catch (e) {}
-    var fontVal = savedPrefs.codeFontId || 'plex';
+    var fontVal = savedPrefs.codeFontId || 'jetbrains';
     var sizeVal = String(savedPrefs.codeSizePx || 13);
     var colorVal = savedPrefs.linkColorId || 'blue';
     var underVal = savedPrefs.linkUnderline || 'hover';
@@ -1168,8 +1226,8 @@
       '<div style="font-size:0.75rem;font-weight:600;">Customize Code Fonts &amp; Link Style</div>' +
       '<div class="popover-row">' +
         '<select id="pop-s-font">' +
-          '<option value="plex"' + (fontVal === 'plex' ? ' selected' : '') + '>IBM Plex Mono</option>' +
           '<option value="jetbrains"' + (fontVal === 'jetbrains' ? ' selected' : '') + '>JetBrains Mono</option>' +
+          '<option value="plex"' + (fontVal === 'plex' ? ' selected' : '') + '>IBM Plex Mono</option>' +
           '<option value="fira"' + (fontVal === 'fira' ? ' selected' : '') + '>Fira Code</option>' +
           '<option value="source"' + (fontVal === 'source' ? ' selected' : '') + '>Source Code Pro</option>' +
           '<option value="system"' + (fontVal === 'system' ? ' selected' : '') + '>System SF Mono</option>' +
@@ -1180,11 +1238,11 @@
           '<option value="14"' + (sizeVal === '14' ? ' selected' : '') + '>14px Code</option>' +
         '</select>' +
         '<select id="pop-s-color">' +
-          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Cobalt Blue Links</option>' +
-          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Steel Indigo Links</option>' +
-          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Lab Teal Links</option>' +
-          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Precision Amber Links</option>' +
-          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Graphite Slate Links</option>' +
+          '<option value="blue"' + (colorVal === 'blue' ? ' selected' : '') + '>Apple Blue Links</option>' +
+          '<option value="indigo"' + (colorVal === 'indigo' ? ' selected' : '') + '>Apple Indigo Links</option>' +
+          '<option value="emerald"' + (colorVal === 'emerald' ? ' selected' : '') + '>Mint Emerald Links</option>' +
+          '<option value="amber"' + (colorVal === 'amber' ? ' selected' : '') + '>Warm Amber Links</option>' +
+          '<option value="rose"' + (colorVal === 'rose' ? ' selected' : '') + '>Titanium Slate Links</option>' +
         '</select>' +
         '<select id="pop-s-under">' +
           '<option value="hover"' + (underVal === 'hover' ? ' selected' : '') + '>Underline on Hover</option>' +
@@ -1197,18 +1255,18 @@
       '</div>',
       function () {
         var fontStacks = {
-          plex: '"IBM Plex Mono", ui-monospace, monospace',
           jetbrains: '"JetBrains Mono", ui-monospace, monospace',
+          plex: '"IBM Plex Mono", ui-monospace, monospace',
           fira: '"Fira Code", ui-monospace, monospace',
           source: '"Source Code Pro", ui-monospace, monospace',
           system: 'ui-monospace, SFMono-Regular, Menlo, monospace'
         };
         var linkColors = {
-          blue: ['#1e40af', '#60a5fa'],
-          indigo: ['#4338ca', '#a5b4fc'],
-          emerald: ['#0f766e', '#5eead4'],
-          amber: ['#b45309', '#fbbf24'],
-          rose: ['#334155', '#cbd5e1']
+          blue: ['#0052ff', '#3b82f6'],
+          indigo: ['#4f46e5', '#818cf8'],
+          emerald: ['#0b6e4f', '#30d158'],
+          amber: ['#b45309', '#ffd60a'],
+          rose: ['#424245', '#aeaeb2']
         };
         document.getElementById('pop-cancel').addEventListener('click', closePopover);
         document.getElementById('pop-s-ok').addEventListener('click', function () {
@@ -1218,7 +1276,7 @@
           var uMode = document.getElementById('pop-s-under').value;
           var nextPrefs = {
             codeFontId: fId,
-            codeFontStack: fontStacks[fId] || fontStacks.plex,
+            codeFontStack: fontStacks[fId] || fontStacks.jetbrains,
             codeSizePx: sPx,
             linkColorId: cId,
             linkLight: (linkColors[cId] || linkColors.blue)[0],

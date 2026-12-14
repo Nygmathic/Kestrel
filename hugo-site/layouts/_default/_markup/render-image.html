@@ -1,0 +1,11 @@
+{{- $alt := .Text | default "" -}}
+{{- $title := .Title | default "" -}}
+{{- $src := .Destination | default "" -}}
+{{- if .IsBlock -}}
+<figure class="prose-figure">
+  {{ partial "responsive-image.html" (dict "src" $src "alt" $alt "slot" "prose" "page" .Page) }}
+  {{- with $title }}<figcaption>{{ . }}</figcaption>{{ else }}{{- with $alt }}<figcaption>{{ . }}</figcaption>{{ end -}}{{ end -}}
+</figure>
+{{- else -}}
+  {{ partial "responsive-image.html" (dict "src" $src "alt" $alt "slot" "prose" "page" .Page) }}
+{{- end -}}

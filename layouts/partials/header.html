@@ -1,51 +1,113 @@
 {{ $rel := .RelPermalink }}
-<header class="site-header">
+{{ $isLatest := or .IsHome (and (eq .Section "posts") (ne $rel "/posts/")) }}
+{{ $isTopics := and (in $rel "/categories/") (and (not (in $rel "/categories/ai-systems")) (not (in $rel "/categories/engineering"))) }}
+{{ $isSeries := in $rel "/series" }}
+{{ $isAI := in $rel "/categories/ai-systems" }}
+{{ $isEng := in $rel "/categories/engineering" }}
+<header class="site-header" id="tj-site-header">
   <div class="container header-grid">
     <a href="{{ "/" | relURL }}" class="brand">
       <span class="brand-word">techjournal</span><span class="brand-slash" aria-hidden="true">/</span>
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
-      <a href="{{ "/" | relURL }}" class="{{ if or .IsHome (eq .Section "posts") }}is-active{{ end }}">Index</a>
-      <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if in $rel "/categories/ai-systems" }}is-active cat-ai-systems-line{{ end }}">AI Systems</a>
-      <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if in $rel "/categories/engineering" }}is-active cat-engineering-line{{ end }}">Engineering</a>
-      <a href="{{ "/categories/linux/" | relURL }}" class="{{ if in $rel "/categories/linux" }}is-active cat-linux-line{{ end }}">Linux</a>
-      <a href="{{ "/categories/silicon/" | relURL }}" class="{{ if in $rel "/categories/silicon" }}is-active cat-silicon-line{{ end }}">Silicon</a>
-      <a href="{{ "/categories/security/" | relURL }}" class="{{ if in $rel "/categories/security" }}is-active cat-security-line{{ end }}">Security</a>
-      <a href="{{ "/posts/" | relURL }}" class="{{ if eq $rel "/posts/" }}is-active{{ end }}">Archive</a>
+      <a href="{{ "/" | relURL }}" class="{{ if $isLatest }}is-active{{ end }}">Latest</a>
+      <button type="button" id="tj-topics-btn" class="nav-drop-btn {{ if $isTopics }}is-active{{ end }}" aria-expanded="false" aria-controls="tj-topics-curtain">
+        <span>Topics</span>
+        <svg id="tj-topics-chevron" class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+      <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
+      <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if $isAI }}is-active{{ end }}">AI Systems</a>
+      <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if $isEng }}is-active{{ end }}">Engineering</a>
     </nav>
 
     <div class="header-actions">
-      <a href="{{ "/bookmarks/" | relURL }}" class="bookmark-nav-btn {{ if in $rel "/bookmarks" }}is-active{{ end }}" aria-label="Open saved reading list">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
-        <span>Bookmarks</span>
-        <span id="tj-bookmark-count" class="bookmark-count-pill" hidden>0</span>
+      <a href="{{ "/bookmarks/" | relURL }}" class="icon-nav-btn {{ if in $rel "/bookmarks" }}is-active{{ end }}" aria-label="Open saved reading list" title="Reading List">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+        <span id="tj-bookmark-count" class="bookmark-count-ink" hidden>0</span>
       </a>
-      <button type="button" id="kestrel-open-search" class="search-trigger">
+      <button type="button" id="tj-theme-btn" class="icon-nav-btn" onclick="toggleTheme()" aria-label="Switch color theme" title="Toggle theme">
+        <svg id="tj-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+        <svg id="tj-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+      </button>
+      <button type="button" id="kestrel-open-search" class="search-trigger" aria-label="Search guides">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        <span>Search</span>
+        <span class="search-label">Search</span>
         <kbd>&#8984;K</kbd>
+      </button>
+      <button type="button" class="header-subscribe-btn" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+        <span>Subscribe</span>
+      </button>
+      <button type="button" id="tj-mobile-btn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
+        <svg id="tj-mobile-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+        <svg id="tj-mobile-icon-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="tj-topics-curtain" class="topics-curtain" hidden>
+    <div class="container curtain-inner">
+      <div class="curtain-grid">
+        <a href="{{ "/categories/ai-systems/" | relURL }}" class="curtain-item {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>AI Systems</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Local inference math, quantization limits, and production reliability.</p>
+        </a>
+        <a href="{{ "/categories/engineering/" | relURL }}" class="curtain-item {{ if in $rel "/categories/engineering" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>Engineering</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Deterministic verification gates, observability, and local-first code.</p>
+        </a>
+        <a href="{{ "/categories/linux/" | relURL }}" class="curtain-item {{ if in $rel "/categories/linux" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>Linux</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Kernel namespaces, sandboxing, Wayland compositors, and workstation craft.</p>
+        </a>
+        <a href="{{ "/categories/silicon/" | relURL }}" class="curtain-item {{ if in $rel "/categories/silicon" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>Silicon</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Memory bandwidth physics, prefill bottlenecks, and workstation sizing.</p>
+        </a>
+        <a href="{{ "/categories/security/" | relURL }}" class="curtain-item {{ if in $rel "/categories/security" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>Security</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Cryptographic provenance, passkey identity, and phishing defense.</p>
+        </a>
+        <a href="{{ "/categories/workflows/" | relURL }}" class="curtain-item {{ if in $rel "/categories/workflows" }}is-active{{ end }}">
+          <div class="curtain-item-head"><span>Workflows</span><span aria-hidden="true">&nearr;</span></div>
+          <p>Durable local-first knowledge tools designed for human judgment.</p>
+        </a>
+      </div>
+      <div class="curtain-foot">
+        <div class="curtain-foot-links">
+          <a href="{{ "/posts/" | relURL }}">Full Archive &rarr;</a>
+          <a href="{{ "/bookmarks/" | relURL }}">Saved Reading List &rarr;</a>
+        </div>
+        <span>ESC to dismiss</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="tj-mobile-drawer" class="mobile-drawer" hidden>
+    <div class="container mobile-drawer-inner">
+      <nav class="mobile-primary-links" aria-label="Mobile navigation">
+        <a href="{{ "/" | relURL }}" class="{{ if $isLatest }}is-active{{ end }}">Latest</a>
+        <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
+        <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if $isAI }}is-active{{ end }}">AI Systems</a>
+        <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if $isEng }}is-active{{ end }}">Engineering</a>
+        <a href="{{ "/bookmarks/" | relURL }}" class="{{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
+      </nav>
+      <div class="mobile-desks">
+        <div class="mobile-desks-label">Editorial Desks</div>
+        <div class="mobile-desks-grid">
+          <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">AI Systems</a>
+          <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if in $rel "/categories/engineering" }}is-active{{ end }}">Engineering</a>
+          <a href="{{ "/categories/linux/" | relURL }}" class="{{ if in $rel "/categories/linux" }}is-active{{ end }}">Linux</a>
+          <a href="{{ "/categories/silicon/" | relURL }}" class="{{ if in $rel "/categories/silicon" }}is-active{{ end }}">Silicon</a>
+          <a href="{{ "/categories/security/" | relURL }}" class="{{ if in $rel "/categories/security" }}is-active{{ end }}">Security</a>
+          <a href="{{ "/categories/workflows/" | relURL }}" class="{{ if in $rel "/categories/workflows" }}is-active{{ end }}">Workflows</a>
+        </div>
+      </div>
+      <button type="button" class="mobile-subscribe-btn" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+        <span>Subscribe to Dispatch</span>
       </button>
     </div>
   </div>
 </header>
-
-<div class="site-utility-bar">
-  <div class="container utility-grid">
-    <nav class="utility-topics" aria-label="Topic desks">
-      <a href="{{ "/" | relURL }}" class="utility-pill {{ if .IsHome }}is-active{{ end }}">All</a>
-      <a href="{{ "/categories/ai-systems/" | relURL }}" class="utility-pill {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">AI Systems</a>
-      <a href="{{ "/categories/engineering/" | relURL }}" class="utility-pill {{ if in $rel "/categories/engineering" }}is-active{{ end }}">Engineering</a>
-      <a href="{{ "/categories/linux/" | relURL }}" class="utility-pill {{ if in $rel "/categories/linux" }}is-active{{ end }}">Linux</a>
-      <a href="{{ "/categories/silicon/" | relURL }}" class="utility-pill {{ if in $rel "/categories/silicon" }}is-active{{ end }}">Silicon</a>
-      <a href="{{ "/categories/security/" | relURL }}" class="utility-pill {{ if in $rel "/categories/security" }}is-active{{ end }}">Security</a>
-      <a href="{{ "/categories/workflows/" | relURL }}" class="utility-pill {{ if in $rel "/categories/workflows" }}is-active{{ end }}">Workflows</a>
-      <a href="{{ "/bookmarks/" | relURL }}" class="utility-pill {{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
-      <a href="{{ "/about/" | relURL }}" class="utility-pill {{ if in $rel "/about" }}is-active{{ end }}">About</a>
-    </nav>
-
-    <button type="button" class="utility-theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme">
-      <span id="theme-toggle-label">Theme</span>
-    </button>
-  </div>
-</div>

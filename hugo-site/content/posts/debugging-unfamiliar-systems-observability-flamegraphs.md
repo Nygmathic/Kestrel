@@ -9,7 +9,16 @@ tags = ["debugging", "observability", "flamegraphs", "profiling"]
 series = ["Surviving & Thriving in the AI Era"]
 desk = "Performance & Incident Craft"
 kind = "Technical Deep Dive"
+growthStage = "Evergreen"
+corePrinciple = "Never hypothesize from static source text while a process is live; sample CPU, off-CPU waits, and heap deltas first, then encode the proof inside a failing regression test."
 summary = "Pasting stack traces into a chat window works on syntax errors, yet leaves engineers helpless on tail stalls, memory growth, and silent race bugs inside unfamiliar codebases. Here is a practical field method for diagnosing black-box systems systematically."
+
+[[params.revisions]]
+  date = "2026-11-22"
+  note = "Added eBPF off-CPU tracing guidance alongside 3-snapshot heap attribution protocol."
+[[params.revisions]]
+  date = "2026-11-16"
+  note = "Published 99 Hz DWARF flamegraph playbook and symptom triage matrix."
 
 [[params.specs]]
   label = "Diagnostic Toolkit"
@@ -25,7 +34,7 @@ summary = "Pasting stack traces into a chat window works on syntax errors, yet l
   value = "Evidence-Backed Root Cause in Under 30 Min"
 
 [params.cover]
-  image = "/images/post_homelab_mini_rack_1795792145767.jpg"
+  image = "/images/verge_observability_flamegraph_lab_1797066437461.jpg"
   alt = "Server node running eBPF CPU flamegraph sampling and distributed trace correlation"
   caption = "Fig. 07 — Pinpointing tail-latency lock contention inside inherited third-party and generated services."
 +++
@@ -85,4 +94,4 @@ Once you isolate the retaining object class (commonly an unbounded `Map` keyed b
 
 ## 04. Write a Reproducing Test Before Touching Fix Code
 
-The temptation during stress is to apply a speculative fix as soon as a stack looks suspicious. Resist that urge for ten minutes: extract the exact input payload, concurrency timing, or sequence of events that triggered the fault into an automated regression test first. Watching the test fail cleanly before your patch—and turn green afterward—guarantees you fixed the actual disease rather than soothing symptoms.
+The temptation during stress is to apply a speculative fix as soon as a stack looks suspicious. Resist that urge for ten minutes: extract the exact input payload, concurrency timing, or sequence of events that triggered the fault into an automated regression test first—following the contract discipline outlined in [our verification gates field guide](/posts/2026/ai-code-verification-deficit-ci-gates/) and [production hardening checklist](/posts/2026/production-hardening-ai-prototype-apps/). Watching the test fail cleanly before your patch—and turn green afterward—guarantees you fixed the actual disease rather than soothing symptoms.

@@ -1,0 +1,66 @@
+{{- $src := .src | default "" -}}
+{{- $alt := .alt | default "" -}}
+{{- $slot := .slot | default "card" -}}
+{{- $eager := .eager | default false -}}
+{{- $class := .class | default "" -}}
+{{- $clean := strings.TrimPrefix "/" $src -}}
+{{- $clean = strings.TrimPrefix "assets/" $clean -}}
+{{- $res := "" -}}
+{{- if $clean -}}
+  {{- $res = resources.Get $clean -}}
+  {{- if not $res -}}
+    {{- with .page -}}
+      {{- $res = .Resources.Get $clean -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $res -}}
+  {{- $isSvgOrGif := or (eq $res.MediaType.SubType "svg") (eq $res.MediaType.SubType "gif") -}}
+  {{- if $isSvgOrGif -}}
+    <img src="{{ $res.RelPermalink }}" alt="{{ $alt }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async"{{ if $class }} class="{{ $class }}"{{ end }} />
+  {{- else if eq $slot "thumb" -}}
+    {{- $w1 := $res.Fill "160x100 Center webp q74" -}}
+    {{- $w2 := $res.Fill "320x200 Center webp q74" -}}
+    {{- $j2 := $res.Fill "320x200 Center jpg q76" -}}
+    <picture>
+      <source type="image/webp" srcset="{{ $w1.RelPermalink }} 160w, {{ $w2.RelPermalink }} 320w" sizes="140px" />
+      <img src="{{ $j2.RelPermalink }}" alt="{{ $alt }}" width="{{ $j2.Width }}" height="{{ $j2.Height }}" loading="lazy" decoding="async"{{ if $class }} class="{{ $class }}"{{ end }} />
+    </picture>
+  {{- else if eq $slot "hero" -}}
+    {{- $w1 := $res.Fill "640x360 Center webp q76" -}}
+    {{- $w2 := $res.Fill "1120x630 Center webp q80" -}}
+    {{- $j1 := $res.Fill "640x360 Center jpg q78" -}}
+    {{- $j2 := $res.Fill "1120x630 Center jpg q80" -}}
+    <picture>
+      <source type="image/webp" srcset="{{ $w1.RelPermalink }} 640w, {{ $w2.RelPermalink }} 1120w" sizes="(max-width: 768px) 100vw, 760px" />
+      <img src="{{ $j2.RelPermalink }}" srcset="{{ $j1.RelPermalink }} 640w, {{ $j2.RelPermalink }} 1120w" sizes="(max-width: 768px) 100vw, 760px" alt="{{ $alt }}" width="{{ $j2.Width }}" height="{{ $j2.Height }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async"{{ if $eager }} fetchpriority="high"{{ end }}{{ if $class }} class="{{ $class }}"{{ end }} />
+    </picture>
+  {{- else if eq $slot "prose" -}}
+    {{- $targetW := 920 -}}
+    {{- if lt $res.Width $targetW }}{{ $targetW = $res.Width }}{{ end -}}
+    {{- $smallW := 480 -}}
+    {{- if lt $targetW $smallW }}{{ $smallW = $targetW }}{{ end -}}
+    {{- $wSmall := $res.Resize (printf "%dx webp q76" $smallW) -}}
+    {{- $wLarge := $res.Resize (printf "%dx webp q80" $targetW) -}}
+    {{- $jLarge := $res.Resize (printf "%dx jpg q80" $targetW) -}}
+    <picture>
+      <source type="image/webp" srcset="{{ $wSmall.RelPermalink }} {{ $wSmall.Width }}w, {{ $wLarge.RelPermalink }} {{ $wLarge.Width }}w" sizes="(max-width: 768px) 100vw, 680px" />
+      <img src="{{ $jLarge.RelPermalink }}" alt="{{ $alt }}" width="{{ $jLarge.Width }}" height="{{ $jLarge.Height }}" loading="lazy" decoding="async" style="height:auto;"{{ if $class }} class="{{ $class }}"{{ end }} />
+    </picture>
+  {{- else -}}
+    {{- $w1 := $res.Fill "480x300 Center webp q76" -}}
+    {{- $w2 := $res.Fill "760x475 Center webp q78" -}}
+    {{- $j1 := $res.Fill "480x300 Center jpg q76" -}}
+    {{- $j2 := $res.Fill "760x475 Center jpg q78" -}}
+    <picture>
+      <source type="image/webp" srcset="{{ $w1.RelPermalink }} 480w, {{ $w2.RelPermalink }} 760w" sizes="(max-width: 768px) 100vw, 520px" />
+      <img src="{{ $j2.RelPermalink }}" srcset="{{ $j1.RelPermalink }} 480w, {{ $j2.RelPermalink }} 760w" sizes="(max-width: 768px) 100vw, 520px" alt="{{ $alt }}" width="{{ $j2.Width }}" height="{{ $j2.Height }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async"{{ if $eager }} fetchpriority="high"{{ end }}{{ if $class }} class="{{ $class }}"{{ end }} />
+    </picture>
+  {{- end -}}
+{{- else if $src -}}
+  {{- $resolvedSrc := $src -}}
+  {{- if not (or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "data:")) -}}
+    {{- $resolvedSrc = $src | relURL -}}
+  {{- end -}}
+  <img src="{{ $resolvedSrc }}" alt="{{ $alt }}" loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async" referrerpolicy="no-referrer"{{ if $eager }} fetchpriority="high"{{ end }}{{ if $class }} class="{{ $class }}"{{ end }} />
+{{- end -}}

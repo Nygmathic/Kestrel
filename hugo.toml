@@ -13,6 +13,11 @@ enableGitInfo = false
   tag = "tags"
   series = "series"
 
+[imaging]
+  resampleFilter = "CatmullRom"
+  quality = 78
+  anchor = "Smart"
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
@@ -36,3 +41,4 @@ enableGitInfo = false
   tagline = "Independent Technical Publication"
   description = "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
   codeCopyButtons = true
+  newsletterWebhook = "https://script.google.com/macros/s/AKfycbwd84JCpEBnTLTZJ_vx0koxPivzW_dVmAzHDKNLfTyX1iZ3Pv6M-cDx7-dytSwikfsuwA/exec"

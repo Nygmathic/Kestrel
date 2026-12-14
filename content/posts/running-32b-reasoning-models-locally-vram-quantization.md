@@ -9,8 +9,17 @@ tags = ["local-ai", "quantization", "vram", "privacy"]
 series = ["Surviving & Thriving in the AI Era"]
 desk = "Local Inference & Privacy"
 kind = "Hardware & Runtime Guide"
+growthStage = "Evergreen"
+corePrinciple = "Workstation LLM economics are governed by total working-set memory (weights plus KV cache) and memory bus bandwidth rather than peak parameter counts or remote API speed."
 featured = "secondary"
 summary = "Sending proprietary source code, client legal documents, or medical notes to third-party APIs creates compliance exposure and runaway per-token costs. Here is exact memory math, quantization choices, and engine tuning for fast offline 32B inference."
+
+[[params.revisions]]
+  date = "2026-12-07"
+  note = "Added llama.cpp b4312 Flash Attention + Q8_0 KV-cache tables proving 16K context fits cleanly inside 24 GB VRAM."
+[[params.revisions]]
+  date = "2026-12-04"
+  note = "Baseline Q4_K_M vs Q6_K quantization perplexity and token throughput benchmarks published."
 
 [[params.specs]]
   label = "Model Class"
@@ -96,4 +105,4 @@ You do not need an all-or-nothing rule. The most cost-effective workflow splits 
 - **Tier 1 (Local Always):** Private documents, proprietary client repositories, commit summaries, SQL query drafts, log triage, regex construction, and unit test scaffolding stay 100% offline on `127.0.0.1:11435`.
 - **Tier 2 (Sanitized Frontier Escalation):** Only after stripping identifiers and proprietary schemas do you escalate genuinely novel architectural design questions or broad cross-repo audits to frontier remote models.
 
-In practice, teams following this split cut monthly token bills by 70–85% while gaining predictable zero-rate-limit availability during flights, outages, and strict NDA client engagements.
+In practice, teams following this split cut monthly token bills by 70–85% while gaining predictable zero-rate-limit availability during flights, outages, and strict NDA client engagements. Before selecting workstation hardware for this tier, review our [DRAM bandwidth physics study](/posts/2026/npu-tops-vs-memory-bandwidth-ai-laptops/), retrieve strictly scoped prompt context from an [offline SQLite FTS5 vault](/posts/2026/offline-local-first-workflows-sqlite-fts5/), and isolate agentic shell tools with [Linux user namespaces](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/).

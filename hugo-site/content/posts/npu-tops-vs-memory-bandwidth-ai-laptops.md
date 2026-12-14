@@ -9,7 +9,16 @@ tags = ["silicon", "npu", "memory-bandwidth", "laptops"]
 series = ["Client Compute Reality Check"]
 desk = "Client Silicon & Architecture"
 kind = "Bench Study"
+growthStage = "Evergreen"
+corePrinciple = "Autoregressive token decode streams the entire active weight set per token generated, making memory bus bandwidth (GB/s)—not headline TOPS—the physical speed limit."
 summary = "Every laptop box now advertises 45 to 80 NPU TOPS, yet local LLM chats still crawl on thin ultrabooks. Here is the physics of why memory bandwidth—not raw compute TOPS—sets your real speed, and what specs actually matter when buying."
+
+[[params.revisions]]
+  date = "2026-11-29"
+  note = "Added 30-minute thermal soak decode figures across 128-bit, 256-bit, and 512-bit unified memory laptops."
+[[params.revisions]]
+  date = "2026-11-24"
+  note = "Published bandwidth-per-token ceiling calculations comparing NPU TOPS against DRAM bus width."
 
 [[params.specs]]
   label = "Platforms Compared"
@@ -73,3 +82,5 @@ If you want hardware that actually stays fast for local models, compilers, and d
 - **Check DRAM bus width & memory bandwidth (GB/s):** Look for 256-bit or wider unified memory buses (>240 GB/s) if you plan to run 14B–32B coding models comfortably.
 - **Inspect sustained thermal cooling, not burst claims:** A fanless tablet matches workstation speed for 45 seconds and throttles 40% during a long build or batch embedding job.
 - **Verify software runtime support:** Fast raw silicon helps little if your inference runtime falls back to unaccelerated CPU paths due to immature NPU compiler drivers.
+
+Apply these bandwidth numbers directly when sizing Q4 vs Q6 weights in our [local 32B inference memory guide](/posts/2026/running-32b-reasoning-models-locally-vram-quantization/) or feeding compact NVMe-indexed project context through an [offline SQLite FTS5 workflow](/posts/2026/offline-local-first-workflows-sqlite-fts5/).

@@ -9,7 +9,16 @@ tags = ["architecture", "reliability", "databases", "rate-limiting"]
 series = ["Surviving & Thriving in the AI Era"]
 desk = "Architecture & Production Ops"
 kind = "Engineering Checklist"
+growthStage = "Budding"
+corePrinciple = "Every external resource—database pools, outbound model spend, and retryable mutations—requires hard server-side bounds and atomic state transitions before real concurrency arrives."
 summary = "Prompt-driven app builders get software to a working demo in hours—then fall over the moment fifty concurrent users hit real traffic. Walk through the five structural failures behind rapid prototypes and how to harden each before launch."
+
+[[params.revisions]]
+  date = "2026-12-03"
+  note = "Verified atomic SQLite/Postgres credit deduction pattern against 250-VU k6 burst load simulations."
+[[params.revisions]]
+  date = "2026-11-28"
+  note = "Initial four-part hardening checklist covering pool exhaustion, N+1 waterfalls, and timeout jitter."
 
 [[params.specs]]
   label = "Audit Scope"
@@ -85,4 +94,4 @@ Rapidly scaffolded frontends often pass price totals, user roles, or hidden syst
 
 Default HTTP clients in several languages have *no request timeout at all*—or wait five full minutes before failing. If one external provider hangs silently, worker slots pile up until health checks fail and your entire container fleet restarts simultaneously.
 
-Wrap every outbound call in an explicit timeout (`AbortSignal.timeout(8000)`), return explicit `503` status codes with human-readable fallback messages when optional integrations lag, and test your recovery behavior deliberately by blocking outbound API traffic in staging before shipping.
+Wrap every outbound call in an explicit timeout (`AbortSignal.timeout(8000)`), return explicit `503` status codes with human-readable fallback messages when optional integrations lag, and test your recovery behavior deliberately by blocking outbound API traffic in staging before shipping. Combine these runtime safeguards with pre-merge [CI mutation and property verification gates](/posts/2026/ai-code-verification-deficit-ci-gates/) and diagnose lingering p99 latency stalls via [live CPU and off-CPU flamegraphs](/posts/2026/debugging-unfamiliar-systems-observability-flamegraphs/).

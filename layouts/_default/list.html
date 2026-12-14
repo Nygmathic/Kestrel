@@ -30,27 +30,71 @@
       {{ end }}
     {{ end }}
 
+    {{ $railPosts := slice }}
+    {{ range $posts }}
+      {{ if and (ne .RelPermalink $lead.RelPermalink) (lt (len $railPosts) 4) }}
+        {{ $railPosts = $railPosts | append . }}
+      {{ end }}
+    {{ end }}
+
     {{ $leadCat := "Engineering" }}
     {{ with $lead.Params.categories }}{{ $leadCat = index . 0 }}{{ end }}
     {{ $leadSlug := "" }}
     {{ with $lead.Params.slug }}{{ $leadSlug = . }}{{ else }}{{ with $lead.File }}{{ $leadSlug = .ContentBaseName }}{{ end }}{{ end }}
-    <section class="lead-hero-card" aria-label="Featured monograph">
-      <div class="lead-hero-grid">
-        <div class="lead-hero-copy">
+    {{ $leadImg := "" }}
+    {{ with $lead.Params.cover }}{{ with .image }}{{ $leadImg = . }}{{ end }}{{ end }}
+    {{ $leadStage := $lead.Params.growthStage | default "" }}
+    {{ if not $leadStage }}{{ if and (not $lead.Lastmod.IsZero) ($lead.Lastmod.After $lead.Date) }}{{ $leadStage = "Budding" }}{{ else }}{{ $leadStage = "Seedling" }}{{ end }}{{ end }}
+    {{ $leadTended := $lead.Date }}{{ if and (not $lead.Lastmod.IsZero) ($lead.Lastmod.After $lead.Date) }}{{ $leadTended = $lead.Lastmod }}{{ end }}
+
+    <div class="edition-strip">
+      <div class="edition-left">
+        <span class="edition-dot" aria-hidden="true"></span>
+        <span>Issue 2026 / Systems &middot; Silicon &middot; Linux Architecture</span>
+      </div>
+      <div class="edition-right">
+        <span>{{ len $posts }} Indexed Monographs</span>
+        <button type="button" class="edition-subscribe-btn" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          <span>Subscribe</span>
+        </button>
+        <a href="{{ "/posts/" | relURL }}" class="edition-index-link">Index &rarr;</a>
+      </div>
+    </div>
+
+    <section class="broadsheet-split" aria-label="Front page cover story and latest dispatches">
+      <div class="broadsheet-grid">
+        <div class="broadsheet-lead">
           <div>
             <div class="lead-meta">
-              <span class="index-num">01</span>
+              <span class="stage-bar stage-{{ $leadStage | lower }}" aria-hidden="true"></span>
+              <span class="cover-kicker">Cover Story</span>
               <span aria-hidden="true">/</span>
               <span class="cat-badge cat-{{ $leadCat | urlize }}">{{ $leadCat }}</span>
               <span aria-hidden="true">/</span>
-              <time datetime="{{ $lead.Date.Format "2006-01-02" }}">{{ $lead.Date.Format "Jan 2, 2006" }}</time>
+              <time datetime="{{ $leadTended.Format "2006-01-02" }}">Updated {{ $leadTended.Format "Jan 2, 2006" }}</time>
               <span aria-hidden="true">/</span>
               <span>{{ $lead.ReadingTime }} min read</span>
             </div>
-            <h1 class="lead-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
+            <h1 class="broadsheet-title"><a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a></h1>
             {{ with $lead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
+            <div class="broadsheet-media">
+              {{ if $leadImg }}
+              <a href="{{ $lead.RelPermalink }}" class="lead-img-frame broadsheet-img">
+                {{ partial "responsive-image.html" (dict "src" $leadImg "alt" ($lead.Params.cover.alt | default $lead.Title) "slot" "hero" "eager" true "page" $lead) }}
+              </a>
+              {{ else }}
+              <a href="{{ $lead.RelPermalink }}" class="lead-fallback-frame">
+                <span class="cat-badge cat-{{ $leadCat | urlize }}">techjournal &middot; {{ $leadCat }}</span>
+                <strong>{{ $lead.Title }}</strong>
+              </a>
+              {{ end }}
+            </div>
+          </div>
+
+          <div>
             {{ with $lead.Params.specs }}
-            <dl class="lead-specs-grid">
+            <dl class="broadsheet-specs-grid">
               {{ range first 4 . }}
               <div class="lead-spec-item">
                 <dt>{{ .label }}</dt>
@@ -59,41 +103,70 @@
               {{ end }}
             </dl>
             {{ end }}
-          </div>
-          <div class="lead-bottom">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Monograph &rarr;</a>
-              <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $leadSlug }}"><span class="tj-bm-label">Save</span></button>
+            <div class="lead-bottom">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <a href="{{ $lead.RelPermalink }}" class="lead-cta">Read Cover Story &rarr;</a>
+                <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $leadSlug }}"><span class="tj-bm-label">Save</span></button>
+              </div>
+              {{ with $lead.Params.tags }}
+              <span class="lead-tags">{{ delimit (first 3 .) " · " }}</span>
+              {{ end }}
             </div>
-            {{ with $lead.Params.tags }}
-            <span class="lead-tags">{{ delimit (first 3 .) " · " }}</span>
+          </div>
+        </div>
+
+        <aside class="latest-rail" aria-label="Latest engineering stories">
+          <div class="latest-rail-head">
+            <h2>The Latest</h2>
+            <a href="{{ "/posts/" | relURL }}">Full Archive &rarr;</a>
+          </div>
+          <div class="latest-rail-list">
+            {{ range $rIdx, $rPage := $railPosts }}
+            {{ $rCat := "Engineering" }}
+            {{ with $rPage.Params.categories }}{{ $rCat = index . 0 }}{{ end }}
+            {{ $rSlug := "" }}
+            {{ with $rPage.Params.slug }}{{ $rSlug = . }}{{ else }}{{ with $rPage.File }}{{ $rSlug = .ContentBaseName }}{{ end }}{{ end }}
+            {{ $rStage := $rPage.Params.growthStage | default "" }}
+            {{ if not $rStage }}{{ if and (not $rPage.Lastmod.IsZero) ($rPage.Lastmod.After $rPage.Date) }}{{ $rStage = "Budding" }}{{ else }}{{ $rStage = "Seedling" }}{{ end }}{{ end }}
+            {{ $rTended := $rPage.Date }}{{ if and (not $rPage.Lastmod.IsZero) ($rPage.Lastmod.After $rPage.Date) }}{{ $rTended = $rPage.Lastmod }}{{ end }}
+            <article class="rail-item">
+              <div class="rail-item-meta">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="index-num">{{ printf "%02d" (add $rIdx 2) }}</span>
+                  <span aria-hidden="true">/</span>
+                  <span class="cat-badge cat-{{ $rCat | urlize }}">{{ $rCat }}</span>
+                </div>
+                <span class="stage-bar stage-{{ $rStage | lower }}" aria-hidden="true"></span>
+              </div>
+              <h3><a href="{{ $rPage.RelPermalink }}">{{ $rPage.Title }}</a></h3>
+              {{ with $rPage.Params.summary }}<p>{{ . }}</p>{{ end }}
+              <div class="rail-item-foot">
+                <time datetime="{{ $rTended.Format "2006-01-02" }}">Updated {{ $rTended.Format "Jan 2, 2006" }} &middot; {{ $rPage.ReadingTime }}m</time>
+                <button type="button" class="rail-save-btn tj-bookmark-btn" data-slug="{{ $rSlug }}"><span class="tj-bm-label">Save</span></button>
+              </div>
+            </article>
             {{ end }}
           </div>
-        </div>
-        <div class="lead-hero-media">
-          {{ $leadImg := "" }}
-          {{ with $lead.Params.cover }}{{ with .image }}{{ $leadImg = . }}{{ end }}{{ end }}
-          {{ if $leadImg }}
-          <a href="{{ $lead.RelPermalink }}" class="lead-img-frame">
-            <img src="{{ $leadImg | relURL }}" alt="{{ $lead.Title }}" />
-          </a>
-          {{ else }}
-          <a href="{{ $lead.RelPermalink }}" class="lead-fallback-frame">
-            <span class="cat-badge cat-{{ $leadCat | urlize }}">techjournal &middot; {{ $leadCat }}</span>
-            <strong>{{ $lead.Title }}</strong>
-          </a>
-          {{ end }}
-        </div>
+          <div class="latest-rail-foot">
+            <a href="{{ "/series/" | relURL }}">Research Series &rarr;</a>
+            <a href="{{ "/bookmarks/" | relURL }}">Reading List &rarr;</a>
+          </div>
+        </aside>
       </div>
     </section>
 
+    {{ partial "newsletter.html" . }}
+
     {{ if gt (len $secondary) 0 }}
-    <section class="featured-band" aria-label="Featured engineering studies">
-      <div class="band-head">
-        <h2>Systems Architecture &amp; Empirical Benchmarks</h2>
-        <span>Verified Playbooks</span>
+    <section class="obsidian-spotlight" aria-label="Special architecture and benchmark studies">
+      <div class="obsidian-head">
+        <div>
+          <div class="obsidian-kicker">Special Reports</div>
+          <h2>Architecture &amp; Empirical Benchmarks</h2>
+        </div>
+        <span class="obsidian-note">Verified Engineering Playbooks</span>
       </div>
-      <div class="featured-grid">
+      <div class="obsidian-grid">
         {{ range $sIdx, $sPage := $secondary }}
         {{ $sCat := "Engineering" }}
         {{ with $sPage.Params.categories }}{{ $sCat = index . 0 }}{{ end }}
@@ -101,32 +174,34 @@
         {{ with $sPage.Params.slug }}{{ $sSlug = . }}{{ else }}{{ with $sPage.File }}{{ $sSlug = .ContentBaseName }}{{ end }}{{ end }}
         {{ $sImg := "" }}
         {{ with $sPage.Params.cover }}{{ with .image }}{{ $sImg = . }}{{ end }}{{ end }}
-        <article class="feature-card">
-          <a href="{{ $sPage.RelPermalink }}" class="feature-img-box">
-            {{ if $sImg }}
-            <img src="{{ $sImg | relURL }}" alt="{{ $sPage.Title }}" />
-            {{ else }}
-            <span class="feature-img-fallback">{{ $sCat }}</span>
-            {{ end }}
-          </a>
-          <div class="feature-card-body">
-            <div>
-              <div class="feature-meta">
-                <span class="index-num">{{ printf "%02d" (add $sIdx 2) }}</span>
-                <span aria-hidden="true">/</span>
-                <span class="cat-badge cat-{{ $sCat | urlize }}">{{ $sCat }}</span>
-                <span aria-hidden="true">/</span>
-                <time datetime="{{ $sPage.Date.Format "2006-01-02" }}">{{ $sPage.Date.Format "Jan 2, 2006" }}</time>
-                <span aria-hidden="true">/</span>
-                <span>{{ $sPage.ReadingTime }} min</span>
-              </div>
-              <h3 class="feature-title"><a href="{{ $sPage.RelPermalink }}">{{ $sPage.Title }}</a></h3>
-              {{ with $sPage.Params.summary }}<p class="feature-summary">{{ . }}</p>{{ end }}
+        {{ $sStage := $sPage.Params.growthStage | default "" }}
+        {{ if not $sStage }}{{ if and (not $sPage.Lastmod.IsZero) ($sPage.Lastmod.After $sPage.Date) }}{{ $sStage = "Budding" }}{{ else }}{{ $sStage = "Seedling" }}{{ end }}{{ end }}
+        {{ $sTended := $sPage.Date }}{{ if and (not $sPage.Lastmod.IsZero) ($sPage.Lastmod.After $sPage.Date) }}{{ $sTended = $sPage.Lastmod }}{{ end }}
+        <article class="obsidian-item">
+          <div>
+            <a href="{{ $sPage.RelPermalink }}" class="obsidian-media">
+              {{ if $sImg }}
+              {{ partial "responsive-image.html" (dict "src" $sImg "alt" ($sPage.Params.cover.alt | default $sPage.Title) "slot" "card" "page" $sPage) }}
+              {{ else }}
+              <span class="feature-img-fallback">{{ $sCat }}</span>
+              {{ end }}
+            </a>
+            <div class="obsidian-meta">
+              <span class="stage-bar stage-{{ $sStage | lower }}" aria-hidden="true"></span>
+              <span class="obsidian-num">{{ printf "%02d" (add $sIdx 2) }}</span>
+              <span aria-hidden="true">/</span>
+              <span class="obsidian-cat">{{ $sCat }}</span>
+              <span aria-hidden="true">/</span>
+              <time datetime="{{ $sTended.Format "2006-01-02" }}">Updated {{ $sTended.Format "Jan 2, 2006" }}</time>
+              <span aria-hidden="true">/</span>
+              <span>{{ $sPage.ReadingTime }} min read</span>
             </div>
-            <div class="feature-foot">
-              <a href="{{ $sPage.RelPermalink }}" class="feature-link cat-{{ $sCat | urlize }}">Read study &rarr;</a>
-              <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $sSlug }}"><span class="tj-bm-label">Save</span></button>
-            </div>
+            <h3><a href="{{ $sPage.RelPermalink }}">{{ $sPage.Title }}</a></h3>
+            {{ with $sPage.Params.summary }}<p>{{ . }}</p>{{ end }}
+          </div>
+          <div class="obsidian-foot">
+            <a href="{{ $sPage.RelPermalink }}" class="obsidian-link">Read full study &rarr;</a>
+            <button type="button" class="obsidian-save-btn tj-bookmark-btn" data-slug="{{ $sSlug }}"><span class="tj-bm-label">Save</span></button>
           </div>
         </article>
         {{ end }}
@@ -134,11 +209,44 @@
     </section>
     {{ end }}
 
+    {{ with site.Taxonomies.series }}
+    <section class="tracks-band" aria-label="Curated research tracks">
+      <div class="tracks-head">
+        <h2>Curated Research Tracks</h2>
+        <a href="{{ "/series/" | relURL }}">All Series &rarr;</a>
+      </div>
+      <div class="tracks-grid">
+        {{ $tIdx := 0 }}
+        {{ range first 4 .ByCount }}
+        {{ $tIdx = add $tIdx 1 }}
+        <a href="{{ .Page.RelPermalink }}" class="track-item">
+          <div class="track-meta">
+            <span>Track {{ printf "%02d" $tIdx }}</span>
+            <span>{{ .Count }} {{ if eq .Count 1 }}study{{ else }}studies{{ end }}</span>
+          </div>
+          <div class="track-title">{{ .Page.Title }}</div>
+        </a>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
     {{ if gt (len $dispatches) 0 }}
     <section class="dispatch-band" aria-label="Technical research index">
-      <div class="band-head band-head-ruled">
-        <h2>Technical Research Index</h2>
-        <span>{{ len $dispatches }} entries</span>
+      <div class="band-head band-head-ruled band-head-wrap">
+        <div>
+          <h2>Research Index</h2>
+          <span class="band-submeta">{{ len $dispatches }} entries</span>
+        </div>
+        <nav class="dispatch-topics" aria-label="Filter research index by topic">
+          <a href="{{ "/" | relURL }}" class="is-active">All</a>
+          <a href="{{ "/categories/ai-systems/" | relURL }}">AI Systems</a>
+          <a href="{{ "/categories/engineering/" | relURL }}">Engineering</a>
+          <a href="{{ "/categories/linux/" | relURL }}">Linux</a>
+          <a href="{{ "/categories/silicon/" | relURL }}">Silicon</a>
+          <a href="{{ "/categories/security/" | relURL }}">Security</a>
+          <a href="{{ "/categories/workflows/" | relURL }}">Workflows</a>
+        </nav>
       </div>
       <div class="dispatch-list">
         {{ range $dIdx, $dPage := $dispatches }}
@@ -146,20 +254,34 @@
         {{ with $dPage.Params.categories }}{{ $dCat = index . 0 }}{{ end }}
         {{ $dSlug := "" }}
         {{ with $dPage.Params.slug }}{{ $dSlug = . }}{{ else }}{{ with $dPage.File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
-        <article class="dispatch-row">
+        {{ $dImg := "" }}
+        {{ with $dPage.Params.cover }}{{ with .image }}{{ $dImg = . }}{{ end }}{{ end }}
+        {{ $dStage := $dPage.Params.growthStage | default "" }}
+        {{ if not $dStage }}{{ if and (not $dPage.Lastmod.IsZero) ($dPage.Lastmod.After $dPage.Date) }}{{ $dStage = "Budding" }}{{ else }}{{ $dStage = "Seedling" }}{{ end }}{{ end }}
+        {{ $dTended := $dPage.Date }}{{ if and (not $dPage.Lastmod.IsZero) ($dPage.Lastmod.After $dPage.Date) }}{{ $dTended = $dPage.Lastmod }}{{ end }}
+        <article class="dispatch-row dispatch-row-thumb">
           <div class="dispatch-meta">
-            <span class="index-num">{{ printf "%02d" (add $dIdx 4) }}</span>
-            <span aria-hidden="true">/</span>
-            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
-            <span aria-hidden="true">&middot;</span>
-            <time datetime="{{ $dPage.Date.Format "2006-01-02" }}">{{ $dPage.Date.Format "Jan 2, 2006" }}</time>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="index-num">{{ printf "%02d" (add $dIdx 1) }}</span>
+              <span aria-hidden="true">/</span>
+              <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+            </div>
+            <div class="dispatch-stage-line">
+              <span class="stage-bar stage-{{ $dStage | lower }}" aria-hidden="true"></span>
+              <time datetime="{{ $dTended.Format "2006-01-02" }}">Updated {{ $dTended.Format "Jan 2, 2006" }}</time>
+            </div>
           </div>
           <div class="dispatch-copy">
             <h3><a href="{{ $dPage.RelPermalink }}">{{ $dPage.Title }}</a></h3>
             {{ with $dPage.Params.summary }}<p>{{ . }}</p>{{ end }}
           </div>
+          {{ if $dImg }}
+          <a href="{{ $dPage.RelPermalink }}" class="dispatch-thumb">
+            {{ partial "responsive-image.html" (dict "src" $dImg "alt" ($dPage.Params.cover.alt | default $dPage.Title) "slot" "thumb" "page" $dPage) }}
+          </a>
+          {{ end }}
           <div class="dispatch-actions">
-            <span class="dispatch-time">{{ $dPage.ReadingTime }} min</span>
+            <span class="dispatch-time">{{ $dPage.ReadingTime }}m</span>
             <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
           </div>
         </article>
@@ -214,39 +336,81 @@
         <h1>{{ .Title }}</h1>
         {{ with .Params.summary }}<p class="article-deck">{{ . }}</p>{{ end }}
       </header>
+      {{ if eq .RelPermalink "/about/" }}
+      <div class="about-logo-specimen" aria-label="techjournal publication emblem">
+        <svg width="88" height="88" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="techjournal monogram">
+          <rect x="2" y="2" width="60" height="60" rx="6" fill="#0A0A0C" />
+          <path d="M16 21H36V25.5H28.5V46H23.5V25.5H16V21Z" fill="#FFFFFF" />
+          <path d="M44.5 21H48.5L38.5 46H34.5L44.5 21Z" fill="#0052FF" />
+        </svg>
+        <div class="about-logo-lockup">
+          <span class="about-logo-word">techjournal<span class="slash">/</span></span>
+          <span class="about-logo-sub">Independent Technical Publication</span>
+        </div>
+      </div>
+      {{ end }}
       <div class="prose">
         {{ .Content }}
       </div>
     </article>
   {{ else }}
     <header class="section-header">
-      <div class="section-kicker">{{ len $pages }} {{ if eq (len $pages) 1 }}Guide{{ else }}Guides{{ end }} &middot; techjournal</div>
+      <div class="section-kicker">{{ len $pages }} {{ if eq (len $pages) 1 }}Study{{ else }}Studies{{ end }} &middot; Map of Content</div>
       <h1 class="section-title">{{ .Title }}</h1>
       {{ with .Params.summary }}<p class="section-desc">{{ . }}</p>{{ end }}
     </header>
 
     {{ $secLead := index $pages 0 }}
+    {{ range $pages }}
+      {{ if eq (.Params.growthStage | default "") "Evergreen" }}{{ $secLead = . }}{{ end }}
+    {{ end }}
     {{ $secCat := "Engineering" }}
     {{ with $secLead.Params.categories }}{{ $secCat = index . 0 }}{{ end }}
     {{ $secSlug := "" }}
     {{ with $secLead.Params.slug }}{{ $secSlug = . }}{{ else }}{{ with $secLead.File }}{{ $secSlug = .ContentBaseName }}{{ end }}{{ end }}
     {{ $secImg := "" }}
     {{ with $secLead.Params.cover }}{{ with .image }}{{ $secImg = . }}{{ end }}{{ end }}
+    {{ $secStage := $secLead.Params.growthStage | default "" }}
+    {{ if not $secStage }}{{ if and (not $secLead.Lastmod.IsZero) ($secLead.Lastmod.After $secLead.Date) }}{{ $secStage = "Budding" }}{{ else }}{{ $secStage = "Seedling" }}{{ end }}{{ end }}
+    {{ $secTended := $secLead.Date }}{{ if and (not $secLead.Lastmod.IsZero) ($secLead.Lastmod.After $secLead.Date) }}{{ $secTended = $secLead.Lastmod }}{{ end }}
+
+    {{ if gt (len $pages) 1 }}
+    <section class="moc-panel" aria-label="{{ .Title }} reading sequence">
+      <div class="moc-panel-head">
+        <div class="moc-kicker">Recommended Reading Sequence</div>
+        <a href="{{ $secLead.RelPermalink }}" class="quiet-nav-link">Start Here Anchor &rarr;</a>
+      </div>
+      <ol class="moc-steps-grid">
+        {{ range $mIdx, $mPage := first 4 $pages }}
+        {{ $mStage := $mPage.Params.growthStage | default "Seedling" }}
+        <li class="moc-step">
+          <div class="moc-step-meta">
+            <span>{{ printf "%02d" (add $mIdx 1) }}</span>
+            <span class="stage-bar stage-{{ $mStage | lower }}" aria-hidden="true"></span>
+          </div>
+          <a href="{{ $mPage.RelPermalink }}" class="moc-step-title">{{ $mPage.Title }}</a>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
     <section class="section-lead-split">
       <div class="lead-hero-copy">
         <div>
           <div class="lead-meta">
-            <span class="cat-badge cat-{{ $secCat | urlize }}">{{ $secCat }}</span>
-            <span aria-hidden="true">&middot;</span>
-            <time datetime="{{ $secLead.Date.Format "2006-01-02" }}">{{ $secLead.Date.Format "Jan 2, 2006" }}</time>
-            <span aria-hidden="true">&middot;</span>
+            <span class="stage-bar stage-{{ $secStage | lower }}" aria-hidden="true"></span>
+            <span class="cover-kicker">Start Here</span>
+            <span aria-hidden="true">/</span>
+            <time datetime="{{ $secTended.Format "2006-01-02" }}">Updated {{ $secTended.Format "Jan 2, 2006" }}</time>
+            <span aria-hidden="true">/</span>
             <span>{{ $secLead.ReadingTime }} min read</span>
           </div>
           <h2 class="section-lead-title"><a href="{{ $secLead.RelPermalink }}">{{ $secLead.Title }}</a></h2>
           {{ with $secLead.Params.summary }}<p class="lead-summary">{{ . }}</p>{{ end }}
         </div>
         <div style="margin-top:20px;display:flex;align-items:center;gap:10px;">
-          <a href="{{ $secLead.RelPermalink }}" class="lead-cta">Read Guide &rarr;</a>
+          <a href="{{ $secLead.RelPermalink }}" class="lead-cta">Read Anchor Study &rarr;</a>
           {{ if $secSlug }}
           <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $secSlug }}"><span class="tj-bm-label">Save</span></button>
           {{ end }}
@@ -255,7 +419,7 @@
       <div class="lead-hero-media">
         {{ if $secImg }}
         <a href="{{ $secLead.RelPermalink }}" class="lead-img-frame">
-          <img src="{{ $secImg | relURL }}" alt="{{ $secLead.Title }}" />
+          {{ partial "responsive-image.html" (dict "src" $secImg "alt" ($secLead.Params.cover.alt | default $secLead.Title) "slot" "card" "eager" true "page" $secLead) }}
         </a>
         {{ else }}
         <a href="{{ $secLead.RelPermalink }}" class="lead-fallback-frame">
@@ -266,7 +430,10 @@
       </div>
     </section>
 
-    {{ $secRest := after 1 $pages }}
+    {{ $secRest := slice }}
+    {{ range $pages }}
+      {{ if ne .RelPermalink $secLead.RelPermalink }}{{ $secRest = $secRest | append . }}{{ end }}
+    {{ end }}
     {{ if gt (len $secRest) 0 }}
     <div class="dispatch-list">
       {{ range $secRest }}
@@ -274,11 +441,15 @@
       {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
       {{ $dSlug := "" }}
       {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+      {{ $dStage := .Params.growthStage | default "" }}
+      {{ if not $dStage }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $dStage = "Budding" }}{{ else }}{{ $dStage = "Seedling" }}{{ end }}{{ end }}
+      {{ $dTended := .Date }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $dTended = .Lastmod }}{{ end }}
       <article class="dispatch-row">
         <div class="dispatch-meta">
+          <span class="stage-bar stage-{{ $dStage | lower }}" aria-hidden="true"></span>
           <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
-          <span aria-hidden="true">&middot;</span>
-          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          <span aria-hidden="true">/</span>
+          <time datetime="{{ $dTended.Format "2006-01-02" }}">Updated {{ $dTended.Format "Jan 2, 2006" }}</time>
         </div>
         <div class="dispatch-copy">
           <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>

@@ -8,7 +8,7 @@ export const AUTHOR_PROFILE = {
   email: 'editorial@techjournal.dev',
   communicationEmail: 'info@techjournal.com',
   github: 'github.com/techjournal-dev/techjournal',
-  portrait: '/src/assets/images/post_homelab_mini_rack_1795792145767.jpg',
+  portrait: '/images/post_homelab_mini_rack_1795792145767.jpg',
   bio: 'techjournal is an independent technology and systems engineering publication focused on practical problem-solving in the AI era.',
 };
 
@@ -61,11 +61,20 @@ export const INITIAL_POSTS: Post[] = [
     section: 'Linux',
     desk: 'Linux Desktop & Compositors',
     kind: 'Architecture Monograph',
+    growthStage: 'Seedling',
+    corePrinciple:
+      'Desktop environments achieve multi-year stability when window management, fractional scaling, and session isolation move into a single native compositor boundary rather than brittle shell extension hooks.',
+    revisions: [
+      {
+        date: '2026-12-11',
+        note: 'Added Pop!_OS 26.04 staged upgrade audit script and XWayland readiness checks alongside Fedora 45 KMSCON notes.',
+      },
+    ],
     tags: ['linux', 'cosmic', 'pop-os', 'wayland', 'fedora'],
     series: 'Linux Workstation Architecture',
     seriesOrder: 1,
     featured: 'lead',
-    coverImage: '/src/assets/images/linux_engineering_lab_1797027674983.jpg',
+    coverImage: '/images/verge_cosmic_wayland_hero_1797066435992.jpg',
     coverAlt: 'Anodized matte-black Linux engineering workstation displaying monochrome kernel performance and Wayland frame-timing telemetry beside a machined aluminum heatsink',
     coverCaption: 'Fig. 01 — Workstation thermal and Wayland frame-timing bench built for compositor latency verification.',
     summary:
@@ -167,7 +176,7 @@ SDL_VIDEODRIVER=wayland,x11
 EOF
 \`\`\`
 
-Setting \`QT_QPA_PLATFORM=wayland;xcb\` and \`ELECTRON_OZONE_PLATFORM_HINT=auto\` gives modern apps native crisp rendering on fractional-scaled displays while preserving automatic fallback to XWayland when an older binary lacks Wayland support.
+Setting \`QT_QPA_PLATFORM=wayland;xcb\` and \`ELECTRON_OZONE_PLATFORM_HINT=auto\` gives modern apps native crisp rendering on fractional-scaled displays while preserving automatic fallback to XWayland when an older binary lacks Wayland support. Once your Wayland compositor session is clean, apply the same isolation discipline to terminal tools by pairing your workstation with [namespace-isolated coding agent sandboxes](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/) and sizing memory budgets using [unified DRAM bandwidth measurements](/posts/2026/npu-tops-vs-memory-bandwidth-ai-laptops/).
 
 {{< note title="Why This Release Cycle Feels Different" >}}
 Rather than arguing endlessly over X11 nostalgia, Linux distributions spent 2026 finishing the foundational plumbing—explicit GPU sync, fractional scaling, portal permissions, Rust-written system components, and reproducible atomic spins. Whether you prefer Fedora 45, Pop!_OS 26.04 LTS with COSMIC, or Plasma 6.8, the desktop stack entering 2027 is visibly faster, cleaner, and far better isolated than the one it replaced.
@@ -182,11 +191,24 @@ Rather than arguing endlessly over X11 nostalgia, Linux distributions spent 2026
     section: 'Engineering',
     desk: 'Software Reliability & Verification',
     kind: 'Field Guide',
+    growthStage: 'Evergreen',
+    corePrinciple:
+      'Independent executable specifications and deterministic property checks must precede and falsify implementation diffs, regardless of whether humans or models wrote the syntax.',
+    revisions: [
+      {
+        date: '2026-12-08',
+        note: 'Expanded 140-PR audit dataset with diff-scoped Stryker mutation thresholds and isolated CI runner timings.',
+      },
+      {
+        date: '2026-12-06',
+        note: 'Initial monograph publishing five-minute diff inspection protocol and seeded fast-check property invariants.',
+      },
+    ],
     tags: ['verification', 'testing', 'ci-cd', 'code-quality'],
     series: 'Surviving & Thriving in the AI Era',
     seriesOrder: 1,
     featured: 'secondary',
-    coverImage: '/src/assets/images/hero_lead_architecture_1795790229946.jpg',
+    coverImage: '/images/hero_lead_architecture_1795790229946.jpg',
     coverAlt: 'Engineering workstation showing automated verification pipelines, diff review checks, and deterministic test telemetry',
     coverCaption: 'Fig. 01 — Deterministic verification gates intercepting subtle regressions before code reaches production.',
     summary:
@@ -320,7 +342,7 @@ Tools catch mechanical errors, yet architectural judgment still belongs to human
 4. **Are timeouts and limits bounded?** Every network fetch, database pool checkout, retry loop, and file upload needs explicit upper bounds so slow upstreams cannot exhaust worker threads.
 5. **Can you delete half of it?** Generated patches frequently leave speculative abstraction layers or unused fallback branches behind. Simplifying before merging prevents permanent cognitive drag.
 
-AI makes producing code effortless; craftsmanship in 2027 and beyond is defined by what you refuse to ship unverified. Treat verification gates not as bureaucracy, but as the safety rails that let you move fast without inheriting silent debt.`,
+AI makes producing code effortless; craftsmanship in 2027 and beyond is defined by what you refuse to ship unverified. Treat verification gates not as bureaucracy, but as the safety rails that let you move fast without inheriting silent debt—pairing pre-merge gates cleanly with our [production hardening checklist](/posts/2026/production-hardening-ai-prototype-apps/) and live [flamegraph debugging workflow](/posts/2026/debugging-unfamiliar-systems-observability-flamegraphs/) whenever autonomous patches run inside [sandboxed Linux workspaces](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/).`,
   },
   {
     id: 'post-local-32b-reasoning-models',
@@ -331,11 +353,24 @@ AI makes producing code effortless; craftsmanship in 2027 and beyond is defined 
     section: 'AI Systems',
     desk: 'Local Inference & Privacy',
     kind: 'Hardware & Runtime Guide',
+    growthStage: 'Evergreen',
+    corePrinciple:
+      'Workstation LLM economics are governed by total working-set memory (weights plus KV cache) and memory bus bandwidth rather than peak parameter counts or remote API speed.',
+    revisions: [
+      {
+        date: '2026-12-07',
+        note: 'Added llama.cpp b4312 Flash Attention + Q8_0 KV-cache tables proving 16K context fits cleanly inside 24 GB VRAM.',
+      },
+      {
+        date: '2026-12-04',
+        note: 'Baseline Q4_K_M vs Q6_K quantization perplexity and token throughput benchmarks published.',
+      },
+    ],
     tags: ['local-ai', 'quantization', 'vram', 'privacy'],
     series: 'Surviving & Thriving in the AI Era',
     seriesOrder: 2,
     featured: 'secondary',
-    coverImage: '/src/assets/images/post_mac_workstation_1795792145067.jpg',
+    coverImage: '/images/post_mac_workstation_1795792145067.jpg',
     coverAlt: 'Local AI engineering workstation running quantized 32B weights in unified memory with GPU utilization telemetry',
     coverCaption: 'Fig. 02 — Measuring real-world prefill and token generation throughput across 4-bit quantized local weights.',
     summary:
@@ -436,7 +471,7 @@ You do not need an all-or-nothing rule. The most cost-effective workflow splits 
 - **Tier 1 (Local Always):** Private documents, proprietary client repositories, commit summaries, SQL query drafts, log triage, regex construction, and unit test scaffolding stay 100% offline on \`127.0.0.1:11435\`.
 - **Tier 2 (Sanitized Frontier Escalation):** Only after stripping identifiers and proprietary schemas do you escalate genuinely novel architectural design questions or broad cross-repo audits to frontier remote models.
 
-In practice, teams following this split cut monthly token bills by 70–85% while gaining predictable zero-rate-limit availability during flights, outages, and strict NDA client engagements.`,
+In practice, teams following this split cut monthly token bills by 70–85% while gaining predictable zero-rate-limit availability during flights, outages, and strict NDA client engagements. Before selecting workstation hardware for this tier, review our [DRAM bandwidth physics study](/posts/2026/npu-tops-vs-memory-bandwidth-ai-laptops/), retrieve strictly scoped prompt context from an [offline SQLite FTS5 vault](/posts/2026/offline-local-first-workflows-sqlite-fts5/), and isolate agentic shell tools with [Linux user namespaces](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/).`,
   },
   {
     id: 'post-sandboxing-ai-agents-linux',
@@ -447,11 +482,24 @@ In practice, teams following this split cut monthly token bills by 70–85% whil
     section: 'Linux',
     desk: 'Kernel Security & Isolation',
     kind: 'Security Hardening Guide',
+    growthStage: 'Budding',
+    corePrinciple:
+      'Autonomous tools should inherit the minimum filesystem, network, and cgroup capability required for a single repository—never ambient home-directory credentials.',
+    revisions: [
+      {
+        date: '2026-12-06',
+        note: 'Measured 1.8 ms bwrap + systemd-run cgroup v2 cold-start parity across Linux 6.12+ toolchains.',
+      },
+      {
+        date: '2026-12-01',
+        note: 'Published default-deny $HOME tmpfs wrapper and --unshare-net offline mode.',
+      },
+    ],
     tags: ['linux', 'sandboxing', 'bubblewrap', 'security'],
     series: 'Surviving & Thriving in the AI Era',
     seriesOrder: 3,
     featured: 'secondary',
-    coverImage: '/src/assets/images/post_homelab_mini_rack_1795792145767.jpg',
+    coverImage: '/images/verge_sandbox_isolation_art_1797066436450.jpg',
     coverAlt: 'Linux engineering workstation rack running isolated namespaces and kernel-enforced sandboxes for autonomous scripts',
     coverCaption: 'Fig. 03 — Isolating autonomous shell execution to a single project directory using kernel user namespaces.',
     summary:
@@ -554,7 +602,7 @@ Docker Desktop VM Bridge | 610 | Virtualized file I/O overhead
 
 When running tests or evaluating unfamiliar open-source repositories, pass \`--unshare-net\` inside a second alias (\`ai-sandbox-offline\`). With network namespaces unshared, the loopback interface does not even see external DNS or outbound sockets—making silent telemetry beacons or reverse-shell dependency install scripts physically impossible at the kernel layer.
 
-You still work at full native speed inside your everyday editor, yet an accidental \`rm -rf ~/\` or poisoned \`postinstall\` hook cannot touch a single file outside the project folder you explicitly opened.`,
+You still work at full native speed inside your everyday editor, yet an accidental \`rm -rf ~/\` or poisoned \`postinstall\` hook cannot touch a single file outside the project folder you explicitly opened. For end-to-end workstation defense, pair kernel containment with [Wayland session isolation](/posts/2026/pop-os-2604-cosmic-112-wayland-crossover/), keep sensitive repositories paired with [local 32B inference endpoints](/posts/2026/running-32b-reasoning-models-locally-vram-quantization/), and lock SSH and release signing behind [FIDO2 hardware security keys](/posts/2026/defending-voice-cloning-phishing-hardware-keys/).`,
   },
   {
     id: 'post-production-hardening-prototype-apps',
@@ -565,10 +613,23 @@ You still work at full native speed inside your everyday editor, yet an accident
     section: 'AI Systems',
     desk: 'Architecture & Production Ops',
     kind: 'Engineering Checklist',
+    growthStage: 'Budding',
+    corePrinciple:
+      'Every external resource—database pools, outbound model spend, and retryable mutations—requires hard server-side bounds and atomic state transitions before real concurrency arrives.',
+    revisions: [
+      {
+        date: '2026-12-03',
+        note: 'Verified atomic SQLite/Postgres credit deduction pattern against 250-VU k6 burst load simulations.',
+      },
+      {
+        date: '2026-11-28',
+        note: 'Initial four-part hardening checklist covering pool exhaustion, N+1 waterfalls, and timeout jitter.',
+      },
+    ],
     tags: ['architecture', 'reliability', 'databases', 'rate-limiting'],
     series: 'Surviving & Thriving in the AI Era',
     seriesOrder: 4,
-    coverImage: '/src/assets/images/post_sqlite_edge_1795790230768.jpg',
+    coverImage: '/images/post_sqlite_edge_1795790230768.jpg',
     coverAlt: 'Storage reliability rack testing database connection pooling, circuit breakers, and concurrent query load',
     coverCaption: 'Fig. 04 — Eliminating connection exhaustion and N+1 waterfalls discovered during 500-user load simulations.',
     summary:
@@ -643,7 +704,7 @@ Rapidly scaffolded frontends often pass price totals, user roles, or hidden syst
 
 Default HTTP clients in several languages have *no request timeout at all*—or wait five full minutes before failing. If one external provider hangs silently, worker slots pile up until health checks fail and your entire container fleet restarts simultaneously.
 
-Wrap every outbound call in an explicit timeout (\`AbortSignal.timeout(8000)\`), return explicit \`503\` status codes with human-readable fallback messages when optional integrations lag, and test your recovery behavior deliberately by blocking outbound API traffic in staging before shipping.`,
+Wrap every outbound call in an explicit timeout (\`AbortSignal.timeout(8000)\`), return explicit \`503\` status codes with human-readable fallback messages when optional integrations lag, and test your recovery behavior deliberately by blocking outbound API traffic in staging before shipping. Combine these runtime safeguards with pre-merge [CI mutation and property verification gates](/posts/2026/ai-code-verification-deficit-ci-gates/) and diagnose lingering p99 latency stalls via [live CPU and off-CPU flamegraphs](/posts/2026/debugging-unfamiliar-systems-observability-flamegraphs/).`,
   },
   {
     id: 'post-npu-tops-vs-memory-bandwidth',
@@ -654,10 +715,23 @@ Wrap every outbound call in an explicit timeout (\`AbortSignal.timeout(8000)\`),
     section: 'Silicon',
     desk: 'Client Silicon & Architecture',
     kind: 'Bench Study',
+    growthStage: 'Evergreen',
+    corePrinciple:
+      'Autoregressive token decode streams the entire active weight set per token generated, making memory bus bandwidth (GB/s)—not headline TOPS—the physical speed limit.',
+    revisions: [
+      {
+        date: '2026-11-29',
+        note: 'Added 30-minute thermal soak decode figures across 128-bit, 256-bit, and 512-bit unified memory laptops.',
+      },
+      {
+        date: '2026-11-24',
+        note: 'Published bandwidth-per-token ceiling calculations comparing NPU TOPS against DRAM bus width.',
+      },
+    ],
     tags: ['silicon', 'npu', 'memory-bandwidth', 'laptops'],
     series: 'Client Compute Reality Check',
     seriesOrder: 1,
-    coverImage: '/src/assets/images/post_apple_silicon_die_1795792145997.jpg',
+    coverImage: '/images/post_apple_silicon_die_1795792145997.jpg',
     coverAlt: 'Macro view of unified SoC memory controller lanes, LPDDR5X packages, and compute dies on a laptop logic board',
     coverCaption: 'Fig. 05 — Sustained token output correlates tightly with DRAM bus width and bandwidth, not peak INT8 TOPS stickers.',
     summary:
@@ -719,7 +793,9 @@ If you want hardware that actually stays fast for local models, compilers, and d
 - **Prioritize 32 GB to 64 GB of RAM first:** 16 GB leaves barely 6–8 GB free once a modern OS, IDE, containers, and browser tabs are open. No NPU can rescue out-of-memory swapping.
 - **Check DRAM bus width & memory bandwidth (GB/s):** Look for 256-bit or wider unified memory buses (>240 GB/s) if you plan to run 14B–32B coding models comfortably.
 - **Inspect sustained thermal cooling, not burst claims:** A fanless tablet matches workstation speed for 45 seconds and throttles 40% during a long build or batch embedding job.
-- **Verify software runtime support:** Fast raw silicon helps little if your inference runtime falls back to unaccelerated CPU paths due to immature NPU compiler drivers.`,
+- **Verify software runtime support:** Fast raw silicon helps little if your inference runtime falls back to unaccelerated CPU paths due to immature NPU compiler drivers.
+
+Apply these bandwidth numbers directly when sizing Q4 vs Q6 weights in our [local 32B inference memory guide](/posts/2026/running-32b-reasoning-models-locally-vram-quantization/) or feeding compact NVMe-indexed project context through an [offline SQLite FTS5 workflow](/posts/2026/offline-local-first-workflows-sqlite-fts5/).`,
   },
   {
     id: 'post-offline-local-first-workflows',
@@ -730,10 +806,23 @@ If you want hardware that actually stays fast for local models, compilers, and d
     section: 'Workflows',
     desk: 'Local-First Systems',
     kind: 'Implementation Guide',
+    growthStage: 'Evergreen',
+    corePrinciple:
+      'Store human knowledge in durable, versionable plaintext formats on disk and treat every search database or vector index strictly as a disposable derived cache.',
+    revisions: [
+      {
+        date: '2026-11-25',
+        note: 'Validated 50,000-file SQLite 3.47 WAL FTS5 query latency at 3.4 ms median over consumer NVMe.',
+      },
+      {
+        date: '2026-11-20',
+        note: 'Initial Git-backed Markdown vault and BM25 column weighting implementation.',
+      },
+    ],
     tags: ['local-first', 'sqlite', 'offline', 'knowledge-base'],
     series: 'Durable Tools Worth Keeping',
     seriesOrder: 1,
-    coverImage: '/src/assets/images/post_wasm_runtime_1795790230008.jpg',
+    coverImage: '/images/post_wasm_runtime_1795790230008.jpg',
     coverAlt: 'Local-first software inspection showing embedded SQLite FTS5 indexing and sub-millisecond search timing',
     coverCaption: 'Fig. 06 — Keeping personal docs, technical notes, and fast search instantly available without cloud round-trips.',
     summary:
@@ -818,7 +907,7 @@ Real-time multi-device conflict resolution is hard, and many "local-first" tools
 Your Markdown or JSONL source files are the vault; your search database is merely a fast cache. If you can delete your index file and regenerate it from raw documents in under four seconds, you never risk database corruption taking your writing down with it.
 {{< /tip >}}
 
-Durable tools quietly outlive hype cycles. When your notes live cleanly on your own SSD, every future local model or workflow helper gets smarter on day one without migrating a single vendor account.`,
+Durable tools quietly outlive hype cycles. When your notes live cleanly on your own SSD, every future local model or workflow helper gets smarter on day one without migrating a single vendor account—whether piped directly into a [private 32B workstation model](/posts/2026/running-32b-reasoning-models-locally-vram-quantization/) or committed with [hardware-backed FIDO2 signatures](/posts/2026/defending-voice-cloning-phishing-hardware-keys/).`,
   },
   {
     id: 'post-debugging-unfamiliar-systems',
@@ -829,10 +918,23 @@ Durable tools quietly outlive hype cycles. When your notes live cleanly on your 
     section: 'Engineering',
     desk: 'Performance & Incident Craft',
     kind: 'Technical Deep Dive',
+    growthStage: 'Evergreen',
+    corePrinciple:
+      'Never hypothesize from static source text while a process is live; sample CPU, off-CPU waits, and heap deltas first, then encode the proof inside a failing regression test.',
+    revisions: [
+      {
+        date: '2026-11-22',
+        note: 'Added eBPF off-CPU tracing guidance alongside 3-snapshot heap attribution protocol.',
+      },
+      {
+        date: '2026-11-16',
+        note: 'Published 99 Hz DWARF flamegraph playbook and symptom triage matrix.',
+      },
+    ],
     tags: ['debugging', 'observability', 'flamegraphs', 'profiling'],
     series: 'Surviving & Thriving in the AI Era',
     seriesOrder: 5,
-    coverImage: '/src/assets/images/post_homelab_mini_rack_1795792145767.jpg',
+    coverImage: '/images/verge_observability_flamegraph_lab_1797066437461.jpg',
     coverAlt: 'Server node running eBPF CPU flamegraph sampling and distributed trace correlation',
     coverCaption: 'Fig. 07 — Pinpointing tail-latency lock contention inside inherited third-party and generated services.',
     summary:
@@ -907,7 +1009,7 @@ Once you isolate the retaining object class (commonly an unbounded \`Map\` keyed
 
 ## 04. Write a Reproducing Test Before Touching Fix Code
 
-The temptation during stress is to apply a speculative fix as soon as a stack looks suspicious. Resist that urge for ten minutes: extract the exact input payload, concurrency timing, or sequence of events that triggered the fault into an automated regression test first. Watching the test fail cleanly before your patch—and turn green afterward—guarantees you fixed the actual disease rather than soothing symptoms.`,
+The temptation during stress is to apply a speculative fix as soon as a stack looks suspicious. Resist that urge for ten minutes: extract the exact input payload, concurrency timing, or sequence of events that triggered the fault into an automated regression test first—following the contract discipline outlined in [our verification gates field guide](/posts/2026/ai-code-verification-deficit-ci-gates/) and [production hardening checklist](/posts/2026/production-hardening-ai-prototype-apps/). Watching the test fail cleanly before your patch—and turn green afterward—guarantees you fixed the actual disease rather than soothing symptoms.`,
   },
   {
     id: 'post-defending-voice-cloning-phishing',
@@ -918,10 +1020,23 @@ The temptation during stress is to apply a speculative fix as soon as a stack lo
     section: 'Security',
     desk: 'Identity & Defensive Security',
     kind: 'Security Playbook',
+    growthStage: 'Budding',
+    corePrinciple:
+      'Replace perceptual trust (how an email reads or a voice sounds) with origin-bound asymmetric cryptography and mandatory dual-channel verification.',
+    revisions: [
+      {
+        date: '2026-11-18',
+        note: 'Added C2PA release provenance checks and ed25519-sk hardware SSH workflow.',
+      },
+      {
+        date: '2026-11-11',
+        note: 'Initial AitM phishing proxy defense and hardware security key hardening sequence.',
+      },
+    ],
     tags: ['security', 'passkeys', 'fido2', 'anti-phishing'],
     series: 'Identity in an Era of Synthetic Media',
     seriesOrder: 1,
-    coverImage: '/src/assets/images/hero_iphone_titanium_1795792144575.jpg',
+    coverImage: '/images/hero_iphone_titanium_1795792144575.jpg',
     coverAlt: 'Mobile security hardware and physical FIDO2 security keys enforcing phishing-resistant authentication',
     coverCaption: 'Fig. 08 — Domain-bound cryptographic keys eliminate real-time credential and MFA code relay attacks.',
     summary:
@@ -993,6 +1108,6 @@ Because cloned audio works cleanly over standard phone calls, WhatsApp voice not
 Synthetic phishing and cloned-voice scams rely almost exclusively on manufactured emergencies ("wire must leave before 4 PM," "approve this login so I don't miss the client call"). Establishing an explicit rule that urgency never bypasses dual-channel sign-off costs zero dollars and blocks the majority of high-loss incidents.
 {{< /note >}}
 
-Technology has lowered the cost of convincing impersonation to pennies. Anchoring identity in origin-bound cryptography and calm verification habits puts the math firmly back on the defender's side.`,
+Technology has lowered the cost of convincing impersonation to pennies. Anchoring identity in origin-bound cryptography and calm verification habits puts the math firmly back on the defender's side—and pairing hardware keys with [namespace-sandboxed developer shells](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/) and [local-first Git documentation vaults](/posts/2026/offline-local-first-workflows-sqlite-fts5/) ensures a single compromised tool never cascades into identity loss.`,
   },
 ];

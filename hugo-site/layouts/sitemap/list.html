@@ -1,0 +1,50 @@
+{{ define "main" }}
+<header class="section-header">
+  <div class="section-kicker">Directory &middot; Sitemap</div>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+    <div>
+      <h1 class="section-title">{{ .Title }}</h1>
+      {{ with .Params.summary }}<p class="section-desc">{{ . }}</p>{{ end }}
+    </div>
+    <a href="{{ "sitemap.xml" | relURL }}" class="mini-action-btn" target="_blank" rel="noopener noreferrer">/sitemap.xml &rarr;</a>
+  </div>
+</header>
+
+<section style="margin-bottom:48px;">
+  <div class="tracks-head">
+    <h2>Primary Hubs &amp; Directories</h2>
+    <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">Core Architecture</span>
+  </div>
+  <div class="dispatch-list">
+    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/" | relURL }}">Front Page</a></h3><p>Lead monograph, dispatch rail, and obsidian special reports.</p></div><div class="dispatch-time">/</div></div>
+    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/series/" | relURL }}">Research Series</a></h3><p>Multi-part thematic study tracks.</p></div><div class="dispatch-time">/series/</div></div>
+    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/posts/" | relURL }}">Complete Archive</a></h3><p>Chronological catalog of all published field guides.</p></div><div class="dispatch-time">/posts/</div></div>
+    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/bookmarks/" | relURL }}">Saved Reading List</a></h3><p>Browser-local offline reading queue.</p></div><div class="dispatch-time">/bookmarks/</div></div>
+    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/about/" | relURL }}">About &amp; Charter</a></h3><p>Editorial standards and coverage scope.</p></div><div class="dispatch-time">/about/</div></div>
+  </div>
+</section>
+
+<section style="margin-bottom:48px;">
+  <div class="tracks-head">
+    <h2>Editorial Desks &amp; Field Guides</h2>
+    <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">By Topic Desk</span>
+  </div>
+  {{ range $name, $taxonomy := site.Taxonomies.categories }}
+  <div style="margin-bottom:36px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:10px;">
+      <a href="{{ (printf "/categories/%s/" ($name | urlize)) | relURL }}" class="cat-badge cat-{{ $name | urlize }}" style="text-decoration:none;font-size:0.85rem;">{{ $name | title }}</a>
+      <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">{{ len $taxonomy }} studies</span>
+    </div>
+    <div class="dispatch-list">
+      {{ range $taxonomy.Pages }}
+      <article class="dispatch-row">
+        <div class="dispatch-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time></div>
+        <div class="dispatch-copy"><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3></div>
+        <div class="dispatch-time">{{ .ReadingTime }} min</div>
+      </article>
+      {{ end }}
+    </div>
+  </div>
+  {{ end }}
+</section>
+{{ end }}

@@ -3,58 +3,158 @@
 {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
 {{ $artSlug := "" }}
 {{ with .Params.slug }}{{ $artSlug = . }}{{ else }}{{ with .File }}{{ $artSlug = .ContentBaseName }}{{ end }}{{ end }}
+{{ $stage := .Params.growthStage | default "" }}
+{{ if not $stage }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $stage = "Budding" }}{{ else }}{{ $stage = "Seedling" }}{{ end }}{{ end }}
+{{ $tended := .Date }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $tended = .Lastmod }}{{ end }}
+{{ $backlinks := slice }}
+{{ range where site.RegularPages "Section" "posts" }}
+  {{ if and (ne .RelPermalink $.RelPermalink) $artSlug (in .RawContent $artSlug) }}
+    {{ $backlinks = $backlinks | append . }}
+  {{ end }}
+{{ end }}
 <div id="kestrel-read-progress" aria-hidden="true"><div id="kestrel-read-bar"></div></div>
-<article class="article-page">
+<article class="article-page article-wide">
+  <div class="print-masthead" aria-hidden="true">
+    <span class="print-brand">techjournal<span class="slash">/</span></span>
+    <span class="print-kicker">Independent Technical Monograph</span>
+  </div>
   <div class="article-top-nav">
-    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; Research Index</a>
+    <a href="{{ "/" | relURL }}" class="quiet-nav-link">&larr; Front Page</a>
     <div class="article-actions-row">
       <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
-      <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
+      <button type="button" class="mini-action-btn" onclick="window.tjPrintCurrentArticle({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ $tended.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Print</button>
+      <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ $tended.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
     </div>
   </div>
 
   <header class="article-header">
     <div class="article-meta">
+      <span class="stage-bar stage-{{ $stage | lower }}" aria-hidden="true"></span>
       <span class="cat-badge cat-{{ $cat | urlize }}">{{ $cat }}</span>
       <span>/</span>
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+      <time datetime="{{ $tended.Format "2006-01-02" }}">Updated {{ $tended.Format "Jan 2, 2006" }}</time>
+      {{ if .Lastmod.After .Date }}
+      <span>/</span>
+      <span>Published {{ .Date.Format "Jan 2, 2006" }}</span>
+      {{ end }}
       <span>/</span>
       <span>{{ .ReadingTime }} min read</span>
+      {{ with .Params.desk }}<span>/</span><span>{{ . }}</span>{{ end }}
     </div>
     <h1>{{ .Title }}</h1>
     {{ with .Params.summary }}<p class="article-deck">{{ . }}</p>{{ end }}
-    {{ with .Params.desk }}<p class="article-desk">techjournal &middot; {{ . }}</p>{{ end }}
   </header>
 
   {{ with .Params.cover }}
     {{ with .image }}
     <figure class="article-cover">
-      <img src="{{ . | relURL }}" alt="{{ $.Params.cover.alt | default $.Title }}" />
+      {{ partial "responsive-image.html" (dict "src" . "alt" ($.Params.cover.alt | default $.Title) "slot" "hero" "eager" true "page" $) }}
       {{ with $.Params.cover.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
     </figure>
     {{ end }}
   {{ end }}
 
-  <div class="prose">
-    {{ .Content }}
-  </div>
+  <div class="article-layout">
+    <div class="article-main">
+      {{ with .Params.corePrinciple }}
+      <section class="core-principle-box" aria-label="Architectural principle">
+        <div class="core-principle-kicker">Architectural Principle</div>
+        <p class="core-principle-text">{{ . }}</p>
+      </section>
+      {{ end }}
 
-  {{ with .Params.specs }}
-  <section class="article-specs" aria-label="Measured profile">
-    <div class="specs-head">
-      <h2>Measured Reference Profile</h2>
-      <span>{{ len . }} items</span>
+      <div class="prose article-dropcap">
+        {{ .Content }}
+      </div>
+
+      {{ with .Params.specs }}
+      <section id="tested-configuration" class="article-specs" aria-label="Verified baseline">
+        <div class="specs-head">
+          <h2>Verified Baseline &middot; Version-Pinned Specs</h2>
+          <span>{{ len . }} specs</span>
+        </div>
+        <dl class="specs-grid">
+          {{ range . }}
+          <div class="specs-cell">
+            <dt>{{ .label }}</dt>
+            <dd>{{ .value }}</dd>
+          </div>
+          {{ end }}
+        </dl>
+      </section>
+      {{ end }}
+
+      {{ with .Params.revisions }}
+      <section id="revision-ledger" class="revision-ledger" aria-label="Revision ledger">
+        <div class="specs-head">
+          <h2>Revision Ledger</h2>
+          <span>{{ len . }} {{ if eq (len .) 1 }}update{{ else }}updates{{ end }}</span>
+        </div>
+        <ul>
+          {{ range . }}
+          <li>
+            <time datetime="{{ .date }}">{{ .date }}</time>
+            <span>{{ .note }}</span>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
+
+      {{ if gt (len $backlinks) 0 }}
+      <section id="garden-connections" class="garden-connections" aria-label="Referenced by other studies">
+        <div class="specs-head">
+          <h2>Referenced By ({{ len $backlinks }})</h2>
+          <span>Cross-Referenced Studies</span>
+        </div>
+        <ul class="backlinks-list">
+          {{ range $backlinks }}
+          {{ $bCat := "Engineering" }}
+          {{ with .Params.categories }}{{ $bCat = index . 0 }}{{ end }}
+          {{ $bStage := .Params.growthStage | default "Seedling" }}
+          <li>
+            <a href="{{ .RelPermalink }}" class="backlink-title">{{ .Title }}</a>
+            <span class="backlink-meta"><span class="stage-bar stage-{{ $bStage | lower }}" aria-hidden="true"></span> {{ $bCat }}</span>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
     </div>
-    <dl class="specs-grid">
-      {{ range . }}
-      <div class="specs-cell">
-        <dt>{{ .label }}</dt>
-        <dd>{{ .value }}</dd>
+
+    <aside class="article-rail" aria-label="Study sections">
+      <div class="rail-maturity-block">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="rail-toc-kicker" style="margin-bottom:0;">Revision Depth</div>
+          <span class="stage-bar stage-{{ $stage | lower }}" style="width:28px;" aria-hidden="true"></span>
+        </div>
+        <div class="rail-maturity-dates">
+          <div>Updated: {{ $tended.Format "Jan 2, 2006" }}</div>
+          <div>Published: {{ .Date.Format "Jan 2, 2006" }}</div>
+        </div>
+      </div>
+      {{ if .TableOfContents }}
+      <div class="rail-toc-block">
+        <div class="rail-toc-kicker">In This Study</div>
+        <div class="rail-toc-nav">{{ .TableOfContents }}</div>
       </div>
       {{ end }}
-    </dl>
-  </section>
-  {{ end }}
+      {{ with .Params.series }}
+      <div class="rail-series-block">
+        <div class="rail-toc-kicker">Research Track</div>
+        <div class="rail-series-title">{{ index . 0 }}</div>
+      </div>
+      {{ end }}
+      <div class="rail-newsletter-block">
+        <div class="rail-newsletter-kicker">Field Dispatch</div>
+        <p class="rail-newsletter-copy">Receive new monographs &amp; hardware test notes by email.</p>
+        <button type="button" class="rail-subscribe-btn" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          <span>Subscribe</span>
+        </button>
+      </div>
+    </aside>
+  </div>
 
   <footer class="article-footer">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
@@ -67,7 +167,8 @@
       </div>
       <div class="article-actions-row">
         <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $artSlug }}"><span class="tj-bm-label">Save</span></button>
-        <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ .Date.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
+        <button type="button" class="mini-action-btn" onclick="window.tjPrintCurrentArticle({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ $tended.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Print</button>
+        <button type="button" class="mini-action-btn" onclick="window.tjDownloadCurrentArticlePdf({{ $artSlug | jsonify }}, {{ .Title | jsonify }}, {{ $cat | jsonify }}, {{ $tended.Format "Jan 2, 2006" | jsonify }}, {{ .ReadingTime }}, {{ (.Params.summary | default "") | jsonify }})">Download PDF</button>
       </div>
     </div>
     {{ if or .NextInSection .PrevInSection }}

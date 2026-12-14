@@ -1,0 +1,57 @@
+{{- $webhook := site.Params.newsletterWebhook | default "https://script.google.com/macros/s/AKfycbwd84JCpEBnTLTZJ_vx0koxPivzW_dVmAzHDKNLfTyX1iZ3Pv6M-cDx7-dytSwikfsuwA/exec" -}}
+<section id="newsletter-signup" class="newsletter-section{{ if .IsHome }} newsletter-embedded{{ end }}" aria-labelledby="newsletter-heading">
+  <div class="newsletter-card">
+    <div class="newsletter-grid">
+      <div class="newsletter-pitch">
+        <div class="newsletter-kicker">
+          <span class="newsletter-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          <span>Field Dispatch Newsletter</span>
+        </div>
+        <h2 id="newsletter-heading" class="newsletter-title">
+          Get new systems monographs &amp; hardware benchmarks.
+        </h2>
+        <p class="newsletter-desc">
+          Independent research dispatches sent only when new studies or major benchmark revisions ship. Zero trackers, zero third-party ad networks.
+        </p>
+      </div>
+
+      <div class="newsletter-form-wrap">
+        <form id="tj-newsletter-form" class="newsletter-form" data-webhook="{{ $webhook }}" novalidate>
+          <div class="newsletter-fields">
+            <div class="newsletter-field newsletter-field-email">
+              <label for="newsletter-email">Email Address *</label>
+              <input id="newsletter-email" name="email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
+            </div>
+            <div class="newsletter-field newsletter-field-name">
+              <label for="newsletter-name">Name (Optional)</label>
+              <input id="newsletter-name" name="name" type="text" placeholder="Alex Chen" autocomplete="name" />
+            </div>
+            <div class="newsletter-field newsletter-field-desk">
+              <label for="newsletter-desk">Focus Track</label>
+              <select id="newsletter-desk" name="desk">
+                <option value="All Desks">All Desks</option>
+                <option value="AI Systems">AI Systems</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Linux">Linux</option>
+                <option value="Silicon">Silicon</option>
+                <option value="Security">Security</option>
+                <option value="Workflows">Workflows</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="newsletter-form-foot">
+            <span class="newsletter-note">Unsubscribe anytime &middot; No tracking pixels</span>
+            <button type="submit" id="tj-newsletter-submit" class="subscribe-cta-btn">
+              <span id="tj-newsletter-submit-label">Subscribe to Dispatch</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </form>
+
+        <div id="tj-newsletter-feedback" class="newsletter-feedback" role="status" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>

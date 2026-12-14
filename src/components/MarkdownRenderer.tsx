@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { Check, Copy, Info, AlertTriangle, Lightbulb } from 'lucide-react';
 import { BenchmarkRow } from '../types/blog';
+import { extractArticleSlugFromHref } from '../utils/gardenGraph';
 import { MarkdownBlock, parseHugoMarkdown } from '../utils/hugoMarkdown';
+import { resolveMediaAsset, resolveMediaFallback } from '../utils/mediaAssets';
+import { ResilientImage } from './ResilientImage';
 
 interface MarkdownRendererProps {
   markdown: string;
+  onNavigateArticle?: (slug: string) => void;
 }
 
 function sanitizeMediaUrl(url: string): string {
@@ -20,7 +24,7 @@ function sanitizeMediaUrl(url: string): string {
   return '';
 }
 
-function renderInline(text: string): React.ReactNode[] {
+function renderInline(text: string, onNavigateArticle?: (slug: string) => void): React.ReactNode[] {
   const tokens: React.ReactNode[] = [];
   const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
@@ -38,14 +42,14 @@ function renderInline(text: string): React.ReactNode[] {
         <code
           key={keyIdx++}
           style={{ fontFamily: 'var(--kestrel-code-font)' }}
-          className="font-mono text-[0.86em] px-1.5 py-0.5 rounded-[2px] bg-[#F4F5F7] dark:bg-[#181F2C] text-[#0F1419] dark:text-[#E6EDF5] border border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.10]"
+          className="font-mono text-[0.86em] px-1.5 py-0.5 rounded-[3px] border border-black/[0.08] dark:border-white/[0.12] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F3F6FC]"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       tokens.push(
-        <strong key={keyIdx++} className="font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+        <strong key={keyIdx++} className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
           {token.slice(2, -2)}
         </strong>
       );
@@ -59,12 +63,16 @@ function renderInline(text: string): React.ReactNode[] {
       const imgMatch = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       const safeSrc = imgMatch ? sanitizeMediaUrl(imgMatch[2]) : '';
       if (imgMatch && safeSrc) {
+        const asset = resolveMediaAsset(safeSrc);
+        const resolvedSrc = asset?.card || resolveMediaFallback(safeSrc) || safeSrc;
         tokens.push(
           <img
             key={keyIdx++}
-            src={safeSrc}
+            src={resolvedSrc}
             alt={imgMatch[1]}
-            className="my-5 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] max-w-full"
+            loading="lazy"
+            decoding="async"
+            className="my-6 rounded-[4px] border border-black/[0.12] dark:border-white/[0.14] w-full max-w-full h-auto max-h-[520px] object-cover"
           />
         );
       } else {
@@ -74,19 +82,30 @@ function renderInline(text: string): React.ReactNode[] {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
         const href = linkMatch[2];
-        const safeHref =
-          href.startsWith('http://') ||
-          href.startsWith('https://') ||
-          href.startsWith('#') ||
-          href.startsWith('/')
+        const internalSlug = extractArticleSlugFromHref(href);
+        const safeHref = internalSlug
+          ? `#/posts/${internalSlug}`
+          : href.startsWith('http://') ||
+              href.startsWith('https://') ||
+              href.startsWith('#') ||
+              href.startsWith('/')
             ? href
             : '#';
+        const isExternal = safeHref.startsWith('http');
         tokens.push(
           <a
             key={keyIdx++}
             href={safeHref}
-            target={safeHref.startsWith('http') ? '_blank' : undefined}
-            rel={safeHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            onClick={
+              internalSlug && onNavigateArticle
+                ? (e) => {
+                    e.preventDefault();
+                    onNavigateArticle(internalSlug);
+                  }
+                : undefined
+            }
             className="kestrel-prose-link transition-colors"
           >
             {linkMatch[1]}
@@ -110,7 +129,7 @@ function renderInline(text: string): React.ReactNode[] {
 function highlightCodeLine(line: string): React.ReactNode {
   const trimmed = line.trim();
   if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
-    return <span className="text-[#5B6573] dark:text-[#64748B] italic">{line}</span>;
+    return <span className="text-[#5C5E66] dark:text-[#8E9099] italic">{line}</span>;
   }
 
   const tokenPattern =
@@ -127,31 +146,31 @@ function highlightCodeLine(line: string): React.ReactNode {
     const tok = m[0];
     if (tok.startsWith('"') || tok.startsWith("'")) {
       parts.push(
-        <span key={k++} className="text-[#0F766E] dark:text-[#5EEAD4]">
+        <span key={k++} className="text-[#00875A] dark:text-[#30D158]">
           {tok}
         </span>
       );
     } else if (tok.startsWith('[')) {
       parts.push(
-        <span key={k++} className="text-[#4338CA] dark:text-[#A5B4FC] font-medium">
+        <span key={k++} className="text-[#4338CA] dark:text-[#818CF8] font-medium">
           {tok}
         </span>
       );
     } else if (tok.startsWith('-')) {
       parts.push(
-        <span key={k++} className="text-[#0F4C81] dark:text-[#7DD3FC]">
+        <span key={k++} className="text-[#7C3AED] dark:text-[#C084FC]">
           {tok}
         </span>
       );
     } else if (/^\d/.test(tok)) {
       parts.push(
-        <span key={k++} className="text-[#1E40AF] dark:text-[#60A5FA]">
+        <span key={k++} className="text-[#0052FF] dark:text-[#3B82F6]">
           {tok}
         </span>
       );
     } else {
       parts.push(
-        <span key={k++} className="text-[#1E40AF] dark:text-[#93C5FD] font-medium">
+        <span key={k++} className="text-[#0052FF] dark:text-[#60A5FA] font-medium">
           {tok}
         </span>
       );
@@ -181,25 +200,27 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
   };
 
   return (
-    <div className="my-7 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620] overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08] bg-[#EAECEF]/80 dark:bg-[#181F2C]">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] truncate">
-          <span className="font-semibold text-[#1E40AF] dark:text-[#60A5FA]">{lang}</span>
+    <div className="my-8 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 overflow-hidden print-avoid-break">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-black/[0.10] dark:border-white/[0.14] print:border-black/15 bg-white/60 dark:bg-white/[0.03]">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#5C5E66] dark:text-[#93A6C6] print:text-[#2C2D33] truncate">
+          <span className="font-semibold uppercase tracking-[0.06em] text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF]">
+            {lang}
+          </span>
           {filename && (
             <>
               <span aria-hidden="true">/</span>
-              <span className="truncate text-[#0F1419] dark:text-[#B8C3D1]">{filename}</span>
+              <span className="truncate text-[#0A0A0C] dark:text-[#D4DFEE] print:text-[#0A0A0C]">{filename}</span>
             </>
           )}
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#0F1419] dark:text-[#E6EDF5] rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors shrink-0 cursor-pointer"
+          className="print:hidden flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#0A0A0C] dark:text-[#F3F6FC] rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#132645] hover:border-[#0A0A0C] dark:hover:border-white transition-colors shrink-0 cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#1E40AF] dark:text-[#60A5FA]" />
+              <Check className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#3B82F6]" />
               <span>Copied</span>
             </>
           ) : (
@@ -210,9 +231,9 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
           )}
         </button>
       </div>
-      <div className="overflow-x-auto py-4 px-4">
+      <div className="overflow-x-auto py-4 px-5">
         <pre
-          className="font-mono leading-6 text-[#0F1419] dark:text-[#E6EDF5]"
+          className="font-mono leading-6 text-[#0A0A0C] dark:text-[#F5F5F7]"
           style={{
             fontFamily: 'var(--kestrel-code-font)',
             fontSize: 'var(--kestrel-code-size)',
@@ -220,7 +241,7 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
         >
           {lines.map((line, index) => (
             <div key={index} className="table-row">
-              <span className="kestrel-code-lineno table-cell pr-5 text-right select-none text-[#7D899B] dark:text-[#475569] tabular-nums text-xs">
+              <span className="kestrel-code-lineno table-cell pr-5 text-right select-none text-[#8E9099] dark:text-[#636366] tabular-nums text-xs">
                 {index + 1}
               </span>
               <span className="table-cell whitespace-pre">{highlightCodeLine(line)}</span>
@@ -232,22 +253,34 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
   );
 }
 
-function CalloutBlock({ kind, title, body }: { kind: string; title?: string; body: string }) {
+function CalloutBlock({
+  kind,
+  title,
+  body,
+  onNavigateArticle,
+}: {
+  kind: string;
+  title?: string;
+  body: string;
+  onNavigateArticle?: (slug: string) => void;
+}) {
   const Icon = kind === 'warning' ? AlertTriangle : kind === 'tip' ? Lightbulb : Info;
   const label =
     title || (kind === 'warning' ? 'Operational Note' : kind === 'tip' ? 'Architecture Note' : 'Field Note');
   const iconColor =
     kind === 'warning'
-      ? 'text-[#B45309] dark:text-[#FBBF24]'
-      : 'text-[#1E40AF] dark:text-[#60A5FA]';
+      ? 'text-[#E12D1B] dark:text-[#FF5A47]'
+      : 'text-[#0052FF] dark:text-[#3B82F6]';
 
   return (
-    <aside className="my-7 p-5 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620]">
-      <div className={`flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] font-semibold ${iconColor} mb-2`}>
+    <aside className="my-8 p-5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 print-avoid-break">
+      <div className={`flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] font-semibold ${iconColor} print:text-[#0052FF] mb-2`}>
         <Icon className="w-4 h-4 shrink-0" />
         <span>{label}</span>
       </div>
-      <p className="text-sm leading-relaxed text-[#27303A] dark:text-[#B8C3D1]">{renderInline(body)}</p>
+      <p className="text-sm leading-relaxed text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#0A0A0C]">
+        {renderInline(body, onNavigateArticle)}
+      </p>
     </aside>
   );
 }
@@ -270,13 +303,13 @@ function BenchmarkChart({
   return (
     <section
       aria-label={title}
-      className="my-9 p-6 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620]"
+      className="my-9 p-6 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 print-avoid-break"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-5 border-b border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08]">
-        <h4 className="font-display text-base font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3.5 mb-5 border-b border-black/[0.10] dark:border-white/[0.12] print:border-black/15">
+        <h4 className="font-display text-base font-bold tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C]">
           {title}
         </h4>
-        <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B]">
+        <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#5C5E66] dark:text-[#8E9099] print:text-[#5C5E66]">
           {direction === 'lower' ? 'Lower is better' : 'Higher is better'}
         </span>
       </div>
@@ -288,31 +321,31 @@ function BenchmarkChart({
           return (
             <div key={row.label} className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-4 text-xs sm:text-sm">
-                <span className={isBest ? 'font-semibold text-[#0F1419] dark:text-[#E6EDF5]' : 'text-[#27303A] dark:text-[#B8C3D1]'}>
+                <span className={isBest ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C]' : 'text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#2C2D33]'}>
                   {row.label}
                 </span>
                 <span
                   className={`font-mono tabular-nums shrink-0 ${
                     isBest
-                      ? 'font-semibold text-[#1E40AF] dark:text-[#60A5FA]'
-                      : 'text-[#5B6573] dark:text-[#7D899B]'
+                      ? 'font-semibold text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF]'
+                      : 'text-[#5C5E66] dark:text-[#8E9099] print:text-[#5C5E66]'
                   }`}
                 >
                   {row.value} {unit}
                 </span>
               </div>
-              <div className="h-2 w-full rounded-[2px] bg-[#0F1419]/[0.08] dark:bg-[#E6EDF5]/[0.08] overflow-hidden">
+              <div className="h-[6px] w-full rounded-[1px] bg-black/[0.08] dark:bg-white/[0.10] print:bg-black/10 overflow-hidden">
                 <div
-                  className={`h-full ${
+                  className={`h-full rounded-[1px] ${
                     isBest
-                      ? 'bg-[#1E40AF] dark:bg-[#60A5FA]'
-                      : 'bg-[#7D899B] dark:bg-[#475569]'
+                      ? 'bg-[#0052FF] dark:bg-[#3B82F6] print:bg-[#0052FF]'
+                      : 'bg-[#9CA3AF] dark:bg-[#52525B] print:bg-[#9CA3AF]'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
               {row.note && (
-                <div className="text-xs text-[#5B6573] dark:text-[#7D899B]">
+                <div className="text-xs text-[#5C5E66] dark:text-[#8E9099]">
                   {row.note}
                 </div>
               )}
@@ -324,11 +357,11 @@ function BenchmarkChart({
   );
 }
 
-export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
+export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRendererProps) {
   const blocks: MarkdownBlock[] = parseHugoMarkdown(markdown);
 
   return (
-    <div className="space-y-5 font-sans text-[16px] leading-[1.72] text-[#27303A] dark:text-[#B8C3D1]">
+    <div className="space-y-5 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
       {blocks.map((block, idx) => {
         if (block.type === 'heading') {
           if (block.level === 2) {
@@ -336,11 +369,11 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
               <h2
                 key={idx}
                 id={block.id}
-                className="scroll-mt-20 mt-10 first:mt-0 pt-2 pb-2.5 font-display text-[22px] sm:text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#0F1419] dark:text-[#E6EDF5] border-b border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]"
+                className="scroll-mt-20 mt-12 first:mt-0 pt-2 pb-2.5 font-display text-[22px] sm:text-[26px] font-bold leading-[1.16] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] border-b border-black/[0.12] dark:border-white/[0.14]"
               >
                 <a
                   href={`#${block.id}`}
-                  className="hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors"
+                  className="hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors"
                 >
                   {block.text}
                 </a>
@@ -351,7 +384,7 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
             <h3
               key={idx}
               id={block.id}
-              className="scroll-mt-20 mt-7 font-display text-[18.5px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#0F1419] dark:text-[#E6EDF5]"
+              className="scroll-mt-20 mt-8 font-display text-[19px] font-semibold leading-[1.28] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               {block.text}
             </h3>
@@ -359,7 +392,7 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
         }
 
         if (block.type === 'paragraph') {
-          return <p key={idx}>{renderInline(block.text)}</p>;
+          return <p key={idx}>{renderInline(block.text, onNavigateArticle)}</p>;
         }
 
         if (block.type === 'code') {
@@ -367,7 +400,15 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
         }
 
         if (block.type === 'callout') {
-          return <CalloutBlock key={idx} kind={block.kind} title={block.title} body={block.body} />;
+          return (
+            <CalloutBlock
+              key={idx}
+              kind={block.kind}
+              title={block.title}
+              body={block.body}
+              onNavigateArticle={onNavigateArticle}
+            />
+          );
         }
 
         if (block.type === 'benchmark') {
@@ -386,9 +427,9 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
           return (
             <blockquote
               key={idx}
-              className="my-8 py-6 px-2 border-y border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] font-display text-[19px] sm:text-[21px] font-medium leading-[1.45] tracking-[-0.015em] text-[#0F1419] dark:text-[#E6EDF5]"
+              className="my-9 py-6 px-2 border-y border-black/[0.12] dark:border-white/[0.14] font-display text-[19px] sm:text-[21px] font-semibold leading-[1.42] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
-              “{renderInline(block.text)}”
+              “{renderInline(block.text, onNavigateArticle)}”
             </blockquote>
           );
         }
@@ -398,11 +439,11 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
           return (
             <Tag
               key={idx}
-              className={`pl-6 space-y-2 ${block.ordered ? 'list-decimal' : 'list-disc'} marker:text-[#1E40AF] dark:marker:text-[#60A5FA]`}
+              className={`pl-6 space-y-2 ${block.ordered ? 'list-decimal' : 'list-disc'} marker:text-[#0052FF] dark:marker:text-[#3B82F6]`}
             >
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="pl-1">
-                  {renderInline(item)}
+                  {renderInline(item, onNavigateArticle)}
                 </li>
               ))}
             </Tag>
@@ -411,30 +452,30 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
 
         if (block.type === 'table') {
           return (
-            <div key={idx} className="my-7 overflow-x-auto rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]">
+            <div key={idx} className="my-8 overflow-x-auto rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6]/60 dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 print-avoid-break">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#EAECEF]/80 dark:bg-[#181F2C] border-b border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10]">
+                  <tr className="border-b border-black/[0.12] dark:border-white/[0.14] print:border-black/20 bg-white/70 dark:bg-white/[0.03]">
                     {block.headers.map((header, hIdx) => (
-                      <th key={hIdx} className="py-3 px-4 font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+                      <th key={hIdx} className="py-3 px-4 font-mono text-xs uppercase tracking-[0.06em] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C]">
                         {header}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08] bg-[#FAFAFB] dark:bg-[#111620]">
+                <tbody className="divide-y divide-black/[0.08] dark:divide-white/[0.08] print:divide-black/15">
                   {block.rows.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-[#F4F5F7] dark:hover:bg-[#181F2C]">
+                    <tr key={rIdx} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
                           className={`py-3 px-4 ${
                             cIdx > 0
-                              ? 'font-mono text-xs tabular-nums text-[#27303A] dark:text-[#B8C3D1]'
-                              : 'font-medium text-[#0F1419] dark:text-[#E6EDF5]'
+                              ? 'font-mono text-xs tabular-nums text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#2C2D33]'
+                              : 'font-medium text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C]'
                           }`}
                         >
-                          {renderInline(cell)}
+                          {renderInline(cell, onNavigateArticle)}
                         </td>
                       ))}
                     </tr>
@@ -450,13 +491,15 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
           if (!safeSrc) return null;
           return (
             <figure key={idx} className="my-8">
-              <img
+              <ResilientImage
                 src={safeSrc}
                 alt={block.alt || 'Article figure'}
-                className="w-full rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#EAECEF] dark:bg-[#111620]"
+                variant="prose"
+                fallbackLabel="Article figure"
+                className="w-full h-auto max-h-[520px] object-cover rounded-[4px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]"
               />
               {block.alt && (
-                <figcaption className="mt-2.5 text-xs font-mono text-[#5B6573] dark:text-[#7D899B]">
+                <figcaption className="mt-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099]">
                   {block.alt}
                 </figcaption>
               )}

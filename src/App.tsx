@@ -9,12 +9,13 @@ import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { LabGearView } from './components/LabGearView';
 import { LegalView } from './components/LegalView';
+import { NewsletterSection } from './components/NewsletterSection';
 import { SearchModal } from './components/SearchModal';
 import { SeriesView } from './components/SeriesView';
 import { SiteConfigModal } from './components/SiteConfigModal';
-import { TopicFilter, UtilityBar } from './components/UtilityBar';
+import { SitemapView } from './components/SitemapView';
 import { INITIAL_POSTS } from './data/posts';
-import { Post, RouteView } from './types/blog';
+import { Post, RouteView, TopicFilter } from './types/blog';
 import { applyAppearanceCssVars, loadAppearancePrefs } from './utils/appearance';
 
 const CUSTOM_POSTS_KEY = 'techjournal_custom_posts_v2';
@@ -42,6 +43,9 @@ function parseHashToRoute(): RouteView {
   if (clean === '/security' || clean === '/categories/security') {
     return { type: 'section', section: 'Security' };
   }
+  if (clean === '/workflows' || clean === '/categories/workflows') {
+    return { type: 'section', section: 'Workflows' };
+  }
   if (clean === '/bookmarks' || clean === '/reading-list') return { type: 'bookmarks' };
   if (clean === '/lab-gear') return { type: 'lab-gear' };
   if (clean === '/series') return { type: 'series' };
@@ -49,6 +53,7 @@ function parseHashToRoute(): RouteView {
   if (clean === '/about') return { type: 'about' };
   if (clean === '/privacy') return { type: 'privacy' };
   if (clean === '/terms') return { type: 'terms' };
+  if (clean === '/sitemap') return { type: 'sitemap' };
   if (clean === '/compose' || clean === '/write' || clean === '/studio') {
     return { type: 'compose' };
   }
@@ -69,6 +74,7 @@ function routeToHash(route: RouteView): string {
       if (route.section === 'Engineering') return '#/engineering';
       if (route.section === 'Linux') return '#/linux';
       if (route.section === 'Silicon') return '#/silicon';
+      if (route.section === 'Workflows') return '#/workflows';
       return '#/security';
     case 'bookmarks':
       return '#/bookmarks';
@@ -84,6 +90,8 @@ function routeToHash(route: RouteView): string {
       return '#/privacy';
     case 'terms':
       return '#/terms';
+    case 'sitemap':
+      return '#/sitemap';
     case 'compose':
       return route.editSlug ? `#/compose/${route.editSlug}` : '#/compose';
     case 'article':
@@ -238,6 +246,27 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const scrollToNewsletter = () => {
+    if (route.type === 'compose') {
+      navigate({ type: 'home' });
+      window.setTimeout(() => {
+        const el = document.getElementById('newsletter-signup');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = document.getElementById('newsletter-email') as HTMLInputElement | null;
+        input?.focus({ preventScroll: true });
+      }, 120);
+      return;
+    }
+    const el = document.getElementById('newsletter-signup');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => {
+        const input = document.getElementById('newsletter-email') as HTMLInputElement | null;
+        input?.focus({ preventScroll: true });
+      }, 320);
+    }
+  };
+
   const handleOpenArticle = (slug: string) => {
     navigate({ type: 'article', slug });
   };
@@ -280,36 +309,23 @@ export default function App() {
   const isFocusReading = route.type === 'article' && focusMode;
 
   return (
-    <div className="min-h-screen flex flex-col kestrel-futuristic-bg text-[#0F1419] dark:text-[#E6EDF5]">
+    <div className="min-h-screen flex flex-col bg-white text-[#1D1D1F] dark:bg-[#071122] dark:text-[#F3F6FC] print:bg-white print:text-[#1D1D1F]">
       {!isFocusReading && (
-        <>
-          <Header
-            route={route}
-            bookmarkCount={bookmarkedSlugs.length}
-            onNavigate={(r) => {
-              if (r.type === 'home') setSelectedTopic('All');
-              navigate(r);
-            }}
-            onOpenSearch={() => setSearchOpen(true)}
-          />
-
-          <UtilityBar
-            route={route}
-            selectedTopic={selectedTopic}
-            onSelectTopic={(topic) => {
-              setSelectedTopic(topic);
-              if (route.type !== 'home') {
-                navigate({ type: 'home' });
-              }
-            }}
-            onNavigate={navigate}
-            theme={theme}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-          />
-        </>
+        <Header
+          route={route}
+          bookmarkCount={bookmarkedSlugs.length}
+          theme={theme}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onNavigate={(r) => {
+            if (r.type === 'home') setSelectedTopic('All');
+            navigate(r);
+          }}
+          onOpenSearch={() => setSearchOpen(true)}
+          onSubscribeClick={scrollToNewsletter}
+        />
       )}
 
-      <main className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
         {route.type === 'home' && (
           <HomeView
             posts={publishedPosts}
@@ -319,6 +335,11 @@ export default function App() {
             onResetTopic={() => setSelectedTopic('All')}
             onOpenArticle={handleOpenArticle}
             onSelectTopic={(topic) => setSelectedTopic(topic)}
+            onNavigate={navigate}
+            onJumpToNewsletter={scrollToNewsletter}
+            newsletterSlot={
+              <NewsletterSection embedded sourceRouteLabel="#/" authorMode={authorMode} />
+            }
           />
         )}
 
@@ -335,6 +356,7 @@ export default function App() {
               setSelectedTopic(topic);
               navigate({ type: 'home' });
             }}
+            onNavigate={navigate}
           />
         )}
 
@@ -361,21 +383,23 @@ export default function App() {
               onToggleFocusMode={() => setFocusMode((f) => !f)}
               onBack={() => navigate({ type: 'home' })}
               onOpenArticle={handleOpenArticle}
+              onOpenBench={() => navigate({ type: 'lab-gear' })}
               onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
               onDeletePost={handleDeleteCustomPost}
+              onJumpToNewsletter={scrollToNewsletter}
             />
           ) : (
-            <div className="py-20 text-center rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620]">
-              <h1 className="font-display text-2xl font-semibold mb-2 text-[#0F1419] dark:text-[#E6EDF5]">
+            <div className="py-24 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+              <h1 className="font-display text-2xl font-semibold mb-2 text-[#0A0A0C] dark:text-[#F5F5F7]">
                 Study not found
               </h1>
-              <p className="text-sm text-[#5B6573] dark:text-[#7D899B] mb-6">
-                No published monograph exists at that address.
+              <p className="text-sm text-[#5C5E66] dark:text-[#8E9099] mb-6">
+                No published study exists at that address.
               </p>
               <button
                 type="button"
                 onClick={() => navigate({ type: 'home' })}
-                className="px-4 py-2 text-xs font-semibold rounded-[4px] bg-[#0F1419] text-[#FAFAFB] hover:bg-[#1E40AF] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:hover:bg-[#60A5FA] cursor-pointer"
+                className="px-5 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
               >
                 Return to Index
               </button>
@@ -386,7 +410,9 @@ export default function App() {
           <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
         )}
 
-        {route.type === 'lab-gear' && <LabGearView onOpenArticle={handleOpenArticle} />}
+        {route.type === 'lab-gear' && (
+          <LabGearView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+        )}
 
         {route.type === 'archive' && (
           <ArchiveView
@@ -408,6 +434,14 @@ export default function App() {
           <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
         )}
 
+        {route.type === 'sitemap' && (
+          <SitemapView
+            posts={publishedPosts}
+            onNavigate={navigate}
+            onOpenArticle={handleOpenArticle}
+          />
+        )}
+
         {route.type === 'compose' && (
           <ComposerView
             existingPost={editingPost}
@@ -423,6 +457,10 @@ export default function App() {
           />
         )}
       </main>
+
+      {!isFocusReading && route.type !== 'home' && route.type !== 'compose' && (
+        <NewsletterSection sourceRouteLabel={routeToHash(route)} authorMode={authorMode} />
+      )}
 
       {!isFocusReading && (
         <Footer

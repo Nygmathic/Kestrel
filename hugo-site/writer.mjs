@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 
 const PORT = 1314;
 const POSTS_DIR = path.resolve(process.cwd(), 'content', 'posts');
-const IMAGES_DIR = path.resolve(process.cwd(), 'static', 'images');
+const IMAGES_DIR = path.resolve(process.cwd(), 'assets', 'images');
 
 fs.mkdirSync(POSTS_DIR, { recursive: true });
 fs.mkdirSync(IMAGES_DIR, { recursive: true });
@@ -174,10 +174,25 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true });
   }
 
+  if (req.method === 'GET' && reqUrl.startsWith('/api/media/')) {
+    const rawName = path.basename(decodeURIComponent(reqUrl.slice('/api/media/'.length))).toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+    const targetPath = path.resolve(IMAGES_DIR, rawName);
+    if (!targetPath.startsWith(IMAGES_DIR + path.sep) || !fs.existsSync(targetPath)) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    const ext = path.extname(rawName);
+    const mime = ext === '.webp' ? 'image/webp' : ext === '.png' ? 'image/png' : ext === '.gif' ? 'image/gif' : 'image/jpeg';
+    res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache' });
+    fs.createReadStream(targetPath).pipe(res);
+    return;
+  }
+
   if (req.method === 'POST' && reqUrl === '/api/upload') {
     try {
       const parsed = await readJsonBody(req, 8 * 1024 * 1024);
-      const rawName = path.basename(String(parsed.filename || 'image.png')).toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+      const rawName = path.basename(String(parsed.filename || 'image.webp')).toLowerCase().replace(/[^a-z0-9._-]/g, '-');
       const dataUrl = String(parsed.dataUrl || '');
       const m = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
       if (!m) return sendJson(res, 400, { ok: false, error: 'Unsupported image encoding' });
@@ -186,7 +201,11 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, error: 'Invalid filename' });
       }
       fs.writeFileSync(targetPath, Buffer.from(m[2], 'base64'));
-      return sendJson(res, 200, { ok: true, url: `/images/${rawName}` });
+      return sendJson(res, 200, {
+        ok: true,
+        url: `/images/${rawName}`,
+        previewUrl: `http://127.0.0.1:${PORT}/api/media/${rawName}`,
+      });
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message });
     }

@@ -3,27 +3,30 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {buildRobotsTxt, buildSitemapXml} from './src/utils/sitemapXml';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Emits static favicon.svg, sitemap.xml, and robots.txt into dist/
+      // while all article media flows strictly through Vite's hashed asset bundler.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'emit-site-metadata-files',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          if (fs.existsSync(distDir)) {
+            const faviconSrc = path.resolve(import.meta.dirname, 'static/favicon.svg');
+            if (fs.existsSync(faviconSrc)) {
+              fs.copyFileSync(faviconSrc, path.join(distDir, 'favicon.svg'));
+            }
+            fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(), 'utf8');
+            fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(), 'utf8');
           }
         },
       },

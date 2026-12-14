@@ -101,10 +101,24 @@ export function generateTomlFrontmatter(post: Post): string {
   if (post.kind) {
     lines.push(`kind = "${post.kind.replace(/"/g, '\\"')}"`);
   }
+  if (post.growthStage) {
+    lines.push(`growthStage = "${post.growthStage}"`);
+  }
+  if (post.corePrinciple) {
+    lines.push(`corePrinciple = "${post.corePrinciple.replace(/"/g, '\\"')}"`);
+  }
   if (post.featured) {
     lines.push(`featured = "${post.featured}"`);
   }
   lines.push(`summary = "${post.summary.replace(/"/g, '\\"')}"`);
+  if (post.revisions && post.revisions.length > 0) {
+    lines.push('');
+    for (const rev of post.revisions) {
+      lines.push('[[params.revisions]]');
+      lines.push(`  date = "${rev.date}"`);
+      lines.push(`  note = "${rev.note.replace(/"/g, '\\"')}"`);
+    }
+  }
   if (post.specs && post.specs.length > 0) {
     lines.push('');
     for (const spec of post.specs) {

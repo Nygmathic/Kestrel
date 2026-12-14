@@ -4,7 +4,7 @@ A clean, futuristic static technical publication covering AI systems, software e
 
 ## Prerequisites
 
-Install Hugo (v0.128+ recommended):
+Install Hugo Extended (v0.128+ recommended for WebP/image processing):
 
 ```bash
 # macOS
@@ -32,7 +32,7 @@ Start the server together with the zero-dependency local writer companion (requi
 node writer.mjs
 ```
 
-Open **http://localhost:1313/write/** to browse all `content/posts/*.md` files, upload images into `static/images/`, save drafts, publish, or delete posts with 1-click automatic live reload.
+Open **http://localhost:1313/write/** to browse all `content/posts/*.md` files, upload images into `assets/images/` (automatically resized & converted to WebP by Hugo), save drafts, publish, or delete posts with 1-click automatic live reload.
 
 ## Build for Production
 

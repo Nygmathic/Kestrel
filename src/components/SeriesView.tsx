@@ -1,5 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { Post } from '../types/blog';
+import {
+  getEffectiveGrowthStage,
+  getGrowthStageMeta,
+  getLastTendedDate,
+} from '../utils/gardenGraph';
 import { computeReadingTimeMinutes, formatDisplayDate } from '../utils/hugoMarkdown';
 
 interface SeriesViewProps {
@@ -37,20 +42,20 @@ export function SeriesView({ posts, onOpenArticle }: SeriesViewProps) {
   }));
 
   return (
-    <div className="space-y-12">
-      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
-        <p className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
+    <div className="space-y-14">
+      <header className="pb-10 border-b border-[#0A0A0C]/16 dark:border-white/[0.16]">
+        <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] mb-2.5 tabular-nums">
           Structured Research Tracks · {seriesEntries.length} series
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-3">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F7F7F9] mb-3.5">
           In-Depth Research Series
         </h1>
-        <p className="text-base text-[#27303A] dark:text-[#B8C3D1] max-w-2xl">
-          Structured multi-part monographs tackling reliability, local AI compute economics, Linux isolation, and digital trust.
+        <p className="text-base sm:text-[17px] text-[#232429] dark:text-[#D8DAE0] max-w-2xl">
+          Structured multi-part tracks tackling reliability, local AI compute economics, Linux isolation, and digital trust.
         </p>
       </header>
 
-      <div className="space-y-8">
+      <div className="divide-y divide-[#0A0A0C]/15 dark:divide-white/[0.16]">
         {seriesEntries.map((series, sIdx) => {
           const totalMinutes = series.posts.reduce(
             (sum, p) => sum + computeReadingTimeMinutes(p.body),
@@ -60,53 +65,62 @@ export function SeriesView({ posts, onOpenArticle }: SeriesViewProps) {
           return (
             <section
               key={series.name}
-              className="p-6 sm:p-8 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620]"
+              className="py-12 first:pt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
             >
-              <div className="pb-6 border-b border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08] mb-6">
-                <div className="text-xs font-mono font-semibold uppercase tracking-[0.06em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
-                  Series {String(sIdx + 1).padStart(2, '0')} · {series.posts.length} parts · {totalMinutes} min total
+              <div className="lg:col-span-4">
+                <div className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#0052FF] dark:text-[#3B82F6] mb-2 tabular-nums">
+                  Series {String(sIdx + 1).padStart(2, '0')} · {series.posts.length} parts · {totalMinutes} min
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+                <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7]">
                   {series.name}
                 </h2>
-                <p className="text-sm leading-relaxed text-[#27303A] dark:text-[#B8C3D1] max-w-2xl mt-2">
+                <p className="font-serif text-[14.5px] leading-relaxed text-[#2C2D33] dark:text-[#D4D4D8] mt-3">
                   {series.description}
                 </p>
               </div>
 
-              <ol className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
-                {series.posts.map((post, idx) => (
-                  <li key={post.id} className="py-5 first:pt-0 last:pb-0">
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
-                      <div className="md:col-span-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
-                        Part {String(post.seriesOrder ?? idx + 1).padStart(2, '0')}
-                      </div>
-                      <div className="md:col-span-8">
-                        <h3 className="font-display text-lg font-semibold text-[#0F1419] dark:text-[#E6EDF5] mb-1">
+              <ol className="lg:col-span-8 divide-y divide-black/[0.08] dark:divide-white/[0.10] border-t lg:border-t-0 border-black/[0.08] dark:border-white/[0.10] pt-4 lg:pt-0">
+                {series.posts.map((post, idx) => {
+                  const stageMeta = getGrowthStageMeta(getEffectiveGrowthStage(post));
+                  const updatedDate = getLastTendedDate(post);
+                  return (
+                    <li key={post.id} className="py-5 first:pt-0 last:pb-0">
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
+                        <div className="sm:col-span-2 flex items-center gap-2 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+                          <span
+                            title={stageMeta.description}
+                            aria-label={stageMeta.description}
+                            className={`inline-block w-4 h-[3px] shrink-0 ${stageMeta.barClass}`}
+                          />
+                          <span>Part {String(post.seriesOrder ?? idx + 1).padStart(2, '0')}</span>
+                        </div>
+                        <div className="sm:col-span-7">
+                          <h3 className="font-display text-lg font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] mb-1">
+                            <button
+                              type="button"
+                              onClick={() => onOpenArticle(post.slug)}
+                              className="text-left hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+                            >
+                              {post.title}
+                            </button>
+                          </h3>
+                          <p className="font-serif text-[14.5px] leading-[1.56] text-[#2C2D33] dark:text-[#D4D4D8]">{post.summary}</p>
+                        </div>
+                        <div className="sm:col-span-3 sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+                          <span>Updated {formatDisplayDate(updatedDate)}</span>
                           <button
                             type="button"
                             onClick={() => onOpenArticle(post.slug)}
-                            className="text-left hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 font-sans font-semibold text-[#0052FF] dark:text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
                           >
-                            {post.title}
+                            <span>Read</span>
+                            <ArrowRight className="w-3 h-3" />
                           </button>
-                        </h3>
-                        <p className="text-sm text-[#27303A] dark:text-[#B8C3D1]">{post.summary}</p>
+                        </div>
                       </div>
-                      <div className="md:col-span-2 md:text-right flex md:flex-col items-center md:items-end justify-between gap-1 text-xs text-[#5B6573] dark:text-[#7D899B] tabular-nums">
-                        <span>{formatDisplayDate(post.date)}</span>
-                        <button
-                          type="button"
-                          onClick={() => onOpenArticle(post.slug)}
-                          className="inline-flex items-center gap-1 font-semibold text-[#0F1419] dark:text-[#E6EDF5] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] cursor-pointer"
-                        >
-                          <span>Read</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ol>
             </section>
           );

@@ -10,6 +10,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '16 Cores · 64 GB Unified RAM · < 4m 30s Diff Gate',
     notes: 'Reference verification environment running strict schema checks, seeded property fuzzing, and diff-scoped mutation testing on high-risk logic.',
     reviewSlug: 'ai-code-verification-deficit-ci-gates',
+    relatedSlugs: ['production-hardening-ai-prototype-apps'],
   },
   {
     id: 'bench-local-32b-workstation',
@@ -20,6 +21,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '24 GB VRAM + 64 GB Unified Node · Q8_0 KV Cache + Flash Attn',
     notes: 'Air-gapped inference workstation handling proprietary code audits, private contracts, and offline documentation queries without external token egress.',
     reviewSlug: 'running-32b-reasoning-models-locally-vram-quantization',
+    relatedSlugs: ['npu-tops-vs-memory-bandwidth-ai-laptops', 'offline-local-first-workflows-sqlite-fts5'],
   },
   {
     id: 'bench-linux-sandbox-host',
@@ -30,6 +32,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '1.8 ms sandbox init · tmpfs $HOME isolation · 6 GB MemoryMax',
     notes: 'Hardened daily Linux development environment confining autonomous terminal agents and untrusted build scripts strictly to project directories.',
     reviewSlug: 'sandboxing-ai-coding-agents-linux-workstations',
+    relatedSlugs: ['pop-os-2604-cosmic-112-wayland-crossover', 'ai-code-verification-deficit-ci-gates'],
   },
   {
     id: 'bench-k6-hardening-cluster',
@@ -40,6 +43,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '250–1,000 Virtual Users · Token Circuit Breaker Tests',
     notes: 'Evaluates rapid prototype applications against connection exhaustion, N+1 query collapses, and double-click idempotency faults.',
     reviewSlug: 'production-hardening-ai-prototype-apps',
+    relatedSlugs: ['debugging-unfamiliar-systems-observability-flamegraphs'],
   },
   {
     id: 'bench-silicon-bandwidth-sweep',
@@ -50,6 +54,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '92 GB/s to 490 GB/s Sustained Read · 30-Min Loop',
     notes: 'Measures true prefill latency vs memory-bandwidth decode ceilings on client laptops independently of headline TOPS marketing claims.',
     reviewSlug: 'npu-tops-vs-memory-bandwidth-ai-laptops',
+    relatedSlugs: ['running-32b-reasoning-models-locally-vram-quantization', 'pop-os-2604-cosmic-112-wayland-crossover'],
   },
   {
     id: 'bench-local-first-fts5',
@@ -60,6 +65,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '50,000 Indexed Documents · 3.4 ms Median BM25 Search',
     notes: 'Durable airplane-mode documentation and incident-runbook rig impervious to cloud outages and rate limits.',
     reviewSlug: 'offline-local-first-workflows-sqlite-fts5',
+    relatedSlugs: ['running-32b-reasoning-models-locally-vram-quantization'],
   },
   {
     id: 'bench-ebpf-flamegraph-node',
@@ -70,6 +76,7 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: '99 Hz Live Sampling · < 1.2% Production Overhead',
     notes: 'Diagnoses lock contention, garbage-collection pauses, and retaining memory leaks across inherited subsystems.',
     reviewSlug: 'debugging-unfamiliar-systems-observability-flamegraphs',
+    relatedSlugs: ['production-hardening-ai-prototype-apps'],
   },
   {
     id: 'bench-fido2-hardware-kit',
@@ -80,5 +87,6 @@ export const LAB_GEAR_STACK: LabGearItem[] = [
     specs: 'Origin-Bound WebAuthn · Zero SMS/TOTP Downgrade',
     notes: 'Hardware identity toolkit protecting privileged logins, remote SSH sessions, and release signatures against cloned-voice social engineering.',
     reviewSlug: 'defending-voice-cloning-phishing-hardware-keys',
+    relatedSlugs: ['sandboxing-ai-coding-agents-linux-workstations', 'offline-local-first-workflows-sqlite-fts5'],
   },
 ];

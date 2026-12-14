@@ -9,8 +9,17 @@ tags = ["verification", "testing", "ci-cd", "code-quality"]
 series = ["Surviving & Thriving in the AI Era"]
 desk = "Software Reliability & Verification"
 kind = "Field Guide"
+growthStage = "Evergreen"
+corePrinciple = "Independent executable specifications and deterministic property checks must precede and falsify implementation diffs, regardless of whether humans or models wrote the syntax."
 featured = "secondary"
 summary = "Generating code takes seconds, yet verifying correctness now consumes the bulk of engineering time. Here is a disciplined pipeline of property checks, mutation tests, and strict CI invariants that catches the edge cases fluency hides."
+
+[[params.revisions]]
+  date = "2026-12-08"
+  note = "Expanded 140-PR audit dataset with diff-scoped Stryker mutation thresholds and isolated CI runner timings."
+[[params.revisions]]
+  date = "2026-12-06"
+  note = "Initial monograph publishing five-minute diff inspection protocol and seeded fast-check property invariants."
 
 [[params.specs]]
   label = "Verification Suite"
@@ -141,4 +150,4 @@ Tools catch mechanical errors, yet architectural judgment still belongs to human
 4. **Are timeouts and limits bounded?** Every network fetch, database pool checkout, retry loop, and file upload needs explicit upper bounds so slow upstreams cannot exhaust worker threads.
 5. **Can you delete half of it?** Generated patches frequently leave speculative abstraction layers or unused fallback branches behind. Simplifying before merging prevents permanent cognitive drag.
 
-AI makes producing code effortless; craftsmanship in 2027 and beyond is defined by what you refuse to ship unverified. Treat verification gates not as bureaucracy, but as the safety rails that let you move fast without inheriting silent debt.
+AI makes producing code effortless; craftsmanship in 2027 and beyond is defined by what you refuse to ship unverified. Treat verification gates not as bureaucracy, but as the safety rails that let you move fast without inheriting silent debt—pairing pre-merge gates cleanly with our [production hardening checklist](/posts/2026/production-hardening-ai-prototype-apps/) and live [flamegraph debugging workflow](/posts/2026/debugging-unfamiliar-systems-observability-flamegraphs/) whenever autonomous patches run inside [sandboxed Linux workspaces](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/).

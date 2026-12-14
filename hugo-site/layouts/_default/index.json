@@ -4,6 +4,8 @@
   {{- with .Params.categories -}}{{ $cat = index . 0 }}{{- end -}}
   {{- $slug := "" -}}
   {{- with .Params.slug -}}{{- $slug = . -}}{{- else -}}{{- with .File -}}{{- $slug = .ContentBaseName -}}{{- end -}}{{- end -}}
-  {{- $items = $items | append (dict "slug" $slug "title" .Title "url" .RelPermalink "date" (.Date.Format "Jan 2, 2006") "category" $cat "readingTime" .ReadingTime "summary" (.Params.summary | default "") "tags" (.Params.tags | default slice)) -}}
+  {{- $tended := .Date -}}{{- if and (not .Lastmod.IsZero) (.Lastmod.After .Date) -}}{{- $tended = .Lastmod -}}{{- end -}}
+  {{- $stage := .Params.growthStage | default "Seedling" -}}
+  {{- $items = $items | append (dict "slug" $slug "title" .Title "url" .RelPermalink "date" ($tended.Format "Jan 2, 2006") "growthStage" $stage "category" $cat "readingTime" .ReadingTime "summary" (.Params.summary | default "") "tags" (.Params.tags | default slice)) -}}
 {{- end -}}
 {{- $items | jsonify -}}

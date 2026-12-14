@@ -7,35 +7,35 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
   const isPrivacy = mode === 'privacy';
 
   return (
-    <article className="max-w-[680px] mx-auto space-y-10">
-      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
+    <article className="max-w-[700px] mx-auto space-y-10">
+      <header className="pb-8 border-b border-black/[0.12] dark:border-white/[0.14]">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-          <p className="text-xs font-mono font-semibold uppercase tracking-[0.06em] text-[#1E40AF] dark:text-[#60A5FA]">
+          <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6]">
             techjournal · Independent Publication
           </p>
-          <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
+          <span className="text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
             Effective December 2026
           </span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-4">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F5F7] mb-4">
           {isPrivacy ? 'Privacy Policy' : 'Terms of Use'}
         </h1>
 
-        <p className="text-base leading-relaxed text-[#27303A] dark:text-[#B8C3D1]">
+        <p className="text-base leading-relaxed text-[#2C2D33] dark:text-[#D4D4D8]">
           {isPrivacy
             ? 'techjournal is an independent publication designed to respect reader privacy by default. We collect zero behavioral profiles, serve zero third-party advertising trackers, and store your bookmarks and display preferences strictly on your own device.'
             : 'Conditions governing reading, citation, benchmark interpretation, and editorial reuse across techjournal.'}
         </p>
 
-        <div className="flex items-center gap-5 mt-6 text-xs font-medium">
+        <div className="flex items-center gap-6 mt-6 text-xs font-medium">
           <button
             type="button"
             onClick={() => onSwitchMode('privacy')}
-            className={`pb-1 border-b-2 transition-colors cursor-pointer ${
+            className={`pb-1.5 border-b-2 transition-colors cursor-pointer ${
               isPrivacy
-                ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#0F1419] dark:text-[#E6EDF5]'
-                : 'border-transparent text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5]'
+                ? 'border-[#0052FF] dark:border-[#3B82F6] text-[#0A0A0C] dark:text-[#F5F5F7]'
+                : 'border-transparent text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
             }`}
           >
             Privacy Policy
@@ -43,10 +43,10 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           <button
             type="button"
             onClick={() => onSwitchMode('terms')}
-            className={`pb-1 border-b-2 transition-colors cursor-pointer ${
+            className={`pb-1.5 border-b-2 transition-colors cursor-pointer ${
               !isPrivacy
-                ? 'border-[#1E40AF] dark:border-[#60A5FA] text-[#0F1419] dark:text-[#E6EDF5]'
-                : 'border-transparent text-[#5B6573] dark:text-[#7D899B] hover:text-[#0F1419] dark:hover:text-[#E6EDF5]'
+                ? 'border-[#0052FF] dark:border-[#3B82F6] text-[#0A0A0C] dark:text-[#F5F5F7]'
+                : 'border-transparent text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
             }`}
           >
             Terms of Use
@@ -55,9 +55,9 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
       </header>
 
       {isPrivacy ? (
-        <div className="space-y-8 font-sans text-[16px] leading-[1.72] text-[#27303A] dark:text-[#B8C3D1]">
+        <div className="space-y-8 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               1. Information We Do Not Collect
             </h2>
             <p>
@@ -66,21 +66,21 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               2. Browser-Local Storage &amp; Reading List
             </h2>
             <p>
               To preserve your comfort settings without a remote server, techjournal uses standard browser storage solely on your device for:
             </p>
-            <ul className="list-disc pl-6 space-y-2 marker:text-[#1E40AF] dark:marker:text-[#60A5FA]">
+            <ul className="list-disc pl-6 space-y-2 marker:text-[#0052FF] dark:marker:text-[#3B82F6]">
               <li>
-                <strong className="font-semibold text-[#0F1419] dark:text-[#E6EDF5]">Saved bookmarks</strong> in your private Reading List queue.
+                <strong className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">Saved bookmarks</strong> in your private Reading List queue.
               </li>
               <li>
-                <strong className="font-semibold text-[#0F1419] dark:text-[#E6EDF5]">Theme preference</strong> (light mineral mode or obsidian dark mode).
+                <strong className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">Theme preference</strong> (light or dark mode).
               </li>
               <li>
-                <strong className="font-semibold text-[#0F1419] dark:text-[#E6EDF5]">Reader display preferences</strong> such as reading typography and focus view.
+                <strong className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">Reader display preferences</strong> such as reading typography and focus view.
               </li>
             </ul>
             <p>
@@ -89,7 +89,7 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               3. External Links &amp; Independence
             </h2>
             <p>
@@ -98,7 +98,7 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               4. Transport Security &amp; Contact
             </h2>
             <p>
@@ -121,9 +121,9 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
         </div>
       ) : (
-        <div className="space-y-8 font-sans text-[16px] leading-[1.72] text-[#27303A] dark:text-[#B8C3D1]">
+        <div className="space-y-8 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               1. Publication Scope &amp; Independence
             </h2>
             <p>
@@ -132,16 +132,16 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               2. Intellectual Property &amp; Fair Citation
             </h2>
             <p>
-              Written studies, benchmark datasets, PDF exports, and original media on techjournal belong to techjournal unless otherwise noted. You are welcome to link to any monograph, export PDFs for personal or internal team reference, quote brief excerpts with attribution to techjournal, and adapt published scripts or verification checklists in your own engineering workflows. Automated bulk scraping to republish full articles is prohibited.
+              Written studies, benchmark datasets, PDF exports, and original media on techjournal belong to techjournal unless otherwise noted. You are welcome to link to any study, export PDFs for personal or internal team reference, quote brief excerpts with attribution to techjournal, and adapt published scripts or verification checklists in your own engineering workflows. Automated bulk scraping to republish full articles is prohibited.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               3. Configuration Snippets &amp; System Warranty
             </h2>
             <p>
@@ -150,7 +150,7 @@ export function LegalView({ mode, onSwitchMode }: LegalViewProps) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-[21px] font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+            <h2 className="font-display text-[21px] font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
               4. Corrections &amp; Updates
             </h2>
             <p>

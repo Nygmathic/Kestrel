@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react';
 import { Bookmark, Download, Rss } from 'lucide-react';
 import { Post, TopicCategory } from '../types/blog';
 import {
+  getEffectiveGrowthStage,
+  getGrowthStageMeta,
+  getLastTendedDate,
+} from '../utils/gardenGraph';
+import {
   computeReadingTimeMinutes,
   computeWordCount,
   formatShortDate,
@@ -63,6 +68,7 @@ export function ArchiveView({
   onEditDraft,
 }: ArchiveViewProps) {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'updated' | 'published'>('updated');
 
   const drafts = useMemo(() => posts.filter((p) => p.draft), [posts]);
   const published = useMemo(() => posts.filter((p) => !p.draft), [posts]);
@@ -78,20 +84,25 @@ export function ArchiveView({
   }, [published]);
 
   const filtered = useMemo(() => {
-    const base = activeTag ? published.filter((p) => p.tags.includes(activeTag)) : published;
-    return [...base].sort((a, b) => b.date.localeCompare(a.date));
-  }, [published, activeTag]);
+    const byTag = activeTag ? published.filter((p) => p.tags.includes(activeTag)) : published;
+    return [...byTag].sort((a, b) =>
+      sortBy === 'updated'
+        ? getLastTendedDate(b).localeCompare(getLastTendedDate(a))
+        : b.date.localeCompare(a.date)
+    );
+  }, [published, activeTag, sortBy]);
 
   const groupedByYear = useMemo(() => {
     const groups = new Map<string, Post[]>();
     for (const post of filtered) {
-      const year = post.date.slice(0, 4) || '2026';
+      const refDate = sortBy === 'updated' ? getLastTendedDate(post) : post.date;
+      const year = refDate.slice(0, 4) || '2026';
       const list = groups.get(year) || [];
       list.push(post);
       groups.set(year, list);
     }
     return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-  }, [filtered]);
+  }, [filtered, sortBy]);
 
   const handleDownloadRss = (section: 'All' | TopicCategory) => {
     const xml = buildSectionRssXml(section, published);
@@ -110,36 +121,36 @@ export function ArchiveView({
   };
 
   return (
-    <div className="space-y-12">
-      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
-        <p className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
+    <div className="space-y-14">
+      <header className="pb-10 border-b border-[#0A0A0C]/16 dark:border-white/[0.16]">
+        <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] mb-2.5 tabular-nums">
           Complete Index · {published.length} published studies
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-3">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F7F7F9] mb-3.5">
           Archive &amp; Topics
         </h1>
-        <p className="text-base text-[#27303A] dark:text-[#B8C3D1] max-w-2xl">
-          Every engineering playbook, benchmark study, and architecture monograph published on techjournal.
+        <p className="text-base sm:text-[17px] text-[#232429] dark:text-[#D8DAE0] max-w-2xl">
+          Every engineering playbook, benchmark study, and architecture essay published on techjournal.
         </p>
       </header>
 
       {drafts.length > 0 && (
         <section
           aria-label="Saved local drafts"
-          className="p-5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] space-y-3"
+          className="p-6 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3"
         >
-          <div className="flex items-center justify-between text-xs font-mono text-[#1E40AF] dark:text-[#60A5FA]">
+          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.06em] text-[#0052FF] dark:text-[#3B82F6]">
             <span>Saved Local Drafts ({drafts.length})</span>
             <span>Stored in browser</span>
           </div>
-          <div className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
+          <div className="divide-y divide-black/[0.08] dark:divide-white/[0.10]">
             {drafts.map((d) => (
               <div key={d.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-sm font-semibold text-[#0F1419] dark:text-[#E6EDF5] mr-2">
+                  <span className="text-sm font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] mr-2">
                     {d.title}
                   </span>
-                  <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B]">
+                  <span className="text-xs font-mono text-[#5C5E66] dark:text-[#8E9099]">
                     {d.section} · {d.date}
                   </span>
                 </div>
@@ -147,7 +158,7 @@ export function ArchiveView({
                   <button
                     type="button"
                     onClick={() => onEditDraft(d.slug)}
-                    className="text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
+                    className="text-xs font-medium text-[#0052FF] dark:text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
                   >
                     Resume Editing &rarr;
                   </button>
@@ -158,129 +169,177 @@ export function ArchiveView({
         </section>
       )}
 
-      <section aria-label="Filter archive by tag">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] font-mono text-[#5B6573] dark:text-[#7D899B]">
-            Filter by Tag
-          </h2>
+      <section aria-label="Sort and filter archive by topic tag" className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/[0.10] dark:border-white/[0.12]">
+          <div className="flex items-center gap-2 text-xs font-mono">
+            <span className="uppercase tracking-[0.08em] text-[#5C5E66] dark:text-[#8E9099] mr-1">
+              Sort Order
+            </span>
+            <button
+              type="button"
+              onClick={() => setSortBy('updated')}
+              className={`px-3 py-1.5 rounded-[3px] border cursor-pointer transition-colors ${
+                sortBy === 'updated'
+                  ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
+                  : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+              }`}
+            >
+              Recently Updated
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy('published')}
+              className={`px-3 py-1.5 rounded-[3px] border cursor-pointer transition-colors ${
+                sortBy === 'published'
+                  ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
+                  : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+              }`}
+            >
+              First Published
+            </button>
+          </div>
+
           {activeTag && (
             <button
               type="button"
               onClick={() => setActiveTag(null)}
-              className="text-xs font-medium text-[#1E40AF] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
+              className="text-xs font-mono font-medium text-[#0052FF] dark:text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
             >
-              Clear filter ({activeTag})
+              Clear tag filter
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {tagCounts.map(([tag, count]) => {
-            const selected = activeTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setActiveTag(selected ? null : tag)}
-                className={`px-3 py-1.5 text-xs font-mono rounded-[4px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
-                  selected
-                    ? 'bg-[#0F1419] text-[#FAFAFB] border-[#0F1419] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:border-[#E6EDF5]'
-                    : 'bg-[#F4F5F7] dark:bg-[#111620] text-[#27303A] dark:text-[#B8C3D1] border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] hover:border-[#0F1419]/30 dark:hover:border-[#E6EDF5]/30'
-                }`}
-              >
-                {tag} ({count})
-              </button>
-            );
-          })}
+
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.08em] font-mono text-[#5C5E66] dark:text-[#8E9099] mb-3.5">
+            Filter by Topic Tag
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {tagCounts.map(([tag, count]) => {
+              const selected = activeTag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveTag(selected ? null : tag)}
+                  className={`px-3 py-1.5 text-xs font-mono rounded-[3px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                    selected
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
+                      : 'border-[#0052FF]/20 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/45 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+                  }`}
+                >
+                  {tag} ({count})
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <div className="space-y-12">
-        {groupedByYear.map(([year, items]) => (
-          <section key={year} aria-label={`Studies from ${year}`}>
-            <div className="flex items-baseline justify-between pb-3 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12]">
-              <h2 className="font-display text-2xl font-semibold text-[#0F1419] dark:text-[#E6EDF5] tabular-nums">
-                {year}
-              </h2>
-              <span className="text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
-                {items.length} {items.length === 1 ? 'study' : 'studies'}
-              </span>
-            </div>
+      <div className="space-y-14">
+        {groupedByYear.length === 0 ? (
+          <div className="py-12 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+            <p className="text-sm text-[#5C5E66] dark:text-[#8E9099]">
+              No studies match the selected tag filter.
+            </p>
+          </div>
+        ) : (
+          groupedByYear.map(([year, items]) => (
+            <section key={year} aria-label={`Studies from ${year}`}>
+              <div className="flex items-baseline justify-between pb-3.5 border-b-2 border-[#0A0A0C] dark:border-[#F5F5F7]">
+                <h2 className="font-display text-2xl font-bold text-[#0A0A0C] dark:text-[#F5F5F7] tabular-nums">
+                  {year}
+                </h2>
+                <span className="text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+                  {items.length} {items.length === 1 ? 'study' : 'studies'}
+                </span>
+              </div>
 
-            <div className="divide-y divide-[#0F1419]/[0.08] dark:divide-[#E6EDF5]/[0.08]">
-              {items.map((post) => {
-                const saved = bookmarkedSlugs.includes(post.slug);
-                return (
-                  <div
-                    key={post.id}
-                    className="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-center group"
-                  >
-                    <div className="md:col-span-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
-                      {formatShortDate(post.date)}
+              <div className="divide-y divide-black/[0.10] dark:divide-white/[0.12]">
+                {items.map((post) => {
+                  const saved = bookmarkedSlugs.includes(post.slug);
+                  const stageMeta = getGrowthStageMeta(getEffectiveGrowthStage(post));
+                  const updatedDate = getLastTendedDate(post);
+                  return (
+                    <div
+                      key={post.id}
+                      className="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-center group"
+                    >
+                      <div className="md:col-span-2 flex items-center gap-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+                        <span
+                          title={stageMeta.description}
+                          aria-label={stageMeta.description}
+                          className={`inline-block w-4 h-[3px] shrink-0 ${stageMeta.barClass}`}
+                        />
+                        <span>
+                          {sortBy === 'updated'
+                            ? `Updated ${formatShortDate(updatedDate)}`
+                            : formatShortDate(post.date)}
+                        </span>
+                      </div>
+                      <div className="md:col-span-6">
+                        <button
+                          type="button"
+                          onClick={() => onOpenArticle(post.slug)}
+                          className="text-left font-display text-base sm:text-lg font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] group-hover:text-[#0052FF] dark:group-hover:text-[#3B82F6] transition-colors cursor-pointer"
+                        >
+                          {post.title}
+                        </button>
+                      </div>
+                      <div className={`md:col-span-2 text-xs font-mono font-semibold uppercase tracking-[0.06em] ${getSectionTheme(post.section).text}`}>
+                        {post.section}
+                      </div>
+                      <div className="md:col-span-2 flex items-center md:justify-end gap-3 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+                        <span>
+                          {computeWordCount(post.body).toLocaleString()}w · {computeReadingTimeMinutes(post.body)}m
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onToggleBookmark(post.slug)}
+                          aria-label={saved ? 'Remove bookmark' : 'Bookmark for later'}
+                          className="p-1.5 rounded-[3px] hover:bg-[#F4F4F6] dark:hover:bg-[#132645] cursor-pointer"
+                        >
+                          <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#0052FF] dark:text-[#3B82F6]' : ''}`} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="md:col-span-6">
-                      <button
-                        type="button"
-                        onClick={() => onOpenArticle(post.slug)}
-                        className="text-left font-display text-base sm:text-lg font-semibold text-[#0F1419] dark:text-[#E6EDF5] group-hover:text-[#1E40AF] dark:group-hover:text-[#60A5FA] transition-colors cursor-pointer"
-                      >
-                        {post.title}
-                      </button>
-                    </div>
-                    <div className={`md:col-span-2 text-xs font-mono font-semibold uppercase tracking-[0.04em] ${getSectionTheme(post.section).text}`}>
-                      {post.section}
-                    </div>
-                    <div className="md:col-span-2 flex items-center md:justify-end gap-3 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums">
-                      <span>
-                        {computeWordCount(post.body).toLocaleString()}w · {computeReadingTimeMinutes(post.body)}m
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onToggleBookmark(post.slug)}
-                        aria-label={saved ? 'Remove bookmark' : 'Bookmark for later'}
-                        className="p-1.5 rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] cursor-pointer"
-                      >
-                        <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#1E40AF] dark:text-[#60A5FA]' : ''}`} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+                  );
+                })}
+              </div>
+            </section>
+          ))
+        )}
       </div>
 
       {/* Section RSS Feeds */}
       <section
         aria-label="Topic RSS feeds"
-        className="p-6 rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620] space-y-4"
+        className="p-7 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#1E40AF] dark:text-[#60A5FA] mb-1">
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#0052FF] dark:text-[#3B82F6] mb-1">
               <Rss className="w-3.5 h-3.5" />
               <span>Topic RSS Feeds</span>
             </div>
-            <p className="text-xs text-[#27303A] dark:text-[#B8C3D1]">
+            <p className="text-xs text-[#2C2D33] dark:text-[#D4D4D8]">
               Download RSS 2.0 XML feeds per domain to follow new engineering studies in your feed reader.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {FEED_SECTIONS.map((sec) => {
-            return (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => handleDownloadRss(sec)}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#FAFAFB] dark:bg-[#0B0E14] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#1E40AF] dark:hover:border-[#60A5FA] transition-colors cursor-pointer"
-              >
-                <span>{sec}</span>
-                <Download className="w-3 h-3 text-[#5B6573] dark:text-[#7D899B] shrink-0" />
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+          {FEED_SECTIONS.map((sec) => (
+            <button
+              key={sec}
+              type="button"
+              onClick={() => handleDownloadRss(sec)}
+              className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-white text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#F3F6FC] dark:hover:border-[#3B82F6] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+            >
+              <span>{sec}</span>
+              <Download className="w-3 h-3 text-[#0052FF] dark:text-[#8E9099] shrink-0" />
+            </button>
+          ))}
         </div>
       </section>
     </div>

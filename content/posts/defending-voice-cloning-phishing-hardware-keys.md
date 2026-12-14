@@ -9,7 +9,16 @@ tags = ["security", "passkeys", "fido2", "anti-phishing"]
 series = ["Identity in an Era of Synthetic Media"]
 desk = "Identity & Defensive Security"
 kind = "Security Playbook"
+growthStage = "Budding"
+corePrinciple = "Replace perceptual trust (how an email reads or a voice sounds) with origin-bound asymmetric cryptography and mandatory dual-channel verification."
 summary = "Real-time voice synthesis and hyper-personalized phishing dismantle traditional SMS codes, TOTP apps, and \"call back to verify\" habits. Here is a concrete defensive blueprint for individuals and teams built on FIDO2 hardware keys and out-of-band verification."
+
+[[params.revisions]]
+  date = "2026-11-18"
+  note = "Added C2PA release provenance checks and ed25519-sk hardware SSH workflow."
+[[params.revisions]]
+  date = "2026-11-11"
+  note = "Initial AitM phishing proxy defense and hardware security key hardening sequence."
 
 [[params.specs]]
   label = "Auth Standard"
@@ -82,4 +91,4 @@ Because cloned audio works cleanly over standard phone calls, WhatsApp voice not
 Synthetic phishing and cloned-voice scams rely almost exclusively on manufactured emergencies ("wire must leave before 4 PM," "approve this login so I don't miss the client call"). Establishing an explicit rule that urgency never bypasses dual-channel sign-off costs zero dollars and blocks the majority of high-loss incidents.
 {{< /note >}}
 
-Technology has lowered the cost of convincing impersonation to pennies. Anchoring identity in origin-bound cryptography and calm verification habits puts the math firmly back on the defender's side.
+Technology has lowered the cost of convincing impersonation to pennies. Anchoring identity in origin-bound cryptography and calm verification habits puts the math firmly back on the defender's side—and pairing hardware keys with [namespace-sandboxed developer shells](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/) and [local-first Git documentation vaults](/posts/2026/offline-local-first-workflows-sqlite-fts5/) ensures a single compromised tool never cascades into identity loss.

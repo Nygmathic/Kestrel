@@ -1,5 +1,6 @@
 import { ArrowRight, Bookmark, FileDown, Trash2 } from 'lucide-react';
 import { Post } from '../types/blog';
+import { getEffectiveGrowthStage, getGrowthStageMeta, getLastTendedDate } from '../utils/gardenGraph';
 import { computeReadingTimeMinutes, formatDisplayDate } from '../utils/hugoMarkdown';
 import { downloadArticlePdf } from '../utils/pdfExport';
 import { getSectionTheme } from '../utils/sectionTheme';
@@ -32,16 +33,16 @@ export function BookmarksView({
   );
 
   return (
-    <div className="space-y-10">
-      <header className="pb-8 border-b border-[#0F1419]/[0.14] dark:border-[#E6EDF5]/[0.12] flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-12">
+      <header className="pb-10 border-b border-black/[0.12] dark:border-white/[0.14] flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#1E40AF] dark:text-[#60A5FA] mb-2 tabular-nums">
+          <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] mb-2.5 tabular-nums">
             Reading Queue · {savedPosts.length} {savedPosts.length === 1 ? 'study' : 'studies'} saved · {totalMinutes} min total
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0F1419] dark:text-[#E6EDF5] mb-3">
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F5F7] mb-3.5">
             Saved for Later
           </h1>
-          <p className="text-base text-[#27303A] dark:text-[#B8C3D1]">
+          <p className="text-base sm:text-[17px] text-[#2C2D33] dark:text-[#D4D4D8]">
             Your private local reading queue stored directly on this device—open deep dives later or export any saved guide as a PDF for offline reference.
           </p>
         </div>
@@ -50,53 +51,56 @@ export function BookmarksView({
           <button
             type="button"
             onClick={onClearBookmarks}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] text-[#5B6573] dark:text-[#7D899B] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:border-[#1E40AF]/50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#93A6C6] dark:hover:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear Reading List</span>
+            <span>Clear List</span>
           </button>
         )}
       </header>
 
       {savedPosts.length === 0 ? (
-        <div className="py-16 px-6 text-center rounded-[4px] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#F4F5F7] dark:bg-[#111620] space-y-4">
-          <div className="w-11 h-11 rounded-[4px] mx-auto flex items-center justify-center bg-[#FAFAFB] dark:bg-[#0B0E14] border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] text-[#1E40AF] dark:text-[#60A5FA]">
+        <div className="py-20 px-6 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4">
+          <div className="w-12 h-12 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] mx-auto flex items-center justify-center bg-white dark:bg-[#071122] text-[#0052FF] dark:text-[#3B82F6]">
             <Bookmark className="w-5 h-5" />
           </div>
-          <h2 className="font-display text-xl font-semibold text-[#0F1419] dark:text-[#E6EDF5]">
+          <h2 className="font-display text-xl font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
             Your reading list is empty
           </h2>
-          <p className="text-sm text-[#27303A] dark:text-[#B8C3D1] max-w-md mx-auto">
-            Tap the bookmark button on any monograph or benchmark study to keep an offline queue on this device.
+          <p className="text-sm text-[#2C2D33] dark:text-[#D4D4D8] max-w-md mx-auto">
+            Tap the bookmark button on any study or benchmark report to keep an offline queue on this device.
           </p>
           <button
             type="button"
             onClick={onBrowseAll}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-[4px] bg-[#0F1419] text-[#FAFAFB] hover:bg-[#1E40AF] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:hover:bg-[#60A5FA] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
           >
             <span>Browse Research Index</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-[#0F1419]/[0.10] dark:divide-[#E6EDF5]/[0.08] border-b border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.08]">
+        <div className="divide-y divide-black/[0.10] dark:divide-white/[0.12] border-b border-black/[0.10] dark:border-white/[0.12]">
           {savedPosts.map((post) => {
             const color = getSectionTheme(post.section);
+            const stageMeta = getGrowthStageMeta(getEffectiveGrowthStage(post));
+            const updatedDate = getLastTendedDate(post);
             return (
               <article
                 key={post.id}
-                className="py-6 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between"
+                className="py-7 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between"
               >
-                <div className="flex items-start gap-5 flex-1 min-w-0">
+                <div className="flex items-start gap-6 flex-1 min-w-0">
                   {post.coverImage && (
                     <button
                       type="button"
                       onClick={() => onOpenArticle(post.slug)}
-                      className="hidden sm:block w-32 aspect-[4/3] rounded-[4px] overflow-hidden shrink-0 border border-[#0F1419]/[0.10] dark:border-[#E6EDF5]/[0.10] bg-[#EAECEF] dark:bg-[#111620] cursor-pointer"
+                      className="hidden sm:block w-36 aspect-[16/10] rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] overflow-hidden shrink-0 bg-[#F4F4F6] dark:bg-[#0D1B33] cursor-pointer"
                     >
                       <ResilientImage
                         src={post.coverImage}
                         alt={post.coverAlt || post.title}
+                        variant="thumb"
                         fallbackLabel={post.section}
                         className="w-full h-full object-cover"
                       />
@@ -104,37 +108,42 @@ export function BookmarksView({
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5B6573] dark:text-[#7D899B] tabular-nums mb-2">
-                      <span className={`font-semibold uppercase tracking-[0.04em] ${color.text}`}>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums mb-2">
+                      <span
+                        title={stageMeta.description}
+                        aria-label={stageMeta.description}
+                        className={`inline-block w-4 h-[3px] shrink-0 ${stageMeta.barClass}`}
+                      />
+                      <span className={`font-semibold uppercase tracking-[0.06em] ${color.text}`}>
                         {post.section}
                       </span>
                       <span aria-hidden="true">/</span>
-                      <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
+                      <time dateTime={updatedDate}>Updated {formatDisplayDate(updatedDate)}</time>
                       <span aria-hidden="true">/</span>
                       <span>{computeReadingTimeMinutes(post.body)} min read</span>
                     </div>
 
-                    <h2 className="font-display text-lg sm:text-xl font-semibold text-[#0F1419] dark:text-[#E6EDF5] mb-1.5">
+                    <h2 className="font-display text-lg sm:text-xl font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] mb-1.5">
                       <button
                         type="button"
                         onClick={() => onOpenArticle(post.slug)}
-                        className="text-left hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                        className="text-left hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
                       >
                         {post.title}
                       </button>
                     </h2>
 
-                    <p className="text-sm leading-relaxed text-[#27303A] dark:text-[#B8C3D1] line-clamp-2">
+                    <p className="font-serif text-[14.5px] leading-[1.58] text-[#2C2D33] dark:text-[#D4D4D8] line-clamp-2">
                       {post.summary}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto justify-end pt-3 md:pt-0 border-t md:border-t-0 border-[#0F1419]/[0.08] dark:border-[#E6EDF5]/[0.08]">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto justify-end pt-3 md:pt-0 border-t md:border-t-0 border-black/[0.08] dark:border-white/[0.10]">
                   <button
                     type="button"
                     onClick={() => downloadArticlePdf(post)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] text-[#0F1419] dark:text-[#E6EDF5] hover:border-[#0F1419]/35 dark:hover:border-[#E6EDF5]/35 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />
                     <span>PDF</span>
@@ -143,16 +152,16 @@ export function BookmarksView({
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(post.slug)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] border border-[#0F1419]/[0.12] dark:border-[#E6EDF5]/[0.12] bg-[#F4F5F7] dark:bg-[#111620] text-[#5B6573] dark:text-[#7D899B] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-[3px] border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#93A6C6] dark:hover:text-[#F3F6FC] transition-colors cursor-pointer"
                   >
-                    <Bookmark className="w-3.5 h-3.5 fill-current text-[#1E40AF] dark:text-[#60A5FA]" />
+                    <Bookmark className="w-3.5 h-3.5 fill-current text-[#E12D1B] dark:text-[#3B82F6]" />
                     <span>Remove</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onOpenArticle(post.slug)}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[4px] bg-[#0F1419] text-[#FAFAFB] hover:bg-[#1E40AF] dark:bg-[#E6EDF5] dark:text-[#0B0E14] dark:hover:bg-[#60A5FA] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
                   >
                     <span>Read</span>
                     <ArrowRight className="w-3.5 h-3.5" />

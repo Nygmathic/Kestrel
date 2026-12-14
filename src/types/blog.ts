@@ -6,7 +6,9 @@ export type TopicCategory =
   | 'Security'
   | 'Workflows';
 
-export type NavSection = 'AI Systems' | 'Engineering' | 'Linux' | 'Silicon' | 'Security';
+export type TopicFilter = 'All' | TopicCategory;
+
+export type NavSection = TopicCategory;
 
 export type RouteView =
   | { type: 'home' }
@@ -19,7 +21,17 @@ export type RouteView =
   | { type: 'about' }
   | { type: 'privacy' }
   | { type: 'terms' }
+  | { type: 'sitemap' }
   | { type: 'compose'; editSlug?: string };
+
+export type GrowthStage = 'Seedling' | 'Budding' | 'Evergreen';
+
+export type GrowthStageFilter = 'All' | GrowthStage;
+
+export interface RevisionEntry {
+  date: string; // ISO YYYY-MM-DD
+  note: string;
+}
 
 export interface HardwareSpec {
   label: string;
@@ -41,6 +53,7 @@ export interface LabGearItem {
   specs: string;
   notes: string;
   reviewSlug?: string;
+  relatedSlugs?: string[];
 }
 
 export interface MarginNote {
@@ -62,6 +75,10 @@ export interface PostFrontmatter {
   slug: string;
   date: string; // ISO YYYY-MM-DD
   lastmod?: string;
+  growthStage?: GrowthStage;
+  corePrinciple?: string;
+  revisions?: RevisionEntry[];
+  benchIds?: string[];
   section: TopicCategory;
   desk?: string;
   kind?: string;

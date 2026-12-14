@@ -9,8 +9,14 @@ tags = ["linux", "cosmic", "pop-os", "wayland", "fedora"]
 series = ["Linux Workstation Architecture"]
 desk = "Linux Desktop & Compositors"
 kind = "Architecture Monograph"
+growthStage = "Seedling"
+corePrinciple = "Desktop environments achieve multi-year stability when window management, fractional scaling, and session isolation move into a single native compositor boundary rather than brittle shell extension hooks."
 featured = "lead"
 summary = "Direct upgrades to Pop!_OS 26.04 LTS and COSMIC 1.12 are rolling out this month right alongside Fedora 45, Linux 7.2, and Plasma 6.8 retiring X11 sessions. Here is what actually changed across distributions and native apps—and how to audit your own workstation before upgrading."
+
+[[params.revisions]]
+  date = "2026-12-11"
+  note = "Added Pop!_OS 26.04 staged upgrade audit script and XWayland readiness checks alongside Fedora 45 KMSCON notes."
 
 [[params.specs]]
   label = "Distros Covered"
@@ -26,7 +32,7 @@ summary = "Direct upgrades to Pop!_OS 26.04 LTS and COSMIC 1.12 are rolling out 
   value = "Wayland-Only Sessions + XWayland App Bridge"
 
 [params.cover]
-  image = "/images/linux_engineering_lab_1797027674983.jpg"
+  image = "/images/verge_cosmic_wayland_hero_1797066435992.jpg"
   alt = "Anodized matte-black Linux engineering workstation displaying monochrome kernel performance and Wayland frame-timing telemetry beside a machined aluminum heatsink"
   caption = "Fig. 01 — Workstation thermal and Wayland frame-timing bench built for compositor latency verification."
 +++
@@ -108,7 +114,7 @@ SDL_VIDEODRIVER=wayland,x11
 EOF
 ```
 
-Setting `QT_QPA_PLATFORM=wayland;xcb` and `ELECTRON_OZONE_PLATFORM_HINT=auto` gives modern apps native crisp rendering on fractional-scaled displays while preserving automatic fallback to XWayland when an older binary lacks Wayland support.
+Setting `QT_QPA_PLATFORM=wayland;xcb` and `ELECTRON_OZONE_PLATFORM_HINT=auto` gives modern apps native crisp rendering on fractional-scaled displays while preserving automatic fallback to XWayland when an older binary lacks Wayland support. Once your Wayland compositor session is clean, apply the same isolation discipline to terminal tools by pairing your workstation with [namespace-isolated coding agent sandboxes](/posts/2026/sandboxing-ai-coding-agents-linux-workstations/) and sizing memory budgets using [unified DRAM bandwidth measurements](/posts/2026/npu-tops-vs-memory-bandwidth-ai-laptops/).
 
 {{< note title="Why This Release Cycle Feels Different" >}}
 Rather than arguing endlessly over X11 nostalgia, Linux distributions spent 2026 finishing the foundational plumbing—explicit GPU sync, fractional scaling, portal permissions, Rust-written system components, and reproducible atomic spins. Whether you prefer Fedora 45, Pop!_OS 26.04 LTS with COSMIC, or Plasma 6.8, the desktop stack entering 2027 is visibly faster, cleaner, and far better isolated than the one it replaced.

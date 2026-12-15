@@ -21,6 +21,57 @@ hugo.on('error', (err) => {
 });
 
 function parseFrontmatter(raw, fallbackSlug) {
+  const yamlMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (yamlMatch) {
+    const fm = yamlMatch[1];
+    const body = (yamlMatch[2] || '').replace(/^\r?\n+/, '');
+    const unq = (v) => {
+      const s = String(v || '').trim();
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        return s.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      }
+      return s;
+    };
+    const str = (key) => {
+      const m = fm.match(new RegExp('^' + key + ':\\s*(.+)$', 'm'));
+      return m ? unq(m[1]) : '';
+    };
+    const arr = (key) => {
+      const m = fm.match(new RegExp('^' + key + ':\\s*\\[([^\\]]*)\\]', 'm'));
+      if (m) return m[1].split(',').map((s) => unq(s)).filter(Boolean);
+      const blk = fm.match(new RegExp('^' + key + ':\\s*\\n((?:\\s+-\\s+.+\\n?)+)', 'm'));
+      if (blk) {
+        return blk[1].split(/\r?\n/).map((l) => l.replace(/^\s*-\s+/, '')).map(unq).filter(Boolean);
+      }
+      return [];
+    };
+    const dateM = fm.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m);
+    const coverM = fm.match(/^\s+image:\s*(.+)$/m);
+    const specs = [];
+    const specsSec = fm.match(/^\s{2}specs:\s*\n([\s\S]*?)(?=^\s{2}[a-zA-Z]|^[a-zA-Z]|\Z)/m);
+    if (specsSec) {
+      specsSec[1].split(/^\s{4}-\s+/m).slice(1).forEach((blk) => {
+        const lm = blk.match(/label:\s*(.+)/);
+        const vm = blk.match(/value:\s*(.+)/);
+        if (lm && vm) specs.push({ label: unq(lm[1]), value: unq(vm[1]) });
+      });
+    }
+    return {
+      slug: str('slug') || fallbackSlug,
+      title: str('title') || fallbackSlug,
+      date: dateM ? dateM[1] : '',
+      draft: /^draft:\s*true\b/m.test(fm),
+      section: arr('categories')[0] || 'AI Systems',
+      tags: arr('tags'),
+      series: arr('series')[0] || '',
+      desk: str('desk') || 'techjournal Editorial Desk',
+      summary: str('summary'),
+      cover: coverM ? unq(coverM[1]) : '',
+      specs,
+      body,
+    };
+  }
+
   const match = raw.match(/^\+\+\+\r?\n([\s\S]*?)\r?\n\+\+\+\r?\n?([\s\S]*)$/);
   if (!match) return { slug: fallbackSlug, title: fallbackSlug, body: raw, draft: false };
   const fm = match[1];

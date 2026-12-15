@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download, FileEdit, Terminal, X } from 'lucide-react';
-import { HUGO_TOML_CONFIG } from '../data/posts';
+import { HUGO_YAML_CONFIG } from '../data/posts';
 import { Post } from '../types/blog';
 import { loadAppearancePrefs } from '../utils/appearance';
 import { exportHugoProjectZip } from '../utils/hugoTemplates';
@@ -18,18 +18,20 @@ export function SiteConfigModal({
   posts,
   onOpenComposer,
 }: SiteConfigModalProps) {
-  const [tab, setTab] = useState<'cli' | 'toml' | 'rss'>('cli');
+  const [tab, setTab] = useState<'cli' | 'yaml' | 'rss'>('cli');
   const [copied, setCopied] = useState(false);
 
   const cliCommands = `unzip techjournal-hugo-site.zip
 cd techjournal-hugo
 
-# Option 1: Start Hugo + 1-click disk writer & image uploader
-node writer.mjs
-# Then open http://localhost:1313/write/
+# Pure Static Hugo Preview (no npm/Vite required)
+hugo server -D
 
-# Option 2: Run pure Hugo alone (supports Link Hugo Folder)
-hugo server -D`;
+# Production Build (GitHub + Cloudflare Pages: output ./public)
+hugo --gc --minify
+
+# Optional Local Author Studio with disk save + WebP image upload
+node writer.mjs`;
 
   const rssXml = useMemo(() => {
     const items = posts
@@ -59,7 +61,7 @@ ${items}
 
   if (!isOpen) return null;
 
-  const activeContent = tab === 'cli' ? cliCommands : tab === 'toml' ? HUGO_TOML_CONFIG : rssXml;
+  const activeContent = tab === 'cli' ? cliCommands : tab === 'yaml' ? HUGO_YAML_CONFIG : rssXml;
 
   const handleCopy = async () => {
     try {
@@ -110,14 +112,14 @@ ${items}
             </button>
             <button
               type="button"
-              onClick={() => setTab('toml')}
+              onClick={() => setTab('yaml')}
               className={`px-3.5 py-1 text-xs font-mono rounded-[2px] cursor-pointer transition-colors ${
-                tab === 'toml'
+                tab === 'yaml'
                   ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
                   : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
               }`}
             >
-              hugo.toml
+              hugo.yaml
             </button>
             <button
               type="button"

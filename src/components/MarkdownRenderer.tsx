@@ -200,10 +200,10 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
   };
 
   return (
-    <div className="my-8 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 overflow-hidden print-avoid-break">
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-black/[0.10] dark:border-white/[0.14] print:border-black/15 bg-white/60 dark:bg-white/[0.03]">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#5C5E66] dark:text-[#93A6C6] print:text-[#2C2D33] truncate">
-          <span className="font-semibold uppercase tracking-[0.06em] text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF]">
+    <div className="my-8 min-w-0 max-w-full w-full rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 overflow-hidden print-avoid-break">
+      <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-b border-black/[0.10] dark:border-white/[0.14] print:border-black/15 bg-white/60 dark:bg-white/[0.03]">
+        <div className="flex items-center gap-2 min-w-0 text-xs font-mono text-[#5C5E66] dark:text-[#93A6C6] print:text-[#2C2D33] truncate">
+          <span className="font-semibold uppercase tracking-[0.06em] text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF] shrink-0">
             {lang}
           </span>
           {filename && (
@@ -231,9 +231,9 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
           )}
         </button>
       </div>
-      <div className="overflow-x-auto py-4 px-5">
+      <div className="w-full max-w-full overflow-x-auto py-4 px-4 sm:px-5">
         <pre
-          className="font-mono leading-6 text-[#0A0A0C] dark:text-[#F5F5F7]"
+          className="min-w-max font-mono leading-6 text-[#0A0A0C] dark:text-[#F5F5F7]"
           style={{
             fontFamily: 'var(--kestrel-code-font)',
             fontSize: 'var(--kestrel-code-size)',
@@ -439,13 +439,30 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
           return (
             <Tag
               key={idx}
-              className={`pl-6 space-y-2 ${block.ordered ? 'list-decimal' : 'list-disc'} marker:text-[#0052FF] dark:marker:text-[#3B82F6]`}
+              className={`pl-6 space-y-2 ${block.ordered ? 'list-decimal' : 'list-disc'} list-outside marker:text-[#0052FF] dark:marker:text-[#3B82F6] marker:font-mono marker:font-semibold`}
             >
-              {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="pl-1">
-                  {renderInline(item, onNavigateArticle)}
-                </li>
-              ))}
+              {block.items.map((item, itemIdx) => {
+                const sub = block.sublists?.[itemIdx];
+                const SubTag = sub?.ordered ? 'ol' : 'ul';
+                return (
+                  <li key={itemIdx} className="pl-1.5 leading-[1.72]">
+                    <div>{renderInline(item, onNavigateArticle)}</div>
+                    {sub && sub.items.length > 0 && (
+                      <SubTag
+                        className={`mt-2 pl-5 space-y-1.5 ${
+                          sub.ordered ? 'list-decimal' : 'list-[circle]'
+                        } list-outside marker:text-[#0052FF] dark:marker:text-[#3B82F6]`}
+                      >
+                        {sub.items.map((subItem, subIdx) => (
+                          <li key={subIdx} className="pl-1 leading-[1.68]">
+                            {renderInline(subItem, onNavigateArticle)}
+                          </li>
+                        ))}
+                      </SubTag>
+                    )}
+                  </li>
+                );
+              })}
             </Tag>
           );
         }

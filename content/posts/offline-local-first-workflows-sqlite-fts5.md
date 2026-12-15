@@ -1,43 +1,37 @@
-+++
-title = "Surviving Cloud Lock-In & Rate Limits: Building Offline-Capable Local-First Workflows"
-slug = "offline-local-first-workflows-sqlite-fts5"
-date = 2026-11-20T08:00:00Z
-lastmod = 2026-11-25T10:30:00Z
-draft = false
-categories = ["Workflows"]
-tags = ["local-first", "sqlite", "offline", "knowledge-base"]
-series = ["Durable Tools Worth Keeping"]
-desk = "Local-First Systems"
-kind = "Implementation Guide"
-growthStage = "Evergreen"
-corePrinciple = "Store human knowledge in durable, versionable plaintext formats on disk and treat every search database or vector index strictly as a disposable derived cache."
-summary = "Every time an external AI or cloud notes platform suffers an outage, changes pricing, or deletes a shared workspace, teams lose access to their own thinking. Here is a practical architecture for fast, searchable, local-first notes and project archives using SQLite and plain files."
-
-[[params.revisions]]
-  date = "2026-11-25"
-  note = "Validated 50,000-file SQLite 3.47 WAL FTS5 query latency at 3.4 ms median over consumer NVMe."
-[[params.revisions]]
-  date = "2026-11-20"
-  note = "Initial Git-backed Markdown vault and BM25 column weighting implementation."
-
-[[params.specs]]
-  label = "Storage Core"
-  value = "Plain Markdown + Embedded SQLite WAL + FTS5"
-[[params.specs]]
-  label = "Index Scale Tested"
-  value = "50,000 Documents · 420 MB Plaintext Corpus"
-[[params.specs]]
-  label = "Cold Search Time"
-  value = "3.4 ms Median BM25 Query Latency"
-[[params.specs]]
-  label = "External Dependencies"
-  value = "Zero Cloud Lock-in · Works on Airplane Mode"
-
-[params.cover]
-  image = "/images/post_wasm_runtime_1795790230008.jpg"
-  alt = "Local-first software inspection showing embedded SQLite FTS5 indexing and sub-millisecond search timing"
-  caption = "Fig. 06 — Keeping personal docs, technical notes, and fast search instantly available without cloud round-trips."
-+++
+---
+title: "Surviving Cloud Lock-In & Rate Limits: Building Offline-Capable Local-First Workflows"
+slug: "offline-local-first-workflows-sqlite-fts5"
+date: 2026-11-20T08:00:00Z
+lastmod: 2026-11-25T10:30:00Z
+draft: false
+categories: ["Workflows"]
+tags: ["local-first", "sqlite", "offline", "knowledge-base"]
+series: ["Durable Tools Worth Keeping"]
+desk: "Local-First Systems"
+kind: "Implementation Guide"
+growthStage: "Evergreen"
+corePrinciple: "Store human knowledge in durable, versionable plaintext formats on disk and treat every search database or vector index strictly as a disposable derived cache."
+summary: "Every time an external AI or cloud notes platform suffers an outage, changes pricing, or deletes a shared workspace, teams lose access to their own thinking. Here is a practical architecture for fast, searchable, local-first notes and project archives using SQLite and plain files."
+params:
+  revisions:
+    - date: "2026-11-25"
+      note: "Validated 50,000-file SQLite 3.47 WAL FTS5 query latency at 3.4 ms median over consumer NVMe."
+    - date: "2026-11-20"
+      note: "Initial Git-backed Markdown vault and BM25 column weighting implementation."
+  specs:
+    - label: "Storage Core"
+      value: "Plain Markdown + Embedded SQLite WAL + FTS5"
+    - label: "Index Scale Tested"
+      value: "50,000 Documents · 420 MB Plaintext Corpus"
+    - label: "Cold Search Time"
+      value: "3.4 ms Median BM25 Query Latency"
+    - label: "External Dependencies"
+      value: "Zero Cloud Lock-in · Works on Airplane Mode"
+  cover:
+    image: "/images/post_wasm_runtime_1795790230008.jpg"
+    alt: "Local-first software inspection showing embedded SQLite FTS5 indexing and sub-millisecond search timing"
+    caption: "Fig. 06 — Keeping personal docs, technical notes, and fast search instantly available without cloud round-trips."
+---
 
 More knowledge workers and engineers than ever now store their entire working memory inside hosted AI chat threads and proprietary cloud workspaces. When a provider experiences a two-hour API outage, updates rate limits mid-sprint, or quietly deprecates an older workspace export format, work grinds to a halt.
 

@@ -27,6 +27,7 @@ import {
 } from '../utils/hugoMarkdown';
 import { downloadArticlePdf, printArticle } from '../utils/pdfExport';
 import { getSectionTheme } from '../utils/sectionTheme';
+import { CommentsSection } from './CommentsSection';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { ResilientImage } from './ResilientImage';
 
@@ -326,8 +327,29 @@ export function ArticleView({
       )}
 
       {/* Asymmetric Reading Grid: Main Essay + Sticky Chapter Rail */}
-      <div className={focusMode ? '' : 'grid grid-cols-1 lg:grid-cols-12 print:block gap-12 items-start'}>
-        <div className={focusMode ? 'py-2 kestrel-article-prose' : 'lg:col-span-8 max-w-[680px] print:max-w-full py-2 kestrel-article-prose'}>
+      <div className={focusMode ? '' : 'grid grid-cols-1 lg:grid-cols-12 print:block gap-10 lg:gap-12 items-start'}>
+        <div className={focusMode ? 'min-w-0 w-full py-2 kestrel-article-prose' : 'lg:col-span-8 min-w-0 w-full max-w-full lg:max-w-[680px] print:max-w-full py-2 kestrel-article-prose'}>
+          {!focusMode && chapters.length > 0 && (
+            <details className="lg:hidden mb-8 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] px-4 py-3 print:hidden kestrel-no-print">
+              <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] flex items-center justify-between">
+                <span>In This Study ({chapters.length} sections)</span>
+                <span className="tabular-nums text-[#5C5E66] dark:text-[#8E9099]">{Math.round(scrollProgress)}%</span>
+              </summary>
+              <nav aria-label="Mobile study sections" className="mt-3 pt-3 border-t border-black/[0.08] dark:border-white/[0.12] space-y-2">
+                {chapters.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => jumpToHeading(ch.id)}
+                    className="block w-full text-left text-xs py-1 font-medium text-[#2C2D33] dark:text-[#D4D4D8] hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+                  >
+                    {ch.text}
+                  </button>
+                ))}
+              </nav>
+            </details>
+          )}
+
           <MarkdownRenderer markdown={post.body} onNavigateArticle={onOpenArticle} />
 
           {post.pullQuote && (
@@ -533,6 +555,14 @@ export function ArticleView({
                 ))}
               </ol>
             </section>
+          )}
+
+          {!focusMode && (
+            <CommentsSection
+              slug={post.slug}
+              authorMode={authorMode}
+              onJumpToNewsletter={onJumpToNewsletter}
+            />
           )}
         </div>
 

@@ -46,6 +46,13 @@ html.dark {
     scroll-behavior: smooth;
     background-color: var(--kestrel-bg);
     color: var(--kestrel-ink);
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   ::selection {
@@ -121,6 +128,25 @@ html.dark .kestrel-futuristic-bg {
   margin-top: 0.25rem;
   color: var(--kestrel-ink);
   letter-spacing: -0.04em;
+}
+
+.kestrel-article-prose > div > p:first-of-type::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.kestrel-article-prose ul,
+.kestrel-article-prose ol {
+  margin-left: 0;
+  padding-left: 1.45rem;
+  list-style-position: outside;
+}
+
+.kestrel-article-prose li > ul,
+.kestrel-article-prose li > ol {
+  margin-top: 0.35rem;
+  padding-left: 1.3rem;
 }
 
 .kestrel-article-prose picture {

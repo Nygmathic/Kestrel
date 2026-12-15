@@ -1,8 +1,8 @@
-+++
-title = "Privacy Policy"
-date = 2026-12-01T08:00:00Z
-summary = "techjournal is an independent publication engineered with zero behavioral tracking. Your reading preferences and bookmarked reading list remain strictly inside your own browser."
-+++
+---
+title: "Privacy Policy"
+date: 2026-12-01T08:00:00Z
+summary: "techjournal is an independent publication engineered with zero behavioral tracking. Your reading preferences and bookmarked reading list remain strictly inside your own browser."
+---
 
 ## 1. Information We Do Not Collect
 

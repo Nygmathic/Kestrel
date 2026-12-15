@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, Download, Rss } from 'lucide-react';
+import { Bookmark, Download, Rss, Search } from 'lucide-react';
 import { Post, TopicCategory } from '../types/blog';
 import {
   getEffectiveGrowthStage,
@@ -9,6 +9,7 @@ import {
 import {
   computeReadingTimeMinutes,
   computeWordCount,
+  formatDisplayDate,
   formatShortDate,
 } from '../utils/hugoMarkdown';
 import { getSectionTheme } from '../utils/sectionTheme';
@@ -67,11 +68,23 @@ export function ArchiveView({
   onOpenArticle,
   onEditDraft,
 }: ArchiveViewProps) {
+  const [query, setQuery] = useState('');
+  const [activeDesk, setActiveDesk] = useState<'All' | TopicCategory>('All');
+  const [activeYear, setActiveYear] = useState<string>('ALL');
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<'updated' | 'published'>('updated');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'updated'>('newest');
 
   const drafts = useMemo(() => posts.filter((p) => p.draft), [posts]);
   const published = useMemo(() => posts.filter((p) => !p.draft), [posts]);
+
+  const yearInventory = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const post of published) {
+      const yr = post.date.slice(0, 4) || '2026';
+      counts.set(yr, (counts.get(yr) || 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+  }, [published]);
 
   const tagCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -84,13 +97,27 @@ export function ArchiveView({
   }, [published]);
 
   const filtered = useMemo(() => {
-    const byTag = activeTag ? published.filter((p) => p.tags.includes(activeTag)) : published;
-    return [...byTag].sort((a, b) =>
-      sortBy === 'updated'
-        ? getLastTendedDate(b).localeCompare(getLastTendedDate(a))
-        : b.date.localeCompare(a.date)
-    );
-  }, [published, activeTag, sortBy]);
+    const q = query.trim().toLowerCase();
+    const list = published.filter((post) => {
+      if (activeDesk !== 'All' && post.section !== activeDesk) return false;
+      if (activeTag && !post.tags.includes(activeTag)) return false;
+      const postYear = (sortBy === 'updated' ? getLastTendedDate(post) : post.date).slice(0, 4);
+      if (activeYear !== 'ALL' && postYear !== activeYear) return false;
+      if (!q) return true;
+      const haystack = `${post.title} ${post.summary} ${post.section} ${post.desk || ''} ${post.series || ''} ${post.tags.join(' ')}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return a.date.localeCompare(b.date);
+      }
+      if (sortBy === 'updated') {
+        return getLastTendedDate(b).localeCompare(getLastTendedDate(a));
+      }
+      return b.date.localeCompare(a.date);
+    });
+  }, [published, query, activeDesk, activeYear, activeTag, sortBy]);
 
   const groupedByYear = useMemo(() => {
     const groups = new Map<string, Post[]>();
@@ -101,8 +128,20 @@ export function ArchiveView({
       list.push(post);
       groups.set(year, list);
     }
-    return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+    return Array.from(groups.entries()).sort((a, b) =>
+      sortBy === 'oldest' ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0])
+    );
   }, [filtered, sortBy]);
+
+  const hasFilters = Boolean(query.trim() || activeDesk !== 'All' || activeYear !== 'ALL' || activeTag || sortBy !== 'newest');
+
+  const resetAll = () => {
+    setQuery('');
+    setActiveDesk('All');
+    setActiveYear('ALL');
+    setActiveTag(null);
+    setSortBy('newest');
+  };
 
   const handleDownloadRss = (section: 'All' | TopicCategory) => {
     const xml = buildSectionRssXml(section, published);
@@ -121,17 +160,40 @@ export function ArchiveView({
   };
 
   return (
-    <div className="space-y-14">
-      <header className="pb-10 border-b border-[#0A0A0C]/16 dark:border-white/[0.16]">
+    <div className="space-y-12">
+      <header className="pb-9 border-b border-[#0A0A0C]/16 dark:border-white/[0.16]">
         <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] mb-2.5 tabular-nums">
-          Complete Index · {published.length} published studies
+          Complete Publication Archive · {published.length} Monographs
         </p>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F7F7F9] mb-3.5">
-          Archive &amp; Topics
-        </h1>
-        <p className="text-base sm:text-[17px] text-[#232429] dark:text-[#D8DAE0] max-w-2xl">
-          Every engineering playbook, benchmark study, and architecture essay published on techjournal.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F7F7F9] mb-3">
+              Archive &amp; Topics
+            </h1>
+            <p className="text-base sm:text-[17px] text-[#232429] dark:text-[#D8DAE0] max-w-2xl">
+              Chronological ledger of every engineering monograph, benchmark study, and hardening guide—filterable by desk, publication year, keyword, or oldest-first sequence.
+            </p>
+          </div>
+          {yearInventory.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
+              <span className="text-[#5C5E66] dark:text-[#8E9099] uppercase tracking-[0.06em]">Years:</span>
+              {yearInventory.map(([yr, cnt]) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setActiveYear(activeYear === yr ? 'ALL' : yr)}
+                  className={`px-2.5 py-1 rounded-[2px] border transition-colors cursor-pointer ${
+                    activeYear === yr
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
+                      : 'border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] hover:border-[#0052FF]'
+                  }`}
+                >
+                  {yr} ({cnt})
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </header>
 
       {drafts.length > 0 && (
@@ -169,52 +231,93 @@ export function ArchiveView({
         </section>
       )}
 
-      <section aria-label="Sort and filter archive by topic tag" className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/[0.10] dark:border-white/[0.12]">
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="uppercase tracking-[0.08em] text-[#5C5E66] dark:text-[#8E9099] mr-1">
-              Sort Order
-            </span>
-            <button
-              type="button"
-              onClick={() => setSortBy('updated')}
-              className={`px-3 py-1.5 rounded-[3px] border cursor-pointer transition-colors ${
-                sortBy === 'updated'
-                  ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
-                  : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
-              }`}
-            >
-              Recently Updated
-            </button>
-            <button
-              type="button"
-              onClick={() => setSortBy('published')}
-              className={`px-3 py-1.5 rounded-[3px] border cursor-pointer transition-colors ${
-                sortBy === 'published'
-                  ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
-                  : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
-              }`}
-            >
-              First Published
-            </button>
+      {/* Search, Desk, Year, and Sort Controls */}
+      <section aria-label="Filter and sort archive" className="p-4 sm:p-5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-6 relative">
+            <Search className="w-4 h-4 text-[#5C5E66] dark:text-[#8E9099] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search older guides, titles, commands, or tags..."
+              aria-label="Search archive"
+              className="w-full min-h-[42px] pl-10 pr-3.5 py-2 text-sm rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
+            />
           </div>
 
-          {activeTag && (
-            <button
-              type="button"
-              onClick={() => setActiveTag(null)}
-              className="text-xs font-mono font-medium text-[#0052FF] dark:text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
+          <div className="md:col-span-3">
+            <label htmlFor="archive-year-select" className="sr-only">Filter by Year</label>
+            <select
+              id="archive-year-select"
+              value={activeYear}
+              onChange={(e) => setActiveYear(e.target.value)}
+              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
-              Clear tag filter
-            </button>
-          )}
+              <option value="ALL">All Years ({published.length})</option>
+              {yearInventory.map(([yr, cnt]) => (
+                <option key={yr} value={yr}>
+                  {yr} ({cnt})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <label htmlFor="archive-sort-select" className="sr-only">Sort Order</label>
+            <select
+              id="archive-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'updated')}
+              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
+            >
+              <option value="newest">Sort: Newest First</option>
+              <option value="oldest">Sort: Oldest First</option>
+              <option value="updated">Sort: Recently Updated</option>
+            </select>
+          </div>
         </div>
 
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.08em] font-mono text-[#5C5E66] dark:text-[#8E9099] mb-3.5">
-            Filter by Topic Tag
-          </h2>
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/[0.08] dark:border-white/[0.10]">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by editorial desk">
+            {FEED_SECTIONS.map((sec) => {
+              const selected = activeDesk === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setActiveDesk(sec)}
+                  className={`min-h-[34px] px-3 py-1 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors ${
+                    selected
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] font-semibold'
+                      : 'border-black/[0.12] bg-white text-[#2C2D33] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#D4DFEE]'
+                  }`}
+                >
+                  {sec === 'All' ? 'All Desks' : sec}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
+            <span>{filtered.length} of {published.length} studies</span>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="font-semibold text-[#0052FF] dark:text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.10]">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] font-mono text-[#5C5E66] dark:text-[#8E9099] mb-2.5">
+            Topic Tags
+          </div>
+          <div className="flex flex-wrap gap-1.5">
             {tagCounts.map(([tag, count]) => {
               const selected = activeTag === tag;
               return (
@@ -222,10 +325,10 @@ export function ArchiveView({
                   key={tag}
                   type="button"
                   onClick={() => setActiveTag(selected ? null : tag)}
-                  className={`px-3 py-1.5 text-xs font-mono rounded-[3px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-mono rounded-[2px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                     selected
-                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white font-semibold'
-                      : 'border-[#0052FF]/20 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/45 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] font-semibold'
+                      : 'border-[#0052FF]/20 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#071122] dark:text-[#D4DFEE] dark:hover:border-white'
                   }`}
                 >
                   {tag} ({count})
@@ -236,17 +339,24 @@ export function ArchiveView({
         </div>
       </section>
 
-      <div className="space-y-14">
+      <div className="space-y-12">
         {groupedByYear.length === 0 ? (
-          <div className="py-12 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+          <div className="py-12 px-4 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
             <p className="text-sm text-[#5C5E66] dark:text-[#8E9099]">
-              No studies match the selected tag filter.
+              No studies matched your current search, desk, or year filters.
             </p>
+            <button
+              type="button"
+              onClick={resetAll}
+              className="px-4 py-2 text-xs font-mono font-semibold rounded-[3px] bg-[#0052FF] text-white dark:bg-[#3B82F6] cursor-pointer"
+            >
+              Reset All Filters
+            </button>
           </div>
         ) : (
           groupedByYear.map(([year, items]) => (
             <section key={year} aria-label={`Studies from ${year}`}>
-              <div className="flex items-baseline justify-between pb-3.5 border-b-2 border-[#0A0A0C] dark:border-[#F5F5F7]">
+              <div className="flex items-baseline justify-between pb-3 border-b-2 border-[#0A0A0C] dark:border-[#F5F5F7]">
                 <h2 className="font-display text-2xl font-bold text-[#0A0A0C] dark:text-[#F5F5F7] tabular-nums">
                   {year}
                 </h2>
@@ -263,7 +373,7 @@ export function ArchiveView({
                   return (
                     <div
                       key={post.id}
-                      className="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-center group"
+                      className="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-start md:items-center group"
                     >
                       <div className="md:col-span-2 flex items-center gap-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums">
                         <span
@@ -273,8 +383,8 @@ export function ArchiveView({
                         />
                         <span>
                           {sortBy === 'updated'
-                            ? `Updated ${formatShortDate(updatedDate)}`
-                            : formatShortDate(post.date)}
+                            ? `Upd. ${formatShortDate(updatedDate)}`
+                            : formatDisplayDate(post.date)}
                         </span>
                       </div>
                       <div className="md:col-span-6">
@@ -297,7 +407,7 @@ export function ArchiveView({
                           type="button"
                           onClick={() => onToggleBookmark(post.slug)}
                           aria-label={saved ? 'Remove bookmark' : 'Bookmark for later'}
-                          className="p-1.5 rounded-[3px] hover:bg-[#F4F4F6] dark:hover:bg-[#132645] cursor-pointer"
+                          className="p-2 rounded-[3px] hover:bg-[#F4F4F6] dark:hover:bg-[#132645] cursor-pointer"
                         >
                           <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#0052FF] dark:text-[#3B82F6]' : ''}`} />
                         </button>
@@ -314,18 +424,16 @@ export function ArchiveView({
       {/* Section RSS Feeds */}
       <section
         aria-label="Topic RSS feeds"
-        className="p-7 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4"
+        className="p-6 sm:p-7 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#0052FF] dark:text-[#3B82F6] mb-1">
-              <Rss className="w-3.5 h-3.5" />
-              <span>Topic RSS Feeds</span>
-            </div>
-            <p className="text-xs text-[#2C2D33] dark:text-[#D4D4D8]">
-              Download RSS 2.0 XML feeds per domain to follow new engineering studies in your feed reader.
-            </p>
+        <div>
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#0052FF] dark:text-[#3B82F6] mb-1">
+            <Rss className="w-3.5 h-3.5" />
+            <span>Topic RSS Feeds</span>
           </div>
+          <p className="text-xs text-[#2C2D33] dark:text-[#D4D4D8]">
+            Download RSS 2.0 XML feeds per domain to follow new engineering studies in your feed reader.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">

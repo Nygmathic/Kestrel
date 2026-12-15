@@ -45,9 +45,11 @@ import {
   diagnoseWebhookUrlError,
   getEnvWebhookUrl,
   isGoogleFormUrl,
+  LAST_SUBSCRIBED_STORAGE_KEY,
   loadSavedWebhookUrl,
   normalizeAppsScriptUrl,
   parseGoogleFormConfig,
+  saveMemberSession,
   saveWebhookUrl,
   serializeGoogleFormConfig,
   submitToSheetsWebhook,
@@ -101,6 +103,7 @@ export function NewsletterSection({
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [desk, setDesk] = useState('All Desks');
+  const [passcode, setPasscode] = useState('');
 
   // Sheets Plugin / Google Form / Apps Script Endpoint State (zero-login subscriber path)
   const envWebhookUrl = getEnvWebhookUrl();
@@ -177,6 +180,17 @@ export function NewsletterSection({
       void syncSubscribers(sheetConfig);
     }
   }, [authorMode, needsAuth, sheetConfig, syncSubscribers]);
+
+  useEffect(() => {
+    const handlePrefill = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ email?: string }>).detail;
+      if (detail?.email) {
+        setEmail(detail.email);
+      }
+    };
+    window.addEventListener('tj:prefill-newsletter', handlePrefill);
+    return () => window.removeEventListener('tj:prefill-newsletter', handlePrefill);
+  }, []);
 
   const handleSaveWebhook = (e: FormEvent) => {
     e.preventDefault();
@@ -368,10 +382,19 @@ export function NewsletterSection({
       return;
     }
 
+    const customPasscode = passcode.trim();
+    if (customPasscode && customPasscode.length < 4) {
+      setErrorMsg(
+        'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).'
+      );
+      return;
+    }
+
     const payload = {
       email: normalizedEmail,
       name: name.trim(),
       desk,
+      passcode: customPasscode,
       subscribedAt: new Date().toISOString(),
       source: sourceRouteLabel,
     };
@@ -380,11 +403,42 @@ export function NewsletterSection({
     if (webhookUrl) {
       setIsLoadingSheet(true);
       try {
-        await submitToSheetsWebhook(webhookUrl, payload);
+        const res = await submitToSheetsWebhook(webhookUrl, payload);
+        try {
+          sessionStorage.setItem(
+            LAST_SUBSCRIBED_STORAGE_KEY,
+            JSON.stringify({ email: normalizedEmail, name: payload.name })
+          );
+          if (res.token) {
+            saveMemberSession({
+              token: res.token,
+              name: res.name || payload.name || '',
+              emailHint: res.emailHint || normalizedEmail,
+              expiresAt: res.expiresAt,
+              memberCode: res.memberCode,
+            });
+          }
+          window.dispatchEvent(
+            new CustomEvent('tj:subscribed', {
+              detail: {
+                email: normalizedEmail,
+                name: res.name || payload.name,
+                token: res.token,
+                memberCode: res.memberCode,
+                emailHint: res.emailHint,
+                expiresAt: res.expiresAt,
+              },
+            })
+          );
+        } catch {
+          // Ignore storage/event failures
+        }
         setEmail('');
         setName('');
+        setPasscode('');
         setSuccessMsg(
-          `Subscribed ${normalizedEmail}. Thank you for joining the Field Dispatch.`
+          res.message ||
+            `Subscribed ${normalizedEmail}. Thank you for joining the Field Dispatch.`
         );
       } catch (err) {
         setErrorMsg(
@@ -583,7 +637,7 @@ export function NewsletterSection({
                   />
                 </div>
 
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-6">
                   <label
                     htmlFor="newsletter-name"
                     className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
@@ -600,7 +654,7 @@ export function NewsletterSection({
                   />
                 </div>
 
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-5">
                   <label
                     htmlFor="newsletter-desk"
                     className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
@@ -619,6 +673,25 @@ export function NewsletterSection({
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div className="sm:col-span-7">
+                  <label
+                    htmlFor="newsletter-passcode"
+                    className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
+                  >
+                    Custom Unlock Token (Optional)
+                  </label>
+                  <input
+                    id="newsletter-passcode"
+                    type="text"
+                    maxLength={64}
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    placeholder="4+ chars (or auto-generated)"
+                    autoComplete="new-password"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-[2px] border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                  />
                 </div>
               </div>
 
@@ -832,7 +905,7 @@ export function NewsletterSection({
                 <div className="p-4 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
-                      Google Apps Script Snippet (Includes Browser Health Check + Standalone Sheet ID Support)
+                      Google Apps Script Snippet (Newsletter + Subscriber-Gated Comments)
                     </span>
                     <button
                       type="button"

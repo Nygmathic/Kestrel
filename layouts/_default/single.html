@@ -56,6 +56,16 @@
 
   <div class="article-layout">
     <div class="article-main">
+      {{ if .TableOfContents }}
+      <details class="mobile-toc">
+        <summary class="mobile-toc-summary">
+          <span>In This Study</span>
+          <span class="mobile-toc-hint">Contents</span>
+        </summary>
+        <div class="rail-toc-nav mobile-toc-nav">{{ .TableOfContents }}</div>
+      </details>
+      {{ end }}
+
       {{ with .Params.corePrinciple }}
       <section class="core-principle-box" aria-label="Architectural principle">
         <div class="core-principle-kicker">Architectural Principle</div>
@@ -120,11 +130,13 @@
         </ul>
       </section>
       {{ end }}
+
+      {{ partial "comments.html" . }}
     </div>
 
     <aside class="article-rail" aria-label="Study sections">
       <div class="rail-maturity-block">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="rail-maturity-head">
           <div class="rail-toc-kicker" style="margin-bottom:0;">Revision Depth</div>
           <span class="stage-bar stage-{{ $stage | lower }}" style="width:28px;" aria-hidden="true"></span>
         </div>
@@ -157,7 +169,7 @@
   </div>
 
   <footer class="article-footer">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+    <div class="article-footer-row">
       <div class="article-footer-meta">
         <strong>techjournal</strong>
         {{ with .Params.tags }}

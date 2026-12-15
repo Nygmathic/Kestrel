@@ -1,43 +1,37 @@
-+++
-title = "Why Prototype-Built Apps Crash Under Real Users: A Production Hardening Checklist"
-slug = "production-hardening-ai-prototype-apps"
-date = 2026-11-28T08:00:00Z
-lastmod = 2026-12-03T10:30:00Z
-draft = false
-categories = ["AI Systems"]
-tags = ["architecture", "reliability", "databases", "rate-limiting"]
-series = ["Surviving & Thriving in the AI Era"]
-desk = "Architecture & Production Ops"
-kind = "Engineering Checklist"
-growthStage = "Budding"
-corePrinciple = "Every external resource—database pools, outbound model spend, and retryable mutations—requires hard server-side bounds and atomic state transitions before real concurrency arrives."
-summary = "Prompt-driven app builders get software to a working demo in hours—then fall over the moment fifty concurrent users hit real traffic. Walk through the five structural failures behind rapid prototypes and how to harden each before launch."
-
-[[params.revisions]]
-  date = "2026-12-03"
-  note = "Verified atomic SQLite/Postgres credit deduction pattern against 250-VU k6 burst load simulations."
-[[params.revisions]]
-  date = "2026-11-28"
-  note = "Initial four-part hardening checklist covering pool exhaustion, N+1 waterfalls, and timeout jitter."
-
-[[params.specs]]
-  label = "Audit Scope"
-  value = "42 Production-Escalated Rapid Prototypes"
-[[params.specs]]
-  label = "Primary Bottleneck"
-  value = "Unpooled DB Connections & Unbounded AI Loops"
-[[params.specs]]
-  label = "Concurrency Load"
-  value = "250–1,000 Concurrent Virtual Users"
-[[params.specs]]
-  label = "p99 Recovery Goal"
-  value = "Under 180 ms API Latency · Zero 502 Cascades"
-
-[params.cover]
-  image = "/images/post_sqlite_edge_1795790230768.jpg"
-  alt = "Storage reliability rack testing database connection pooling, circuit breakers, and concurrent query load"
-  caption = "Fig. 04 — Eliminating connection exhaustion and N+1 waterfalls discovered during 500-user load simulations."
-+++
+---
+title: "Why Prototype-Built Apps Crash Under Real Users: A Production Hardening Checklist"
+slug: "production-hardening-ai-prototype-apps"
+date: 2026-11-28T08:00:00Z
+lastmod: 2026-12-03T10:30:00Z
+draft: false
+categories: ["AI Systems"]
+tags: ["architecture", "reliability", "databases", "rate-limiting"]
+series: ["Surviving & Thriving in the AI Era"]
+desk: "Architecture & Production Ops"
+kind: "Engineering Checklist"
+growthStage: "Budding"
+corePrinciple: "Every external resource—database pools, outbound model spend, and retryable mutations—requires hard server-side bounds and atomic state transitions before real concurrency arrives."
+summary: "Prompt-driven app builders get software to a working demo in hours—then fall over the moment fifty concurrent users hit real traffic. Walk through the five structural failures behind rapid prototypes and how to harden each before launch."
+params:
+  revisions:
+    - date: "2026-12-03"
+      note: "Verified atomic SQLite/Postgres credit deduction pattern against 250-VU k6 burst load simulations."
+    - date: "2026-11-28"
+      note: "Initial four-part hardening checklist covering pool exhaustion, N+1 waterfalls, and timeout jitter."
+  specs:
+    - label: "Audit Scope"
+      value: "42 Production-Escalated Rapid Prototypes"
+    - label: "Primary Bottleneck"
+      value: "Unpooled DB Connections & Unbounded AI Loops"
+    - label: "Concurrency Load"
+      value: "250–1,000 Concurrent Virtual Users"
+    - label: "p99 Recovery Goal"
+      value: "Under 180 ms API Latency · Zero 502 Cascades"
+  cover:
+    image: "/images/post_sqlite_edge_1795790230768.jpg"
+    alt: "Storage reliability rack testing database connection pooling, circuit breakers, and concurrent query load"
+    caption: "Fig. 04 — Eliminating connection exhaustion and N+1 waterfalls discovered during 500-user load simulations."
+---
 
 There has never been a faster era to build a working web application from scratch. Founders, solo engineers, and product teams routinely spin up multi-page apps with authentication, billing hooks, and smart workflows over a single weekend. The demo looks crisp on Monday morning. Then they share the link publicly on Tuesday, three hundred visitors arrive within ten minutes, and the database freezes, cloud bills spike into four figures overnight, or two users briefly overwrite each other's records.
 

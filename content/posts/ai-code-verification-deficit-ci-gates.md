@@ -1,44 +1,38 @@
-+++
-title = "The AI Code Verification Deficit: Catching Subtle Bugs, Security Flaws, and Hidden Tech Debt"
-slug = "ai-code-verification-deficit-ci-gates"
-date = 2026-12-06T08:00:00Z
-lastmod = 2026-12-08T10:30:00Z
-draft = false
-categories = ["Engineering"]
-tags = ["verification", "testing", "ci-cd", "code-quality"]
-series = ["Surviving & Thriving in the AI Era"]
-desk = "Software Reliability & Verification"
-kind = "Field Guide"
-growthStage = "Evergreen"
-corePrinciple = "Independent executable specifications and deterministic property checks must precede and falsify implementation diffs, regardless of whether humans or models wrote the syntax."
-featured = "secondary"
-summary = "Generating code takes seconds, yet verifying correctness now consumes the bulk of engineering time. Here is a disciplined pipeline of property checks, mutation tests, and strict CI invariants that catches the edge cases fluency hides."
-
-[[params.revisions]]
-  date = "2026-12-08"
-  note = "Expanded 140-PR audit dataset with diff-scoped Stryker mutation thresholds and isolated CI runner timings."
-[[params.revisions]]
-  date = "2026-12-06"
-  note = "Initial monograph publishing five-minute diff inspection protocol and seeded fast-check property invariants."
-
-[[params.specs]]
-  label = "Verification Suite"
-  value = "Strict Types + Property Fuzzing + Mutation Audit"
-[[params.specs]]
-  label = "Sample Analyzed"
-  value = "140 Pull Requests · 380k LoC Mixed Authored"
-[[params.specs]]
-  label = "CI Target Budget"
-  value = "Under 4 min 30 sec per PR Gate"
-[[params.specs]]
-  label = "Defect Escape Drop"
-  value = "68% reduction in post-merge P1 regressions"
-
-[params.cover]
-  image = "/images/hero_lead_architecture_1795790229946.jpg"
-  alt = "Engineering workstation showing automated verification pipelines, diff review checks, and deterministic test telemetry"
-  caption = "Fig. 01 — Deterministic verification gates intercepting subtle regressions before code reaches production."
-+++
+---
+title: "The AI Code Verification Deficit: Catching Subtle Bugs, Security Flaws, and Hidden Tech Debt"
+slug: "ai-code-verification-deficit-ci-gates"
+date: 2026-12-06T08:00:00Z
+lastmod: 2026-12-08T10:30:00Z
+draft: false
+categories: ["Engineering"]
+tags: ["verification", "testing", "ci-cd", "code-quality"]
+series: ["Surviving & Thriving in the AI Era"]
+desk: "Software Reliability & Verification"
+kind: "Field Guide"
+growthStage: "Evergreen"
+corePrinciple: "Independent executable specifications and deterministic property checks must precede and falsify implementation diffs, regardless of whether humans or models wrote the syntax."
+featured: "secondary"
+summary: "Generating code takes seconds, yet verifying correctness now consumes the bulk of engineering time. Here is a disciplined pipeline of property checks, mutation tests, and strict CI invariants that catches the edge cases fluency hides."
+params:
+  revisions:
+    - date: "2026-12-08"
+      note: "Expanded 140-PR audit dataset with diff-scoped Stryker mutation thresholds and isolated CI runner timings."
+    - date: "2026-12-06"
+      note: "Initial monograph publishing five-minute diff inspection protocol and seeded fast-check property invariants."
+  specs:
+    - label: "Verification Suite"
+      value: "Strict Types + Property Fuzzing + Mutation Audit"
+    - label: "Sample Analyzed"
+      value: "140 Pull Requests · 380k LoC Mixed Authored"
+    - label: "CI Target Budget"
+      value: "Under 4 min 30 sec per PR Gate"
+    - label: "Defect Escape Drop"
+      value: "68% reduction in post-merge P1 regressions"
+  cover:
+    image: "/images/hero_lead_architecture_1795790229946.jpg"
+    alt: "Engineering workstation showing automated verification pipelines, diff review checks, and deterministic test telemetry"
+    caption: "Fig. 01 — Deterministic verification gates intercepting subtle regressions before code reaches production."
+---
 
 Walk into almost any software team today and you will notice an inverted bottleneck. Three years ago, writing boilerplate endpoints, parsing quirks, or database migrations occupied half an afternoon. Today, an engineer can ask a coding model for four hundred lines of clean, idiomatic code in twenty seconds—complete with docstrings, matching test stubs, and polite inline comments explaining why the implementation is safe.
 

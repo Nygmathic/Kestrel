@@ -1,44 +1,38 @@
-+++
-title = "Running 32B Reasoning Models Locally Without $3,000 Cloud Bills or Data Leaks"
-slug = "running-32b-reasoning-models-locally-vram-quantization"
-date = 2026-12-04T08:00:00Z
-lastmod = 2026-12-07T10:30:00Z
-draft = false
-categories = ["AI Systems"]
-tags = ["local-ai", "quantization", "vram", "privacy"]
-series = ["Surviving & Thriving in the AI Era"]
-desk = "Local Inference & Privacy"
-kind = "Hardware & Runtime Guide"
-growthStage = "Evergreen"
-corePrinciple = "Workstation LLM economics are governed by total working-set memory (weights plus KV cache) and memory bus bandwidth rather than peak parameter counts or remote API speed."
-featured = "secondary"
-summary = "Sending proprietary source code, client legal documents, or medical notes to third-party APIs creates compliance exposure and runaway per-token costs. Here is exact memory math, quantization choices, and engine tuning for fast offline 32B inference."
-
-[[params.revisions]]
-  date = "2026-12-07"
-  note = "Added llama.cpp b4312 Flash Attention + Q8_0 KV-cache tables proving 16K context fits cleanly inside 24 GB VRAM."
-[[params.revisions]]
-  date = "2026-12-04"
-  note = "Baseline Q4_K_M vs Q6_K quantization perplexity and token throughput benchmarks published."
-
-[[params.specs]]
-  label = "Model Class"
-  value = "32B Dense Weights · 32K Context Window"
-[[params.specs]]
-  label = "Quantization Tested"
-  value = "Q4_K_M (19.8 GB) vs Q6_K (26.4 GB) + Q8_0 KV Cache"
-[[params.specs]]
-  label = "Host Hardware"
-  value = "RTX 4090 24GB · 64GB Unified Silicon Comparison"
-[[params.specs]]
-  label = "Sustained Output"
-  value = "34–68 tok/s @ zero external network egress"
-
-[params.cover]
-  image = "/images/post_mac_workstation_1795792145067.jpg"
-  alt = "Local AI engineering workstation running quantized 32B weights in unified memory with GPU utilization telemetry"
-  caption = "Fig. 02 — Measuring real-world prefill and token generation throughput across 4-bit quantized local weights."
-+++
+---
+title: "Running 32B Reasoning Models Locally Without $3,000 Cloud Bills or Data Leaks"
+slug: "running-32b-reasoning-models-locally-vram-quantization"
+date: 2026-12-04T08:00:00Z
+lastmod: 2026-12-07T10:30:00Z
+draft: false
+categories: ["AI Systems"]
+tags: ["local-ai", "quantization", "vram", "privacy"]
+series: ["Surviving & Thriving in the AI Era"]
+desk: "Local Inference & Privacy"
+kind: "Hardware & Runtime Guide"
+growthStage: "Evergreen"
+corePrinciple: "Workstation LLM economics are governed by total working-set memory (weights plus KV cache) and memory bus bandwidth rather than peak parameter counts or remote API speed."
+featured: "secondary"
+summary: "Sending proprietary source code, client legal documents, or medical notes to third-party APIs creates compliance exposure and runaway per-token costs. Here is exact memory math, quantization choices, and engine tuning for fast offline 32B inference."
+params:
+  revisions:
+    - date: "2026-12-07"
+      note: "Added llama.cpp b4312 Flash Attention + Q8_0 KV-cache tables proving 16K context fits cleanly inside 24 GB VRAM."
+    - date: "2026-12-04"
+      note: "Baseline Q4_K_M vs Q6_K quantization perplexity and token throughput benchmarks published."
+  specs:
+    - label: "Model Class"
+      value: "32B Dense Weights · 32K Context Window"
+    - label: "Quantization Tested"
+      value: "Q4_K_M (19.8 GB) vs Q6_K (26.4 GB) + Q8_0 KV Cache"
+    - label: "Host Hardware"
+      value: "RTX 4090 24GB · 64GB Unified Silicon Comparison"
+    - label: "Sustained Output"
+      value: "34–68 tok/s @ zero external network egress"
+  cover:
+    image: "/images/post_mac_workstation_1795792145067.jpg"
+    alt: "Local AI engineering workstation running quantized 32B weights in unified memory with GPU utilization telemetry"
+    caption: "Fig. 02 — Measuring real-world prefill and token generation throughput across 4-bit quantized local weights."
+---
 
 Every team or solo practitioner leaning on AI hits the same two walls eventually. First comes the privacy boundary: you cannot paste unredacted customer tables, healthcare records, M&A contracts, or proprietary firmware into external chat windows without violating policy—or handing sensitive context to logging pipelines outside your control. Second comes the subscription and API meter creep: reasoning loops inside coding tools routinely burn millions of tokens a week once agentic retries kick in.
 

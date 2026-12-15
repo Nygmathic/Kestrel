@@ -7,13 +7,16 @@
           <span class="footer-slash" aria-hidden="true">/</span>
         </div>
         <p class="colophon-desc">Independent engineering monographs, reproducible hardware benchmarks, and systems architecture field guides.</p>
-        <a href="mailto:info@techjournal.com" class="colophon-mail">info@techjournal.com</a>
+        <div class="colophon-contact-row">
+          <a href="mailto:info@techjournal.com" class="colophon-mail">info@techjournal.com</a>
+          <button type="button" class="colophon-subscribe-link" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">Subscribe &rarr;</button>
+        </div>
       </div>
 
       <div class="colophon-cols">
-        <div>
+        <div class="colophon-col">
           <div class="colophon-heading">Editorial Desks</div>
-          <ul class="colophon-links">
+          <ul class="colophon-links colophon-links-desks">
             <li><a href="{{ "/categories/ai-systems/" | relURL }}">AI Systems</a></li>
             <li><a href="{{ "/categories/engineering/" | relURL }}">Engineering</a></li>
             <li><a href="{{ "/categories/linux/" | relURL }}">Linux</a></li>
@@ -22,21 +25,20 @@
             <li><a href="{{ "/categories/workflows/" | relURL }}">Workflows</a></li>
           </ul>
         </div>
-        <div>
+        <div class="colophon-col">
           <div class="colophon-heading">Directories</div>
           <ul class="colophon-links">
             <li><a href="{{ "/" | relURL }}">Front Page</a></li>
+            <li><a href="{{ "/posts/" | relURL }}">Complete Archive</a></li>
             <li><a href="{{ "/series/" | relURL }}">Research Series</a></li>
-            <li><a href="{{ "/posts/" | relURL }}">Archive</a></li>
-            <li><a href="{{ "/bookmarks/" | relURL }}">Saved Reading List</a></li>
-            <li><a href="{{ "/sitemap/" | relURL }}">Sitemap</a></li>
+            <li><a href="{{ "/bookmarks/" | relURL }}">Reading List</a></li>
+            <li><a href="{{ "/sitemap/" | relURL }}">HTML Sitemap</a></li>
           </ul>
         </div>
-        <div>
-          <div class="colophon-heading">Publication</div>
+        <div class="colophon-col colophon-col-wide">
+          <div class="colophon-heading">Publication &amp; Feeds</div>
           <ul class="colophon-links">
-            <li><a href="#newsletter-signup" onclick="if(window.tjScrollToNewsletter){event.preventDefault();window.tjScrollToNewsletter();}">Newsletter</a></li>
-            <li><a href="{{ "/about/" | relURL }}">About</a></li>
+            <li><a href="{{ "/about/" | relURL }}">About &amp; Charter</a></li>
             <li><a href="{{ "/privacy/" | relURL }}">Privacy Policy</a></li>
             <li><a href="{{ "/terms/" | relURL }}">Terms of Use</a></li>
             <li><a href="{{ "sitemap.xml" | relURL }}">XML Sitemap</a></li>
@@ -48,7 +50,15 @@
 
     <div class="colophon-bottom">
       <span>&copy; 2026 techjournal. Independent Technical Publication.</span>
-      <span class="colophon-note">Zero trackers &middot; Offline PDF editions</span>
+      <div class="colophon-bottom-links">
+        <a href="{{ "/posts/" | relURL }}">Archive</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{{ "/sitemap/" | relURL }}">Sitemap</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{{ "index.xml" | relURL }}">RSS</a>
+        <span aria-hidden="true">&middot;</span>
+        <span class="colophon-note">Zero trackers &middot; Offline PDF editions</span>
+      </div>
     </div>
   </div>
 </footer>

@@ -1,44 +1,38 @@
-+++
-title = "Sandboxing AI Coding Agents and Untrusted Tools on Linux Workstations"
-slug = "sandboxing-ai-coding-agents-linux-workstations"
-date = 2026-12-01T08:00:00Z
-lastmod = 2026-12-06T10:30:00Z
-draft = false
-categories = ["Linux"]
-tags = ["linux", "sandboxing", "bubblewrap", "security"]
-series = ["Surviving & Thriving in the AI Era"]
-desk = "Kernel Security & Isolation"
-kind = "Security Hardening Guide"
-growthStage = "Budding"
-corePrinciple = "Autonomous tools should inherit the minimum filesystem, network, and cgroup capability required for a single repository—never ambient home-directory credentials."
-featured = "secondary"
-summary = "Autonomous coding agents ask for terminal permission to install packages and run tests—while sharing your SSH keys, cloud credentials, and browser cookies. Here is how to lock agents inside sub-millisecond Linux kernel sandboxes."
-
-[[params.revisions]]
-  date = "2026-12-06"
-  note = "Measured 1.8 ms bwrap + systemd-run cgroup v2 cold-start parity across Linux 6.12+ toolchains."
-[[params.revisions]]
-  date = "2026-12-01"
-  note = "Published default-deny $HOME tmpfs wrapper and --unshare-net offline mode."
-
-[[params.specs]]
-  label = "Isolation Layer"
-  value = "bubblewrap (bwrap) + systemd-run cgroups"
-[[params.specs]]
-  label = "Protected Secrets"
-  value = "~/.ssh, ~/.aws, ~/.kube, browser profiles hidden"
-[[params.specs]]
-  label = "Startup Overhead"
-  value = "1.8 ms namespace setup vs 420 ms container boot"
-[[params.specs]]
-  label = "Host OS Tested"
-  value = "Linux 6.12+ (Fedora / Debian / Arch)"
-
-[params.cover]
-  image = "/images/verge_sandbox_isolation_art_1797066436450.jpg"
-  alt = "Linux engineering workstation rack running isolated namespaces and kernel-enforced sandboxes for autonomous scripts"
-  caption = "Fig. 03 — Isolating autonomous shell execution to a single project directory using kernel user namespaces."
-+++
+---
+title: "Sandboxing AI Coding Agents and Untrusted Tools on Linux Workstations"
+slug: "sandboxing-ai-coding-agents-linux-workstations"
+date: 2026-12-01T08:00:00Z
+lastmod: 2026-12-06T10:30:00Z
+draft: false
+categories: ["Linux"]
+tags: ["linux", "sandboxing", "bubblewrap", "security"]
+series: ["Surviving & Thriving in the AI Era"]
+desk: "Kernel Security & Isolation"
+kind: "Security Hardening Guide"
+growthStage: "Budding"
+corePrinciple: "Autonomous tools should inherit the minimum filesystem, network, and cgroup capability required for a single repository—never ambient home-directory credentials."
+featured: "secondary"
+summary: "Autonomous coding agents ask for terminal permission to install packages and run tests—while sharing your SSH keys, cloud credentials, and browser cookies. Here is how to lock agents inside sub-millisecond Linux kernel sandboxes."
+params:
+  revisions:
+    - date: "2026-12-06"
+      note: "Measured 1.8 ms bwrap + systemd-run cgroup v2 cold-start parity across Linux 6.12+ toolchains."
+    - date: "2026-12-01"
+      note: "Published default-deny $HOME tmpfs wrapper and --unshare-net offline mode."
+  specs:
+    - label: "Isolation Layer"
+      value: "bubblewrap (bwrap) + systemd-run cgroups"
+    - label: "Protected Secrets"
+      value: "~/.ssh, ~/.aws, ~/.kube, browser profiles hidden"
+    - label: "Startup Overhead"
+      value: "1.8 ms namespace setup vs 420 ms container boot"
+    - label: "Host OS Tested"
+      value: "Linux 6.12+ (Fedora / Debian / Arch)"
+  cover:
+    image: "/images/verge_sandbox_isolation_art_1797066436450.jpg"
+    alt: "Linux engineering workstation rack running isolated namespaces and kernel-enforced sandboxes for autonomous scripts"
+    caption: "Fig. 03 — Isolating autonomous shell execution to a single project directory using kernel user namespaces."
+---
 
 Terminal-native AI coding tools completely changed developer speed: instead of copying snippets back and forth, an agent reads failing compiler errors, edits three files, runs `npm test` or `cargo check`, and iterates until green. The moment convenience wins, though, users disable per-command confirmation prompts and let agents run arbitrary shell commands straight under their daily Linux user account.
 

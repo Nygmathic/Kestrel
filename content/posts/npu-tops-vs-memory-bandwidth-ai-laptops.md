@@ -1,43 +1,37 @@
-+++
-title = "Why NPU TOPS Marketing Misleads Buyers: Memory Bandwidth Math for Real AI Laptops"
-slug = "npu-tops-vs-memory-bandwidth-ai-laptops"
-date = 2026-11-24T08:00:00Z
-lastmod = 2026-11-29T10:30:00Z
-draft = false
-categories = ["Silicon"]
-tags = ["silicon", "npu", "memory-bandwidth", "laptops"]
-series = ["Client Compute Reality Check"]
-desk = "Client Silicon & Architecture"
-kind = "Bench Study"
-growthStage = "Evergreen"
-corePrinciple = "Autoregressive token decode streams the entire active weight set per token generated, making memory bus bandwidth (GB/s)—not headline TOPS—the physical speed limit."
-summary = "Every laptop box now advertises 45 to 80 NPU TOPS, yet local LLM chats still crawl on thin ultrabooks. Here is the physics of why memory bandwidth—not raw compute TOPS—sets your real speed, and what specs actually matter when buying."
-
-[[params.revisions]]
-  date = "2026-11-29"
-  note = "Added 30-minute thermal soak decode figures across 128-bit, 256-bit, and 512-bit unified memory laptops."
-[[params.revisions]]
-  date = "2026-11-24"
-  note = "Published bandwidth-per-token ceiling calculations comparing NPU TOPS against DRAM bus width."
-
-[[params.specs]]
-  label = "Platforms Compared"
-  value = "128-bit vs 256-bit vs 512-bit Unified DRAM Buses"
-[[params.specs]]
-  label = "Bandwidth Range"
-  value = "102 GB/s to 546 GB/s Sustained Read"
-[[params.specs]]
-  label = "Test Workload"
-  value = "8B Q4_K_M & 14B Q4_K_M Token Generation + Vision"
-[[params.specs]]
-  label = "Thermal Window"
-  value = "30-Minute Sustained Loop on Battery & AC"
-
-[params.cover]
-  image = "/images/post_apple_silicon_die_1795792145997.jpg"
-  alt = "Macro view of unified SoC memory controller lanes, LPDDR5X packages, and compute dies on a laptop logic board"
-  caption = "Fig. 05 — Sustained token output correlates tightly with DRAM bus width and bandwidth, not peak INT8 TOPS stickers."
-+++
+---
+title: "Why NPU TOPS Marketing Misleads Buyers: Memory Bandwidth Math for Real AI Laptops"
+slug: "npu-tops-vs-memory-bandwidth-ai-laptops"
+date: 2026-11-24T08:00:00Z
+lastmod: 2026-11-29T10:30:00Z
+draft: false
+categories: ["Silicon"]
+tags: ["silicon", "npu", "memory-bandwidth", "laptops"]
+series: ["Client Compute Reality Check"]
+desk: "Client Silicon & Architecture"
+kind: "Bench Study"
+growthStage: "Evergreen"
+corePrinciple: "Autoregressive token decode streams the entire active weight set per token generated, making memory bus bandwidth (GB/s)—not headline TOPS—the physical speed limit."
+summary: "Every laptop box now advertises 45 to 80 NPU TOPS, yet local LLM chats still crawl on thin ultrabooks. Here is the physics of why memory bandwidth—not raw compute TOPS—sets your real speed, and what specs actually matter when buying."
+params:
+  revisions:
+    - date: "2026-11-29"
+      note: "Added 30-minute thermal soak decode figures across 128-bit, 256-bit, and 512-bit unified memory laptops."
+    - date: "2026-11-24"
+      note: "Published bandwidth-per-token ceiling calculations comparing NPU TOPS against DRAM bus width."
+  specs:
+    - label: "Platforms Compared"
+      value: "128-bit vs 256-bit vs 512-bit Unified DRAM Buses"
+    - label: "Bandwidth Range"
+      value: "102 GB/s to 546 GB/s Sustained Read"
+    - label: "Test Workload"
+      value: "8B Q4_K_M & 14B Q4_K_M Token Generation + Vision"
+    - label: "Thermal Window"
+      value: "30-Minute Sustained Loop on Battery & AC"
+  cover:
+    image: "/images/post_apple_silicon_die_1795792145997.jpg"
+    alt: "Macro view of unified SoC memory controller lanes, LPDDR5X packages, and compute dies on a laptop logic board"
+    caption: "Fig. 05 — Sustained token output correlates tightly with DRAM bus width and bandwidth, not peak INT8 TOPS stickers."
+---
 
 Walk through any electronics store or laptop configurator right now and you will be greeted by giant badges boasting **45 TOPS**, **55 TOPS**, or **80 TOPS** of "AI NPU performance." Marketing teams have found their new megahertz race: bigger numbers stamped right beside the battery life claim.
 

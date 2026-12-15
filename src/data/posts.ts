@@ -12,44 +12,62 @@ export const AUTHOR_PROFILE = {
   bio: 'techjournal is an independent technology and systems engineering publication focused on practical problem-solving in the AI era.',
 };
 
-export const HUGO_TOML_CONFIG = `baseURL = "https://techjournal.dev/"
-locale = "en-us"
-title = "techjournal"
-buildFuture = true
-enableRobotsTXT = true
-enableGitInfo = false
+export const HUGO_YAML_CONFIG = `baseURL: "https://techjournal.dev/"
+languageCode: "en-us"
+title: "techjournal"
+buildFuture: true
+enableRobotsTXT: true
+enableGitInfo: false
 
-[permalinks]
-  posts = "/posts/:year/:slug/"
+permalinks:
+  posts: "/posts/:year/:slug/"
 
-[taxonomies]
-  category = "categories"
-  tag = "tags"
-  series = "series"
+taxonomies:
+  category: "categories"
+  tag: "tags"
+  series: "series"
 
-[markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
-  [markup.highlight]
-    noClasses = false
-    lineNos = true
-    style = "github"
-  [markup.tableOfContents]
-    startLevel = 2
-    endLevel = 3
+imaging:
+  resampleFilter: "CatmullRom"
+  anchor: "Smart"
+  jpeg:
+    quality: 78
+  webp:
+    quality: 78
+  avif:
+    quality: 72
 
-[outputs]
-  home = ["HTML", "RSS", "JSON"]
-  section = ["HTML", "RSS"]
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+    lineNos: true
+    style: "github"
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
 
-[params]
-  author = "techjournal Editorial Desk"
-  publisher = "techjournal"
-  contactEmail = "info@techjournal.com"
-  tagline = "Independent Technical Publication"
-  description = "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
-  codeCopyButtons = true`;
+outputs:
+  home:
+    - "HTML"
+    - "RSS"
+    - "JSON"
+  section:
+    - "HTML"
+    - "RSS"
+
+params:
+  author: "techjournal Editorial Desk"
+  publisher: "techjournal"
+  contactEmail: "info@techjournal.com"
+  tagline: "Independent Technical Publication"
+  description: "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
+  codeCopyButtons: true
+  commentsEnabled: true
+  newsletterWebhook: "https://script.google.com/macros/s/AKfycbzjRHUu125XxQ2BEj-ATucQHloAkVwL5NABNuyfI4gBpBGW3FI0T5X1tPt1oUgpDICTfQ/exec"
+  commentsWebhook: ""`;
 
 export const INITIAL_POSTS: Post[] = [
   {

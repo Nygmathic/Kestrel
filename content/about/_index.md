@@ -1,8 +1,8 @@
-+++
-title = "About techjournal"
-date = 2026-12-01T08:00:00Z
-summary = "techjournal is an independent systems and engineering publication focused on practical problem-solving, empirical hardware benchmarks, and durable craft."
-+++
+---
+title: "About techjournal"
+date: 2026-12-01T08:00:00Z
+summary: "techjournal is an independent systems and engineering publication focused on practical problem-solving, empirical hardware benchmarks, and durable craft."
+---
 
 **techjournal** is an independent engineering and systems publication dedicated to reproducible benchmarks, practical architecture, and empirical field testing.
 

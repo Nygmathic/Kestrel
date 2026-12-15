@@ -1,9 +1,11 @@
 {{ $rel := .RelPermalink }}
 {{ $isLatest := or .IsHome (and (eq .Section "posts") (ne $rel "/posts/")) }}
+{{ $isArchive := eq $rel "/posts/" }}
 {{ $isTopics := and (in $rel "/categories/") (and (not (in $rel "/categories/ai-systems")) (not (in $rel "/categories/engineering"))) }}
 {{ $isSeries := in $rel "/series" }}
 {{ $isAI := in $rel "/categories/ai-systems" }}
 {{ $isEng := in $rel "/categories/engineering" }}
+{{ $isSitemap := in $rel "/sitemap" }}
 <header class="site-header" id="tj-site-header">
   <div class="container header-grid">
     <a href="{{ "/" | relURL }}" class="brand">
@@ -17,6 +19,7 @@
         <svg id="tj-topics-chevron" class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
       </button>
       <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
+      <a href="{{ "/posts/" | relURL }}" class="{{ if $isArchive }}is-active{{ end }}">Archive</a>
       <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if $isAI }}is-active{{ end }}">AI Systems</a>
       <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if $isEng }}is-active{{ end }}">Engineering</a>
     </nav>
@@ -31,7 +34,7 @@
         <svg id="tj-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
       </button>
       <button type="button" id="kestrel-open-search" class="search-trigger" aria-label="Search guides">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         <span class="search-label">Search</span>
         <kbd>&#8984;K</kbd>
       </button>
@@ -39,9 +42,9 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
         <span>Subscribe</span>
       </button>
-      <button type="button" id="tj-mobile-btn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
-        <svg id="tj-mobile-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
-        <svg id="tj-mobile-icon-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      <button type="button" id="tj-mobile-btn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="tj-mobile-drawer">
+        <svg id="tj-mobile-icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+        <svg id="tj-mobile-icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
     </div>
   </div>
@@ -77,6 +80,7 @@
       <div class="curtain-foot">
         <div class="curtain-foot-links">
           <a href="{{ "/posts/" | relURL }}">Full Archive &rarr;</a>
+          <a href="{{ "/sitemap/" | relURL }}">Publication Sitemap &rarr;</a>
           <a href="{{ "/bookmarks/" | relURL }}">Saved Reading List &rarr;</a>
         </div>
         <span>ESC to dismiss</span>
@@ -88,10 +92,11 @@
     <div class="container mobile-drawer-inner">
       <nav class="mobile-primary-links" aria-label="Mobile navigation">
         <a href="{{ "/" | relURL }}" class="{{ if $isLatest }}is-active{{ end }}">Latest</a>
+        <a href="{{ "/posts/" | relURL }}" class="{{ if $isArchive }}is-active{{ end }}">Archive</a>
         <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
-        <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if $isAI }}is-active{{ end }}">AI Systems</a>
-        <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if $isEng }}is-active{{ end }}">Engineering</a>
         <a href="{{ "/bookmarks/" | relURL }}" class="{{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
+        <a href="{{ "/sitemap/" | relURL }}" class="{{ if $isSitemap }}is-active{{ end }}">Sitemap</a>
+        <a href="{{ "/about/" | relURL }}" class="{{ if in $rel "/about" }}is-active{{ end }}">About</a>
       </nav>
       <div class="mobile-desks">
         <div class="mobile-desks-label">Editorial Desks</div>

@@ -1,41 +1,36 @@
-+++
-title = "Pop!_OS 26.04 LTS, COSMIC 1.12, and Linux’s Wayland-Only Crossover"
-slug = "pop-os-2604-cosmic-112-wayland-crossover"
-date = 2026-12-11T08:00:00Z
-lastmod = 2026-12-11T10:30:00Z
-draft = false
-categories = ["Linux"]
-tags = ["linux", "cosmic", "pop-os", "wayland", "fedora"]
-series = ["Linux Workstation Architecture"]
-desk = "Linux Desktop & Compositors"
-kind = "Architecture Monograph"
-growthStage = "Seedling"
-corePrinciple = "Desktop environments achieve multi-year stability when window management, fractional scaling, and session isolation move into a single native compositor boundary rather than brittle shell extension hooks."
-featured = "lead"
-summary = "Direct upgrades to Pop!_OS 26.04 LTS and COSMIC 1.12 are rolling out this month right alongside Fedora 45, Linux 7.2, and Plasma 6.8 retiring X11 sessions. Here is what actually changed across distributions and native apps—and how to audit your own workstation before upgrading."
-
-[[params.revisions]]
-  date = "2026-12-11"
-  note = "Added Pop!_OS 26.04 staged upgrade audit script and XWayland readiness checks alongside Fedora 45 KMSCON notes."
-
-[[params.specs]]
-  label = "Distros Covered"
-  value = "Pop!_OS 26.04 LTS · Fedora 45 · Ubuntu 26.04 LTS"
-[[params.specs]]
-  label = "Desktop Stack"
-  value = "COSMIC 1.12 (Rust/Iced) · GNOME 51 · Plasma 6.8"
-[[params.specs]]
-  label = "Kernel Baseline"
-  value = "Linux 6.18–7.2 LTS/Mainline + KMSCON"
-[[params.specs]]
-  label = "Display Shift"
-  value = "Wayland-Only Sessions + XWayland App Bridge"
-
-[params.cover]
-  image = "/images/verge_cosmic_wayland_hero_1797066435992.jpg"
-  alt = "Anodized matte-black Linux engineering workstation displaying monochrome kernel performance and Wayland frame-timing telemetry beside a machined aluminum heatsink"
-  caption = "Fig. 01 — Workstation thermal and Wayland frame-timing bench built for compositor latency verification."
-+++
+---
+title: "Pop!_OS 26.04 LTS, COSMIC 1.12, and Linux’s Wayland-Only Crossover"
+slug: "pop-os-2604-cosmic-112-wayland-crossover"
+date: 2026-12-11T08:00:00Z
+lastmod: 2026-12-11T10:30:00Z
+draft: false
+categories: ["Linux"]
+tags: ["linux", "cosmic", "pop-os", "wayland", "fedora"]
+series: ["Linux Workstation Architecture"]
+desk: "Linux Desktop & Compositors"
+kind: "Architecture Monograph"
+growthStage: "Seedling"
+corePrinciple: "Desktop environments achieve multi-year stability when window management, fractional scaling, and session isolation move into a single native compositor boundary rather than brittle shell extension hooks."
+featured: "lead"
+summary: "Direct upgrades to Pop!_OS 26.04 LTS and COSMIC 1.12 are rolling out this month right alongside Fedora 45, Linux 7.2, and Plasma 6.8 retiring X11 sessions. Here is what actually changed across distributions and native apps—and how to audit your own workstation before upgrading."
+params:
+  revisions:
+    - date: "2026-12-11"
+      note: "Added Pop!_OS 26.04 staged upgrade audit script and XWayland readiness checks alongside Fedora 45 KMSCON notes."
+  specs:
+    - label: "Distros Covered"
+      value: "Pop!_OS 26.04 LTS · Fedora 45 · Ubuntu 26.04 LTS"
+    - label: "Desktop Stack"
+      value: "COSMIC 1.12 (Rust/Iced) · GNOME 51 · Plasma 6.8"
+    - label: "Kernel Baseline"
+      value: "Linux 6.18–7.2 LTS/Mainline + KMSCON"
+    - label: "Display Shift"
+      value: "Wayland-Only Sessions + XWayland App Bridge"
+  cover:
+    image: "/images/verge_cosmic_wayland_hero_1797066435992.jpg"
+    alt: "Anodized matte-black Linux engineering workstation displaying monochrome kernel performance and Wayland frame-timing telemetry beside a machined aluminum heatsink"
+    caption: "Fig. 01 — Workstation thermal and Wayland frame-timing bench built for compositor latency verification."
+---
 
 The final weeks of 2026 have turned into an unusually decisive stretch for the Linux desktop. After years of incremental Wayland transition plans, three major shifts converged inside the same six-week window: **Fedora 45** shipped in early November with the Linux 7.2 kernel and official COSMIC desktop spins, **KDE Plasma 6.8** joined GNOME in formally retiring top-level X11 sessions, and **Pop!_OS 26.04 LTS**—featuring **COSMIC 1.12**—began rolling out direct upgrades to 24.04 systems this month.
 

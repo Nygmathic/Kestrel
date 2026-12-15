@@ -131,7 +131,7 @@
         <button type="button" class="library-tab active" data-view="split">Split</button>
         <button type="button" class="library-tab" data-view="write">Write</button>
         <button type="button" class="library-tab" data-view="preview">Preview</button>
-        <button type="button" class="library-tab" data-view="toml">Source</button>
+        <button type="button" class="library-tab" data-view="yaml">YAML</button>
       </div>
     </div>
   </div>
@@ -326,7 +326,7 @@
     }
   });
 
-  function parseTomlMarkdown(raw) {
+  function parseFrontmatterMarkdown(raw) {
     var result = {
       title: '',
       slug: '',
@@ -341,6 +341,53 @@
       specs: [],
       body: raw
     };
+    var yamlMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    if (yamlMatch) {
+      var yfm = yamlMatch[1];
+      result.body = (yamlMatch[2] || '').replace(/^\r?\n+/, '');
+      function unquoteY(v) {
+        var s = String(v || '').trim();
+        if ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') || (s.charAt(0) === "'" && s.charAt(s.length - 1) === "'")) {
+          return s.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        }
+        return s;
+      }
+      function yStr(key) {
+        var m = yfm.match(new RegExp('^' + key + ':\\s*(.+)$', 'm'));
+        return m ? unquoteY(m[1]) : '';
+      }
+      function yArr(key) {
+        var m = yfm.match(new RegExp('^' + key + ':\\s*\\[([^\\]]*)\\]', 'm'));
+        if (m) return m[1].split(',').map(unquoteY).filter(Boolean);
+        var blk = yfm.match(new RegExp('^' + key + ':\\s*\\n((?:\\s+-\\s+.+\\n?)+)', 'm'));
+        if (blk) return blk[1].split(/\r?\n/).map(function (l) { return unquoteY(l.replace(/^\s*-\s+/, '')); }).filter(Boolean);
+        return [];
+      }
+      result.title = yStr('title');
+      result.slug = yStr('slug');
+      var yDateM = yfm.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m);
+      result.date = yDateM ? yDateM[1] : '';
+      result.draft = /^draft:\s*true\b/m.test(yfm);
+      var yCats = yArr('categories');
+      if (yCats.length) result.section = yCats[0];
+      result.tags = yArr('tags');
+      var ySer = yArr('series');
+      if (ySer.length) result.series = ySer[0];
+      result.desk = yStr('desk') || 'techjournal Editorial Desk';
+      result.summary = yStr('summary');
+      var yCoverM = yfm.match(/^\s+image:\s*(.+)$/m);
+      if (yCoverM) result.cover = unquoteY(yCoverM[1]);
+      var ySpecsSec = yfm.match(/^\s{2}specs:\s*\n([\s\S]*?)(?=^\s{2}[a-zA-Z]|^[a-zA-Z]|$)/m);
+      if (ySpecsSec) {
+        ySpecsSec[1].split(/^\s{4}-\s+/m).slice(1).forEach(function (blk) {
+          var lm = blk.match(/label:\s*(.+)/);
+          var vm = blk.match(/value:\s*(.+)/);
+          if (lm && vm) result.specs.push({ label: unquoteY(lm[1]), value: unquoteY(vm[1]) });
+        });
+      }
+      return result;
+    }
+
     var match = raw.match(/^\+\+\+\r?\n([\s\S]*?)\r?\n\+\+\+\r?\n?([\s\S]*)$/);
     if (!match) return result;
     var fm = match[1];
@@ -387,48 +434,52 @@
     return result;
   }
 
+  function yamlEsc(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
   function buildBundle(isDraft) {
     var title = (titleEl.value || 'Untitled Post').trim();
     var slug = slugify(slugEl.value || title);
     var date = activeEditDate || new Date().toISOString().slice(0, 10);
     var tags = tagsEl.value.split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
-    var tagsToml = tags.map(function (t) { return '"' + t.replace(/"/g, '\\"') + '"'; }).join(', ');
+    var tagsYaml = tags.map(function (t) { return '"' + yamlEsc(t) + '"'; }).join(', ');
     var cleanSpecs = specsState.filter(function (s) { return s.label.trim() && s.value.trim(); });
 
     var lines = [
-      '+++',
-      'title = "' + title.replace(/"/g, '\\"') + '"',
-      'slug = "' + slug + '"',
-      'date = ' + date + 'T08:00:00Z',
-      'draft = ' + (isDraft ? 'true' : 'false'),
-      'categories = ["' + sectionEl.value.replace(/"/g, '\\"') + '"]',
-      'tags = [' + (tagsToml || '"hardware"') + ']'
+      '---',
+      'title: "' + yamlEsc(title) + '"',
+      'slug: "' + slug + '"',
+      'date: ' + date + 'T08:00:00Z',
+      'draft: ' + (isDraft ? 'true' : 'false'),
+      'categories: ["' + yamlEsc(sectionEl.value) + '"]',
+      'tags: [' + (tagsYaml || '"hardware"') + ']'
     ];
     if (seriesEl.value.trim()) {
-      lines.push('series = ["' + seriesEl.value.trim().replace(/"/g, '\\"') + '"]');
+      lines.push('series: ["' + yamlEsc(seriesEl.value.trim()) + '"]');
     }
     if (deskEl.value.trim()) {
-      lines.push('desk = "' + deskEl.value.trim().replace(/"/g, '\\"') + '"');
+      lines.push('desk: "' + yamlEsc(deskEl.value.trim()) + '"');
     }
-    lines.push('summary = "' + (summaryEl.value || '').trim().replace(/"/g, '\\"') + '"');
+    lines.push('summary: "' + yamlEsc((summaryEl.value || '').trim()) + '"');
 
-    if (cleanSpecs.length > 0) {
-      lines.push('');
-      cleanSpecs.forEach(function (s) {
-        lines.push('[[params.specs]]');
-        lines.push('  label = "' + s.label.trim().replace(/"/g, '\\"') + '"');
-        lines.push('  value = "' + s.value.trim().replace(/"/g, '\\"') + '"');
-      });
+    if (cleanSpecs.length > 0 || coverEl.value.trim()) {
+      lines.push('params:');
+      if (cleanSpecs.length > 0) {
+        lines.push('  specs:');
+        cleanSpecs.forEach(function (s) {
+          lines.push('    - label: "' + yamlEsc(s.label.trim()) + '"');
+          lines.push('      value: "' + yamlEsc(s.value.trim()) + '"');
+        });
+      }
+      if (coverEl.value.trim()) {
+        lines.push('  cover:');
+        lines.push('    image: "' + yamlEsc(coverEl.value.trim()) + '"');
+        lines.push('    alt: "' + yamlEsc(title) + '"');
+      }
     }
 
-    if (coverEl.value.trim()) {
-      lines.push('');
-      lines.push('[params.cover]');
-      lines.push('  image = "' + coverEl.value.trim().replace(/"/g, '\\"') + '"');
-      lines.push('  alt = "' + title.replace(/"/g, '\\"') + '"');
-    }
-
-    lines.push('+++');
+    lines.push('---');
     lines.push('');
     lines.push(bodyEl.value.trim());
     lines.push('');
@@ -493,7 +544,7 @@
     var words = bodyEl.value.trim().split(/\s+/).filter(Boolean).length;
     statsEl.textContent = words + ' words · content/posts/' + bundle.slug + '.md';
 
-    if (viewMode === 'toml') {
+    if (viewMode === 'yaml') {
       previewEl.innerHTML = '<pre><code>' + escapeHtml(bundle.markdown) + '</code></pre>';
       return;
     }
@@ -827,7 +878,7 @@
         if (entry.kind === 'file' && entry.name.endsWith('.md')) {
           var file = await entry.getFile();
           var text = await file.text();
-          var parsed = parseTomlMarkdown(text);
+          var parsed = parseFrontmatterMarkdown(text);
           var slug = parsed.slug || entry.name.replace(/\.md$/, '');
           loaded.push(Object.assign(parsed, { slug: slug, filename: entry.name }));
         }
@@ -1118,7 +1169,7 @@
         '<select id="pop-code-lang">' +
           '<option value="bash">bash</option><option value="c">c</option><option value="rust">rust</option>' +
           '<option value="go">go</option><option value="python">python</option><option value="nix">nix</option>' +
-          '<option value="toml">toml</option><option value="swift">swift</option><option value="diff">diff</option>' +
+          '<option value="yaml">yaml</option><option value="toml">toml</option><option value="swift">swift</option><option value="diff">diff</option>' +
         '</select>' +
         '<input id="pop-code-file" type="text" placeholder="Optional filename (e.g. sysctl.conf)" />' +
       '</div>' +
@@ -1304,7 +1355,7 @@
       document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.remove('active'); });
       btn.classList.add('active');
       workspaceEl.className = 'writer-workspace' + (viewMode !== 'split' ? ' mode-' + viewMode : '');
-      editorPaneEl.hidden = viewMode === 'preview' || viewMode === 'toml';
+      editorPaneEl.hidden = viewMode === 'preview' || viewMode === 'yaml';
       previewEl.hidden = viewMode === 'write';
       renderMarkdownPreview();
     });

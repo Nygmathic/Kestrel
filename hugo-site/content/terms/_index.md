@@ -1,8 +1,8 @@
-+++
-title = "Terms of Use"
-date = 2026-12-01T08:00:00Z
-summary = "Conditions governing reading, PDF downloads, benchmark interpretation, and editorial reuse across techjournal."
-+++
+---
+title: "Terms of Use"
+date: 2026-12-01T08:00:00Z
+summary: "Conditions governing reading, PDF downloads, benchmark interpretation, and editorial reuse across techjournal."
+---
 
 ## 1. Publication Scope & Independence
 

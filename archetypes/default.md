@@ -1,11 +1,14 @@
-+++
-title = "{{ replace .File.ContentBaseName "-" " " | title }}"
-date = {{ .Date }}
-draft = true
-categories = ["AI Systems"]
-tags = ["engineering", "reliability"]
-summary = ""
-+++
+---
+title: "{{ replace .File.ContentBaseName "-" " " | title }}"
+date: {{ .Date }}
+draft: true
+categories:
+  - "AI Systems"
+tags:
+  - "engineering"
+  - "reliability"
+summary: ""
+---
 
 Write your field guide introduction here.
 

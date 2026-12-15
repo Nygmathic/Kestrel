@@ -1,50 +1,136 @@
 {{ define "main" }}
-<header class="section-header">
-  <div class="section-kicker">Directory &middot; Sitemap</div>
-  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $yearGroups := $posts.ByDate.Reverse.GroupByDate "2006" }}
+<header class="section-header nyt-sitemap-head">
+  <div class="section-kicker">Broadsheet Directory &middot; Sitemap</div>
+  <div class="nyt-head-row">
     <div>
-      <h1 class="section-title">{{ .Title }}</h1>
+      <h1 class="section-title">{{ .Title | default "Publication Sitemap" }}</h1>
       {{ with .Params.summary }}<p class="section-desc">{{ . }}</p>{{ end }}
     </div>
-    <a href="{{ "sitemap.xml" | relURL }}" class="mini-action-btn" target="_blank" rel="noopener noreferrer">/sitemap.xml &rarr;</a>
+    <div class="nyt-head-meta">
+      <div class="nyt-counts">{{ len $posts }} Monographs &middot; {{ len site.Taxonomies.categories }} Desks &middot; {{ len site.Taxonomies.series }} Series</div>
+      <div class="nyt-feed-links">
+        <a href="{{ "/posts/" | relURL }}" class="mini-action-btn">Full Archive &rarr;</a>
+        <a href="{{ "sitemap.xml" | relURL }}" class="mini-action-btn" target="_blank" rel="noopener noreferrer">sitemap.xml</a>
+        <a href="{{ "index.xml" | relURL }}" class="mini-action-btn" target="_blank" rel="noopener noreferrer">index.xml</a>
+      </div>
+    </div>
   </div>
+
+  <nav class="nyt-jump-bar" aria-label="Jump to sitemap section">
+    <a href="#nyt-desks">Editorial Desks</a>
+    {{ range $name, $_ := site.Taxonomies.categories }}
+    <a href="#desk-{{ $name | urlize }}">{{ $name | title }}</a>
+    {{ end }}
+    <a href="#nyt-series">Research Series</a>
+    <a href="#nyt-hubs">Hubs &amp; Policies</a>
+    <a href="#nyt-archives">By Year</a>
+  </nav>
 </header>
 
-<section style="margin-bottom:48px;">
-  <div class="tracks-head">
-    <h2>Primary Hubs &amp; Directories</h2>
-    <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">Core Architecture</span>
+<section id="nyt-desks" class="nyt-section-block" aria-label="Editorial desks and published monographs">
+  <div class="nyt-band-head">
+    <h2>Editorial Desks &amp; Field Guides</h2>
+    <span>Organized by section &middot; Chronological within each desk</span>
   </div>
-  <div class="dispatch-list">
-    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/" | relURL }}">Front Page</a></h3><p>Lead monograph, dispatch rail, and obsidian special reports.</p></div><div class="dispatch-time">/</div></div>
-    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/series/" | relURL }}">Research Series</a></h3><p>Multi-part thematic study tracks.</p></div><div class="dispatch-time">/series/</div></div>
-    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/posts/" | relURL }}">Complete Archive</a></h3><p>Chronological catalog of all published field guides.</p></div><div class="dispatch-time">/posts/</div></div>
-    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/bookmarks/" | relURL }}">Saved Reading List</a></h3><p>Browser-local offline reading queue.</p></div><div class="dispatch-time">/bookmarks/</div></div>
-    <div class="dispatch-row"><div class="dispatch-meta">Route</div><div class="dispatch-copy"><h3><a href="{{ "/about/" | relURL }}">About &amp; Charter</a></h3><p>Editorial standards and coverage scope.</p></div><div class="dispatch-time">/about/</div></div>
+
+  <div class="nyt-broadsheet-grid">
+    {{ range $name, $taxonomy := site.Taxonomies.categories }}
+    {{ $catSlug := $name | urlize }}
+    <section id="desk-{{ $catSlug }}" class="nyt-desk-card">
+      <div class="nyt-desk-head">
+        <h3><a href="{{ (printf "/categories/%s/" $catSlug) | relURL }}" class="cat-badge cat-{{ $catSlug }}">{{ $name | title }} &rarr;</a></h3>
+        <span class="nyt-desk-count">{{ len $taxonomy }} {{ if eq (len $taxonomy) 1 }}guide{{ else }}guides{{ end }}</span>
+      </div>
+      <ul class="nyt-headline-list">
+        {{ range $taxonomy.Pages.ByDate.Reverse }}
+        <li>
+          <a href="{{ .RelPermalink }}" class="nyt-headline-link">{{ .Title }}</a>
+          <div class="nyt-headline-meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+            <span>&middot;</span>
+            <span>{{ .ReadingTime }} min</span>
+          </div>
+        </li>
+        {{ end }}
+      </ul>
+    </section>
+    {{ end }}
   </div>
 </section>
 
-<section style="margin-bottom:48px;">
-  <div class="tracks-head">
-    <h2>Editorial Desks &amp; Field Guides</h2>
-    <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">By Topic Desk</span>
+<section id="nyt-series" class="nyt-section-block" aria-label="Curated research series">
+  <div class="nyt-band-head">
+    <h2>Curated Research Tracks</h2>
+    <span>Multi-part monograph collections</span>
   </div>
-  {{ range $name, $taxonomy := site.Taxonomies.categories }}
-  <div style="margin-bottom:36px;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:10px;">
-      <a href="{{ (printf "/categories/%s/" ($name | urlize)) | relURL }}" class="cat-badge cat-{{ $name | urlize }}" style="text-decoration:none;font-size:0.85rem;">{{ $name | title }}</a>
-      <span style="font-family:var(--code-font);font-size:0.75rem;color:var(--muted);">{{ len $taxonomy }} studies</span>
+  <div class="nyt-series-grid">
+    {{ range $sName, $sTax := site.Taxonomies.series }}
+    <div class="nyt-series-card">
+      <div class="nyt-desk-head">
+        <h3><a href="{{ (printf "/series/%s/" ($sName | urlize)) | relURL }}">{{ $sName | title }} &rarr;</a></h3>
+        <span class="nyt-desk-count">{{ len $sTax }} {{ if eq (len $sTax) 1 }}study{{ else }}studies{{ end }}</span>
+      </div>
+      <ul class="nyt-headline-list">
+        {{ range $sTax.Pages.ByDate.Reverse }}
+        <li>
+          <a href="{{ .RelPermalink }}" class="nyt-headline-link">{{ .Title }}</a>
+          <div class="nyt-headline-meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time>
+          </div>
+        </li>
+        {{ end }}
+      </ul>
     </div>
-    <div class="dispatch-list">
-      {{ range $taxonomy.Pages }}
-      <article class="dispatch-row">
-        <div class="dispatch-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time></div>
-        <div class="dispatch-copy"><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3></div>
-        <div class="dispatch-time">{{ .ReadingTime }} min</div>
-      </article>
+    {{ end }}
+  </div>
+</section>
+
+<section id="nyt-hubs" class="nyt-lower-grid" aria-label="Site sections, year archives, and machine feeds">
+  <div class="nyt-lower-col">
+    <div class="nyt-desk-head">
+      <h3>Primary Directories</h3>
+      <span class="nyt-desk-count">Navigation</span>
+    </div>
+    <ul class="nyt-route-list">
+      <li><a href="{{ "/" | relURL }}">Front Page</a><code>/</code></li>
+      <li><a href="{{ "/posts/" | relURL }}">Complete Archive</a><code>/posts/</code></li>
+      <li><a href="{{ "/series/" | relURL }}">Research Series</a><code>/series/</code></li>
+      <li><a href="{{ "/categories/" | relURL }}">Topic Desks Index</a><code>/categories/</code></li>
+      <li><a href="{{ "/tags/" | relURL }}">Keyword Tags Index</a><code>/tags/</code></li>
+      <li><a href="{{ "/bookmarks/" | relURL }}">Saved Reading List</a><code>/bookmarks/</code></li>
+    </ul>
+  </div>
+
+  <div class="nyt-lower-col" id="nyt-archives">
+    <div class="nyt-desk-head">
+      <h3>Archives by Year</h3>
+      <span class="nyt-desk-count">Chronological</span>
+    </div>
+    <ul class="nyt-route-list">
+      {{ range $yearGroups }}
+      <li>
+        <a href="{{ (printf "/posts/#year-%s" .Key) | relURL }}">{{ .Key }} Monographs</a>
+        <span>{{ len .Pages }} {{ if eq (len .Pages) 1 }}entry{{ else }}entries{{ end }}</span>
+      </li>
       {{ end }}
-    </div>
+    </ul>
   </div>
-  {{ end }}
+
+  <div class="nyt-lower-col">
+    <div class="nyt-desk-head">
+      <h3>Charter &amp; Endpoints</h3>
+      <span class="nyt-desk-count">Policy &amp; Crawlers</span>
+    </div>
+    <ul class="nyt-route-list">
+      <li><a href="{{ "/about/" | relURL }}">About techjournal</a><code>/about/</code></li>
+      <li><a href="{{ "/privacy/" | relURL }}">Privacy Policy</a><code>/privacy/</code></li>
+      <li><a href="{{ "/terms/" | relURL }}">Terms of Use</a><code>/terms/</code></li>
+      <li><a href="{{ "sitemap.xml" | relURL }}">XML Sitemap</a><code>/sitemap.xml</code></li>
+      <li><a href="{{ "index.xml" | relURL }}">RSS Syndication Feed</a><code>/index.xml</code></li>
+      <li><a href="{{ "index.json" | relURL }}">Search JSON Index</a><code>/index.json</code></li>
+    </ul>
+  </div>
 </section>
 {{ end }}

@@ -1,0 +1,618 @@
+{{- $enabled := site.Params.commentsEnabled | default true -}}
+{{- $webhook := site.Params.commentsWebhook | default (site.Params.newsletterWebhook | default "https://script.google.com/macros/s/AKfycbzjRHUu125XxQ2BEj-ATucQHloAkVwL5NABNuyfI4gBpBGW3FI0T5X1tPt1oUgpDICTfQ/exec") -}}
+{{- if and $enabled $webhook -}}
+{{- $artSlug := "" -}}
+{{- with .Params.slug -}}{{- $artSlug = . -}}{{- else -}}{{- with .File -}}{{- $artSlug = .ContentBaseName -}}{{- end -}}{{- end -}}
+<section id="comments" class="comments-section" data-slug="{{ $artSlug }}" data-webhook="{{ $webhook }}" aria-labelledby="comments-heading">
+  <div class="specs-head comments-head">
+    <h2 id="comments-heading">Member Discussion</h2>
+    <span id="tj-comments-count" class="comments-count">Subscribers Only</span>
+  </div>
+
+  <div class="comments-gate-card">
+    <div id="tj-comments-upgrade-note" class="comments-upgrade-note" hidden>
+      <strong>Apps Script update needed:</strong> Paste the updated zero-MailApp <code>google-apps-script/Code.gs</code> into Apps Script and deploy a <strong>New version</strong> to switch to instant Member Passcode commenting.
+    </div>
+
+    <!-- Unverified Subscriber Gate -->
+    <div id="tj-comments-auth-box">
+      <div class="comments-gate-top">
+        <span class="comments-kicker">Subscribers Only</span>
+        <span class="comments-subnote">Sign in with your subscribed email and Member Passcode (existing subscribers can enter a new 4+ character passcode to activate).</span>
+      </div>
+
+      <form id="tj-member-login-form" class="comments-inline-form" novalidate>
+        <div class="comments-field comments-field-grow">
+          <label for="tj-member-email">Subscribed Email</label>
+          <input id="tj-member-email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
+        </div>
+        <div class="comments-field comments-field-passcode">
+          <label for="tj-member-passcode">Member Passcode</label>
+          <input id="tj-member-passcode" type="text" required minlength="4" maxlength="64" placeholder="TJ-XXXX or pick new" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="tj-member-login-btn" class="comments-primary-btn">
+          Unlock Commenting
+        </button>
+      </form>
+
+      <div class="comments-helper-row">
+        <span>New reader? Subscribe below to unlock commenting instantly.</span>
+        <button type="button" id="tj-comments-scroll-sub" class="comments-link-btn">Subscribe to Field Dispatch &darr;</button>
+      </div>
+    </div>
+
+    <!-- Verified Subscriber Composer -->
+    <div id="tj-comments-composer-box" hidden>
+      <div class="comments-member-bar">
+        <div class="comments-member-id">
+          <span class="comments-member-tag">Verified Member</span>
+          <span id="tj-member-identity">Subscriber</span>
+          <span id="tj-member-passcode-note" class="comments-passcode-note" hidden></span>
+        </div>
+        <button type="button" id="tj-member-signout-btn" class="comments-link-btn">Sign Out</button>
+      </div>
+
+      <div id="tj-reply-banner" class="comments-reply-banner" hidden>
+        <span id="tj-reply-banner-text"></span>
+        <button type="button" id="tj-reply-cancel-btn" class="comments-link-btn">Cancel Reply</button>
+      </div>
+
+      <form id="tj-comment-post-form" class="comments-compose-form" novalidate>
+        <div class="comments-field">
+          <label for="tj-comment-author">Display Name</label>
+          <input id="tj-comment-author" type="text" maxlength="80" placeholder="Your name or handle" />
+        </div>
+        <div class="comments-field">
+          <label for="tj-comment-body">Technical Note or Comment</label>
+          <textarea id="tj-comment-body" rows="4" maxlength="3000" required placeholder="Share reproduction notes, kernel observations, or engineering feedback..."></textarea>
+        </div>
+        <div class="comments-compose-foot">
+          <span id="tj-comment-chars" class="comments-char-count">0 / 300 words · Plain text</span>
+          <button type="submit" id="tj-post-comment-btn" class="comments-primary-btn">
+            Post Comment
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div id="tj-comments-feedback" class="comments-feedback" hidden></div>
+    <div id="tj-comments-subscribe-cta" class="comments-sub-cta" hidden>
+      <button type="button" id="tj-comments-go-sub" class="comments-secondary-btn">
+        Join Field Dispatch Below &darr;
+      </button>
+    </div>
+  </div>
+
+  <div id="tj-comments-list" class="comments-list" aria-live="polite"></div>
+</section>
+
+<script>
+(function () {
+  var root = document.getElementById('comments');
+  if (!root) return;
+
+  var slug = (root.getAttribute('data-slug') || '').trim();
+  var webhook = (root.getAttribute('data-webhook') || '').trim();
+  if (!slug || !webhook) return;
+
+  var SESSION_KEY = 'techjournal_member_session_v1';
+  var LAST_SUB_KEY = 'tj_last_subscribed_v1';
+  var MAX_COMMENT_WORDS = 300;
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function countWords(text) {
+    var trimmed = String(text || '').trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  var countEl = document.getElementById('tj-comments-count');
+  var upgradeEl = document.getElementById('tj-comments-upgrade-note');
+  var authBox = document.getElementById('tj-comments-auth-box');
+  var composerBox = document.getElementById('tj-comments-composer-box');
+  var loginForm = document.getElementById('tj-member-login-form');
+  var postForm = document.getElementById('tj-comment-post-form');
+  var memberEmailInput = document.getElementById('tj-member-email');
+  var memberPasscodeInput = document.getElementById('tj-member-passcode');
+  var loginBtn = document.getElementById('tj-member-login-btn');
+  var scrollSubBtn = document.getElementById('tj-comments-scroll-sub');
+  var goSubWrap = document.getElementById('tj-comments-subscribe-cta');
+  var goSubBtn = document.getElementById('tj-comments-go-sub');
+  var memberIdEl = document.getElementById('tj-member-identity');
+  var passcodeNoteEl = document.getElementById('tj-member-passcode-note');
+  var signOutBtn = document.getElementById('tj-member-signout-btn');
+  var replyBannerEl = document.getElementById('tj-reply-banner');
+  var replyBannerTextEl = document.getElementById('tj-reply-banner-text');
+  var replyCancelBtn = document.getElementById('tj-reply-cancel-btn');
+  var authorInput = document.getElementById('tj-comment-author');
+  var bodyInput = document.getElementById('tj-comment-body');
+  var charsEl = document.getElementById('tj-comment-chars');
+  var postBtn = document.getElementById('tj-post-comment-btn');
+  var feedbackEl = document.getElementById('tj-comments-feedback');
+  var listEl = document.getElementById('tj-comments-list');
+
+  var commentsList = [];
+  var replyTarget = null;
+
+  function loadSession() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (!raw || !raw.token) return null;
+      if (raw.expiresAt && Date.parse(raw.expiresAt) < Date.now()) {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return raw;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSession(session) {
+    try {
+      if (!session) localStorage.removeItem(SESSION_KEY);
+      else localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (e) {}
+  }
+
+  function setFeedback(isError, msg, showSubscribeShortcut) {
+    if (!feedbackEl) return;
+    if (!msg) {
+      feedbackEl.hidden = true;
+      if (goSubWrap) goSubWrap.hidden = true;
+      return;
+    }
+    feedbackEl.className = 'comments-feedback ' + (isError ? 'is-error' : 'is-success');
+    feedbackEl.setAttribute('role', isError ? 'alert' : 'status');
+    feedbackEl.textContent = msg;
+    feedbackEl.hidden = false;
+    if (goSubWrap) goSubWrap.hidden = !showSubscribeShortcut;
+  }
+
+  function jumpToNewsletterWithPrefill() {
+    var typedEmail = memberEmailInput && memberEmailInput.value ? memberEmailInput.value.trim().toLowerCase() : '';
+    var targetInput = document.getElementById('newsletter-email');
+    if (typedEmail && emailPattern.test(typedEmail) && targetInput && !targetInput.value) {
+      targetInput.value = typedEmail;
+    }
+    if (window.tjScrollToNewsletter) window.tjScrollToNewsletter();
+  }
+
+  function setReplyTarget(target) {
+    replyTarget = target || null;
+    if (replyBannerEl && replyBannerTextEl) {
+      if (replyTarget) {
+        replyBannerTextEl.textContent =
+          'Replying to ' + (replyTarget.authorName || 'Subscriber') +
+          (replyTarget.excerpt ? ' — "' + replyTarget.excerpt + '"' : '');
+        replyBannerEl.hidden = false;
+      } else {
+        replyBannerEl.hidden = true;
+      }
+    }
+    if (postBtn && !postBtn.disabled) {
+      postBtn.textContent = replyTarget ? 'Post Reply' : 'Post Comment';
+    }
+  }
+
+  function syncSessionUi() {
+    var session = loadSession();
+    if (session) {
+      if (authBox) authBox.hidden = true;
+      if (composerBox) composerBox.hidden = false;
+      if (memberIdEl) {
+        memberIdEl.textContent = (session.name ? session.name + ' ' : '') + (session.emailHint ? '(' + session.emailHint + ')' : '');
+      }
+      if (passcodeNoteEl) {
+        if (session.memberCode) {
+          passcodeNoteEl.textContent = 'Passcode: ' + session.memberCode;
+          passcodeNoteEl.hidden = false;
+        } else {
+          passcodeNoteEl.hidden = true;
+        }
+      }
+      if (authorInput && !authorInput.value && session.name) {
+        authorInput.value = session.name;
+      }
+      setReplyTarget(replyTarget);
+    } else {
+      if (authBox) authBox.hidden = false;
+      if (composerBox) composerBox.hidden = true;
+    }
+  }
+
+  function formatCommentDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function renderCommentNode(item, parentAuthor, indexLabel, childrenMap, byId, depth) {
+    var node = document.createElement('div');
+    node.className = 'comment-thread-node';
+
+    var art = document.createElement('article');
+    art.className = 'comment-item';
+    art.id = 'comment-' + (item.id || '');
+
+    var meta = document.createElement('div');
+    meta.className = 'comment-meta';
+
+    var authorSpan = document.createElement('strong');
+    authorSpan.className = 'comment-author';
+    authorSpan.textContent = item.authorName || 'Subscriber';
+
+    var badgeSpan = document.createElement('span');
+    badgeSpan.className = 'comment-member-label';
+    badgeSpan.textContent = 'Member';
+
+    var dateEl = document.createElement('time');
+    dateEl.className = 'comment-date';
+    if (item.createdAt) dateEl.setAttribute('datetime', item.createdAt);
+    dateEl.textContent = formatCommentDate(item.createdAt);
+
+    meta.appendChild(authorSpan);
+    meta.appendChild(badgeSpan);
+
+    if (parentAuthor) {
+      var replyTag = document.createElement('span');
+      replyTag.className = 'comment-replying-tag';
+      replyTag.textContent = '↳ @' + parentAuthor;
+      meta.appendChild(replyTag);
+    }
+
+    meta.appendChild(dateEl);
+
+    var rightMeta = document.createElement('span');
+    rightMeta.className = 'comment-meta-right';
+
+    var replyBtn = document.createElement('button');
+    replyBtn.type = 'button';
+    replyBtn.className = 'comment-reply-btn';
+    replyBtn.textContent = 'Reply';
+    replyBtn.addEventListener('click', function () {
+      var rawBody = String(item.body || '').replace(/\s+/g, ' ').trim();
+      var excerpt = rawBody.length > 60 ? rawBody.slice(0, 60) + '...' : rawBody;
+      setReplyTarget({
+        id: item.id,
+        authorName: item.authorName || 'Subscriber',
+        excerpt: excerpt
+      });
+      var s = loadSession();
+      if (s && s.token) {
+        if (composerBox && composerBox.scrollIntoView) {
+          composerBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (bodyInput) bodyInput.focus();
+      } else {
+        setFeedback(
+          false,
+          'Unlock your subscriber session above to post your reply to ' +
+            (item.authorName || 'Subscriber') + '.'
+        );
+        if (root && root.scrollIntoView) {
+          root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (memberEmailInput && !memberEmailInput.value) memberEmailInput.focus();
+        else if (memberPasscodeInput) memberPasscodeInput.focus();
+      }
+    });
+    rightMeta.appendChild(replyBtn);
+
+    if (indexLabel) {
+      var numSpan = document.createElement('span');
+      numSpan.className = 'comment-index';
+      numSpan.textContent = indexLabel;
+      rightMeta.appendChild(numSpan);
+    }
+
+    meta.appendChild(rightMeta);
+
+    var bodyP = document.createElement('p');
+    bodyP.className = 'comment-body';
+    bodyP.textContent = item.body || '';
+
+    art.appendChild(meta);
+    art.appendChild(bodyP);
+    node.appendChild(art);
+
+    var kids = childrenMap[item.id] || [];
+    if (kids.length) {
+      var repliesWrap = document.createElement('div');
+      repliesWrap.className = depth < 3 ? 'comment-replies' : 'comment-replies-flat';
+      kids.forEach(function (child) {
+        repliesWrap.appendChild(
+          renderCommentNode(
+            child,
+            item.authorName || 'Subscriber',
+            '',
+            childrenMap,
+            byId,
+            depth + 1
+          )
+        );
+      });
+      node.appendChild(repliesWrap);
+    }
+
+    return node;
+  }
+
+  function renderComments() {
+    if (!listEl) return;
+    listEl.textContent = '';
+
+    if (countEl) {
+      countEl.textContent = commentsList.length === 1
+        ? '1 Member Comment'
+        : commentsList.length + ' Member Comments';
+    }
+
+    if (!commentsList.length) {
+      var empty = document.createElement('p');
+      empty.className = 'comments-empty';
+      empty.textContent = 'No member notes yet on this monograph. Subscribers can unlock commenting above.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    var byId = {};
+    var childrenMap = {};
+    var roots = [];
+
+    commentsList.forEach(function (item) {
+      if (item && item.id) byId[item.id] = item;
+    });
+
+    commentsList.forEach(function (item) {
+      var pid = item && item.parentId ? String(item.parentId).trim() : '';
+      if (pid && byId[pid] && pid !== item.id) {
+        if (!childrenMap[pid]) childrenMap[pid] = [];
+        childrenMap[pid].push(item);
+      } else {
+        roots.push(item);
+      }
+    });
+
+    roots.forEach(function (rootItem, idx) {
+      listEl.appendChild(
+        renderCommentNode(rootItem, '', '#' + (idx + 1), childrenMap, byId, 0)
+      );
+    });
+  }
+
+  function postAction(payload) {
+    return fetch(webhook, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        try {
+          return JSON.parse(txt);
+        } catch (e) {
+          throw new Error('Unexpected response from Google Apps Script. Make sure Code.gs is deployed as a Web App.');
+        }
+      });
+    });
+  }
+
+  function loadComments() {
+    var sep = webhook.indexOf('?') === -1 ? '?' : '&';
+    var url = webhook + sep + 'action=comments&slug=' + encodeURIComponent(slug);
+    fetch(url, { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || data.mode !== 'comments-v2') {
+          if (upgradeEl) upgradeEl.hidden = false;
+          if (countEl) countEl.textContent = 'Update Pending';
+          commentsList = Array.isArray(data && data.comments) ? data.comments : [];
+          renderComments();
+          return;
+        }
+        if (upgradeEl) upgradeEl.hidden = true;
+        commentsList = Array.isArray(data.comments) ? data.comments : [];
+        renderComments();
+      })
+      .catch(function () {
+        if (countEl) countEl.textContent = 'Offline / Unavailable';
+      });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      setFeedback(false, '');
+      var em = (memberEmailInput && memberEmailInput.value ? memberEmailInput.value : '').trim().toLowerCase();
+      var pass = (memberPasscodeInput && memberPasscodeInput.value ? memberPasscodeInput.value : '').trim();
+
+      if (!emailPattern.test(em)) {
+        setFeedback(true, 'Please enter your subscribed email address.');
+        if (memberEmailInput) memberEmailInput.focus();
+        return;
+      }
+      if (pass.length < 4) {
+        setFeedback(true, 'Enter your Member Passcode (or choose a new 4+ character passcode if this is your first comment).');
+        if (memberPasscodeInput) memberPasscodeInput.focus();
+        return;
+      }
+
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Checking...';
+      }
+
+      postAction({ action: 'member_login', email: em, passcode: pass })
+        .then(function (res) {
+          if (!res || !res.ok || !res.token) {
+            var notSub = res && res.code === 'NOT_SUBSCRIBED';
+            setFeedback(true, (res && res.message) || 'Could not verify membership.', notSub);
+            return;
+          }
+          saveSession({
+            token: res.token,
+            name: res.name || '',
+            emailHint: res.emailHint || em,
+            expiresAt: res.expiresAt || '',
+            memberCode: res.createdPasscode ? pass : ''
+          });
+          if (memberPasscodeInput) memberPasscodeInput.value = '';
+          syncSessionUi();
+          setFeedback(false, res.message || 'Membership verified. You can now post comments.');
+          if (bodyInput) bodyInput.focus();
+        })
+        .catch(function (err) {
+          setFeedback(true, err && err.message ? err.message : 'Unable to verify membership right now.');
+        })
+        .finally(function () {
+          if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Unlock Commenting';
+          }
+        });
+    });
+  }
+
+  if (postForm) {
+    postForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      setFeedback(false, '');
+      var session = loadSession();
+      if (!session || !session.token) {
+        syncSessionUi();
+        setFeedback(true, 'Please sign in with your subscribed email and Member Passcode.');
+        return;
+      }
+      var body = (bodyInput && bodyInput.value ? bodyInput.value : '').trim();
+      var author = (authorInput && authorInput.value ? authorInput.value : '').trim();
+      if (body.length < 2) {
+        setFeedback(true, 'Write a comment before submitting.');
+        if (bodyInput) bodyInput.focus();
+        return;
+      }
+      if (countWords(body) > MAX_COMMENT_WORDS) {
+        setFeedback(true, 'Comments are limited to ' + MAX_COMMENT_WORDS + ' words.');
+        if (bodyInput) bodyInput.focus();
+        return;
+      }
+      if (postBtn) {
+        postBtn.disabled = true;
+        postBtn.textContent = 'Posting...';
+      }
+      postAction({
+        action: 'post_comment',
+        slug: slug,
+        token: session.token,
+        name: author,
+        body: body,
+        parentId: replyTarget ? replyTarget.id : ''
+      })
+        .then(function (res) {
+          if (!res || !res.ok) {
+            if (res && (res.code === 'UNAUTHORIZED' || res.code === 'NOT_SUBSCRIBED')) {
+              saveSession(null);
+              syncSessionUi();
+            }
+            setFeedback(true, (res && res.message) || 'Could not publish comment.', res && res.code === 'NOT_SUBSCRIBED');
+            return;
+          }
+          if (author && author !== session.name) {
+            session.name = author;
+            saveSession(session);
+            syncSessionUi();
+          }
+          var wasReply = !!replyTarget;
+          if (bodyInput) bodyInput.value = '';
+          if (charsEl) {
+            charsEl.textContent = '0 / ' + MAX_COMMENT_WORDS + ' words · Plain text';
+            charsEl.classList.remove('is-over');
+          }
+          setReplyTarget(null);
+          if (res.approved && res.comment) {
+            commentsList.push(res.comment);
+            renderComments();
+            setFeedback(false, wasReply ? 'Reply published.' : 'Comment published.');
+          } else {
+            setFeedback(false, res.message || 'Comment submitted for editorial moderation.');
+          }
+        })
+        .catch(function (err) {
+          setFeedback(true, err && err.message ? err.message : 'Failed to submit comment.');
+        })
+        .finally(function () {
+          if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = replyTarget ? 'Post Reply' : 'Post Comment';
+          }
+        });
+    });
+  }
+
+  if (replyCancelBtn) {
+    replyCancelBtn.addEventListener('click', function () {
+      setReplyTarget(null);
+    });
+  }
+
+  if (bodyInput && charsEl) {
+    bodyInput.addEventListener('input', function () {
+      var wc = countWords(bodyInput.value || '');
+      charsEl.textContent = wc + ' / ' + MAX_COMMENT_WORDS + ' words · Plain text';
+      charsEl.classList.toggle('is-over', wc > MAX_COMMENT_WORDS);
+    });
+  }
+
+  if (signOutBtn) {
+    signOutBtn.addEventListener('click', function () {
+      var s = loadSession();
+      saveSession(null);
+      syncSessionUi();
+      setFeedback(false, 'Signed out of member session.');
+      if (s && s.token) {
+        postAction({ action: 'sign_out', token: s.token }).catch(function () {});
+      }
+    });
+  }
+
+  if (scrollSubBtn) scrollSubBtn.addEventListener('click', jumpToNewsletterWithPrefill);
+  if (goSubBtn) goSubBtn.addEventListener('click', jumpToNewsletterWithPrefill);
+
+  try {
+    var recentSub = JSON.parse(sessionStorage.getItem(LAST_SUB_KEY) || 'null');
+    if (recentSub && recentSub.email && memberEmailInput && !memberEmailInput.value) {
+      memberEmailInput.value = recentSub.email;
+    }
+  } catch (e) {}
+
+  window.addEventListener('tj:subscribed', function (ev) {
+    var detail = ev && ev.detail;
+    if (!detail) return;
+    if (detail.email && memberEmailInput) {
+      memberEmailInput.value = detail.email;
+    }
+    if (detail.token) {
+      saveSession({
+        token: detail.token,
+        name: detail.name || '',
+        emailHint: detail.emailHint || detail.email || '',
+        expiresAt: detail.expiresAt || '',
+        memberCode: detail.memberCode || ''
+      });
+      syncSessionUi();
+      setFeedback(
+        false,
+        detail.memberCode
+          ? 'Subscribed & unlocked! Save your Member Passcode (' + detail.memberCode + ') for signing in on other devices.'
+          : 'Subscribed & unlocked! You can post comments below.'
+      );
+    } else if (detail.email) {
+      setFeedback(false, 'Already subscribed! Enter your email and Member Passcode above to unlock commenting.');
+    }
+  });
+
+  syncSessionUi();
+  loadComments();
+})();
+</script>
+{{- end -}}

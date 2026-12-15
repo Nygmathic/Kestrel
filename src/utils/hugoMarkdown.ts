@@ -78,75 +78,87 @@ export function extractToc(markdown: string): TocItem[] {
   return items;
 }
 
-export function generateTomlFrontmatter(post: Post): string {
-  const tagsList = post.tags.map((t) => `"${t}"`).join(', ');
+export function generateYamlFrontmatter(post: Post): string {
+  const q = (val: string) => JSON.stringify(val);
   const lines = [
-    '+++',
-    `title = "${post.title.replace(/"/g, '\\"')}"`,
-    `slug = "${post.slug}"`,
-    `date = ${post.date}T08:00:00Z`,
+    '---',
+    `title: ${q(post.title)}`,
+    `slug: ${q(post.slug)}`,
+    `date: ${post.date}T08:00:00Z`,
   ];
   if (post.lastmod) {
-    lines.push(`lastmod = ${post.lastmod}T10:30:00Z`);
+    lines.push(`lastmod: ${post.lastmod}T10:30:00Z`);
   }
-  lines.push(`draft = ${Boolean(post.draft)}`);
-  lines.push(`categories = ["${post.section}"]`);
-  lines.push(`tags = [${tagsList}]`);
+  lines.push(`draft: ${Boolean(post.draft)}`);
+  lines.push(`categories:`);
+  lines.push(`  - ${q(post.section)}`);
+  lines.push(`tags:`);
+  for (const t of post.tags) {
+    lines.push(`  - ${q(t)}`);
+  }
   if (post.series) {
-    lines.push(`series = ["${post.series}"]`);
+    lines.push(`series:`);
+    lines.push(`  - ${q(post.series)}`);
   }
   if (post.desk) {
-    lines.push(`desk = "${post.desk.replace(/"/g, '\\"')}"`);
+    lines.push(`desk: ${q(post.desk)}`);
   }
   if (post.kind) {
-    lines.push(`kind = "${post.kind.replace(/"/g, '\\"')}"`);
+    lines.push(`kind: ${q(post.kind)}`);
   }
   if (post.growthStage) {
-    lines.push(`growthStage = "${post.growthStage}"`);
+    lines.push(`growthStage: ${q(post.growthStage)}`);
   }
   if (post.corePrinciple) {
-    lines.push(`corePrinciple = "${post.corePrinciple.replace(/"/g, '\\"')}"`);
+    lines.push(`corePrinciple: ${q(post.corePrinciple)}`);
   }
   if (post.featured) {
-    lines.push(`featured = "${post.featured}"`);
+    lines.push(`featured: ${q(post.featured)}`);
   }
-  lines.push(`summary = "${post.summary.replace(/"/g, '\\"')}"`);
-  if (post.revisions && post.revisions.length > 0) {
-    lines.push('');
-    for (const rev of post.revisions) {
-      lines.push('[[params.revisions]]');
-      lines.push(`  date = "${rev.date}"`);
-      lines.push(`  note = "${rev.note.replace(/"/g, '\\"')}"`);
+  lines.push(`summary: ${q(post.summary)}`);
+
+  const hasParams =
+    (post.revisions && post.revisions.length > 0) ||
+    (post.specs && post.specs.length > 0) ||
+    Boolean(post.coverImage);
+
+  if (hasParams) {
+    lines.push('params:');
+    if (post.revisions && post.revisions.length > 0) {
+      lines.push('  revisions:');
+      for (const rev of post.revisions) {
+        lines.push(`    - date: ${q(rev.date)}`);
+        lines.push(`      note: ${q(rev.note)}`);
+      }
+    }
+    if (post.specs && post.specs.length > 0) {
+      lines.push('  specs:');
+      for (const spec of post.specs) {
+        lines.push(`    - label: ${q(spec.label)}`);
+        lines.push(`      value: ${q(spec.value)}`);
+      }
+    }
+    if (post.coverImage) {
+      const hugoImg = post.coverImage.startsWith('/src/assets/images/')
+        ? post.coverImage.replace('/src/assets/images/', '/images/')
+        : post.coverImage;
+      lines.push('  cover:');
+      lines.push(`    image: ${q(hugoImg)}`);
+      if (post.coverAlt) {
+        lines.push(`    alt: ${q(post.coverAlt)}`);
+      }
+      if (post.coverCaption) {
+        lines.push(`    caption: ${q(post.coverCaption)}`);
+      }
     }
   }
-  if (post.specs && post.specs.length > 0) {
-    lines.push('');
-    for (const spec of post.specs) {
-      lines.push('[[params.specs]]');
-      lines.push(`  label = "${spec.label.replace(/"/g, '\\"')}"`);
-      lines.push(`  value = "${spec.value.replace(/"/g, '\\"')}"`);
-    }
-  }
-  if (post.coverImage) {
-    const hugoImg = post.coverImage.startsWith('/src/assets/images/')
-      ? post.coverImage.replace('/src/assets/images/', '/images/')
-      : post.coverImage;
-    lines.push('');
-    lines.push('[params.cover]');
-    lines.push(`  image = "${hugoImg.replace(/"/g, '\\"')}"`);
-    if (post.coverAlt) {
-      lines.push(`  alt = "${post.coverAlt.replace(/"/g, '\\"')}"`);
-    }
-    if (post.coverCaption) {
-      lines.push(`  caption = "${post.coverCaption.replace(/"/g, '\\"')}"`);
-    }
-  }
-  lines.push('+++');
+
+  lines.push('---');
   return lines.join('\n');
 }
 
 export function generateHugoBundleMarkdown(post: Post): string {
-  return `${generateTomlFrontmatter(post)}\n\n${post.body.trim()}\n`;
+  return `${generateYamlFrontmatter(post)}\n\n${post.body.trim()}\n`;
 }
 
 export type MarkdownBlock =
@@ -162,7 +174,12 @@ export type MarkdownBlock =
       rows: BenchmarkRow[];
     }
   | { type: 'quote'; text: string }
-  | { type: 'list'; ordered: boolean; items: string[] }
+  | {
+      type: 'list';
+      ordered: boolean;
+      items: string[];
+      sublists?: Record<number, { ordered: boolean; items: string[] }>;
+    }
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'image'; alt: string; url: string };
 
@@ -316,18 +333,61 @@ export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Unordered or ordered list
+    // Unordered or ordered list (supports nested sub-lists and wrapped lines)
     if (trimmed.match(/^[-*]\s+/) || trimmed.match(/^\d+\.\s+/)) {
       const ordered = Boolean(trimmed.match(/^\d+\.\s+/));
+      const baseIndent = line.search(/\S|$/);
       const items: string[] = [];
-      while (
-        i < lines.length &&
-        (ordered ? lines[i].trim().match(/^\d+\.\s+/) : lines[i].trim().match(/^[-*]\s+/))
-      ) {
-        items.push(lines[i].trim().replace(/^([-*]|\d+\.)\s+/, ''));
-        i++;
+      const sublists: Record<number, { ordered: boolean; items: string[] }> = {};
+
+      while (i < lines.length) {
+        const curLine = lines[i];
+        const curTrim = curLine.trim();
+        if (!curTrim) break;
+        const curIndent = curLine.search(/\S|$/);
+        const isUl = /^[-*]\s+/.test(curTrim);
+        const isOl = /^\d+\.\s+/.test(curTrim);
+
+        if ((isUl || isOl) && curIndent > baseIndent && items.length > 0) {
+          const parentIdx = items.length - 1;
+          if (!sublists[parentIdx]) {
+            sublists[parentIdx] = { ordered: isOl, items: [] };
+          }
+          sublists[parentIdx].items.push(curTrim.replace(/^([-*]|\d+\.)\s+/, ''));
+          i++;
+          continue;
+        }
+
+        if (ordered ? isOl : isUl) {
+          items.push(curTrim.replace(/^([-*]|\d+\.)\s+/, ''));
+          i++;
+          continue;
+        }
+
+        // Wrapped continuation line belonging to previous item
+        if (
+          curIndent >= baseIndent + 2 &&
+          items.length > 0 &&
+          !curTrim.startsWith('```') &&
+          !curTrim.startsWith('##') &&
+          !curTrim.startsWith('|') &&
+          !curTrim.startsWith('>') &&
+          !curTrim.startsWith('{{<')
+        ) {
+          items[items.length - 1] = `${items[items.length - 1]} ${curTrim}`;
+          i++;
+          continue;
+        }
+
+        break;
       }
-      blocks.push({ type: 'list', ordered, items });
+
+      blocks.push({
+        type: 'list',
+        ordered,
+        items,
+        sublists: Object.keys(sublists).length > 0 ? sublists : undefined,
+      });
       continue;
     }
 

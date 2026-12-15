@@ -762,6 +762,8 @@
         var topicsBtn = document.getElementById('tj-topics-btn');
         var mobileDrawer = document.getElementById('tj-mobile-drawer');
         var mobileBtn = document.getElementById('tj-mobile-btn');
+        var mobileOpenIcon = document.getElementById('tj-mobile-icon-open');
+        var mobileCloseIcon = document.getElementById('tj-mobile-icon-close');
         if (topicsCurtain) topicsCurtain.hidden = true;
         if (topicsBtn) {
           topicsBtn.setAttribute('aria-expanded', 'false');
@@ -769,6 +771,8 @@
         }
         if (mobileDrawer) mobileDrawer.hidden = true;
         if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+        if (mobileOpenIcon) mobileOpenIcon.hidden = false;
+        if (mobileCloseIcon) mobileCloseIcon.hidden = true;
 
         var target = document.getElementById('newsletter-signup');
         if (!target) {
@@ -787,6 +791,7 @@
       var emailEl = document.getElementById('newsletter-email');
       var nameEl = document.getElementById('newsletter-name');
       var deskEl = document.getElementById('newsletter-desk');
+      var passcodeEl = document.getElementById('newsletter-passcode');
       var submitBtn = document.getElementById('tj-newsletter-submit');
       var submitLbl = document.getElementById('tj-newsletter-submit-label');
       var feedbackEl = document.getElementById('tj-newsletter-feedback');
@@ -811,6 +816,13 @@
           return;
         }
 
+        var customPasscode = (passcodeEl && passcodeEl.value ? passcodeEl.value : '').trim();
+        if (customPasscode && customPasscode.length < 4) {
+          showFeedback(true, 'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).');
+          if (passcodeEl) passcodeEl.focus();
+          return;
+        }
+
         var webhookUrl = (form.getAttribute('data-webhook') || '').trim();
         if (!webhookUrl) {
           showFeedback(true, 'Newsletter webhook endpoint is not configured.');
@@ -818,9 +830,11 @@
         }
 
         var payload = {
+          action: 'subscribe',
           email: email,
           name: nameEl && nameEl.value ? nameEl.value.trim() : '',
           desk: deskEl && deskEl.value ? deskEl.value : 'All Desks',
+          passcode: customPasscode,
           subscribedAt: new Date().toISOString(),
           source: window.location.pathname || '/'
         };
@@ -828,16 +842,54 @@
         if (submitBtn) submitBtn.disabled = true;
         if (submitLbl) submitLbl.textContent = 'Subscribing...';
 
+        var isAppsScript = webhookUrl.indexOf('script.google.com') !== -1;
         fetch(webhookUrl, {
           method: 'POST',
-          mode: 'no-cors',
+          mode: isAppsScript ? 'cors' : 'no-cors',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         })
-          .then(function () {
+          .then(function (res) {
+            if (!isAppsScript) return null;
+            return res.text().then(function (txt) {
+              try { return JSON.parse(txt); } catch (err) { return null; }
+            });
+          })
+          .then(function (data) {
+            try {
+              sessionStorage.setItem('tj_last_subscribed_v1', JSON.stringify({ email: email, name: payload.name }));
+              if (data && data.token) {
+                localStorage.setItem('techjournal_member_session_v1', JSON.stringify({
+                  token: data.token,
+                  name: data.name || payload.name || '',
+                  emailHint: data.emailHint || email,
+                  expiresAt: data.expiresAt || '',
+                  memberCode: data.memberCode || ''
+                }));
+              }
+              window.dispatchEvent(new CustomEvent('tj:subscribed', {
+                detail: {
+                  email: email,
+                  name: (data && data.name) || payload.name,
+                  token: data && data.token ? data.token : '',
+                  memberCode: data && data.memberCode ? data.memberCode : '',
+                  emailHint: data && data.emailHint ? data.emailHint : email,
+                  expiresAt: data && data.expiresAt ? data.expiresAt : ''
+                }
+              }));
+            } catch (err) {}
+            if (data && data.ok === false) {
+              showFeedback(true, data.message || 'Could not subscribe right now.');
+              return;
+            }
             if (emailEl) emailEl.value = '';
             if (nameEl) nameEl.value = '';
-            showFeedback(false, 'Subscribed ' + email + '. Thank you for joining the Field Dispatch.');
+            if (passcodeEl) passcodeEl.value = '';
+            showFeedback(
+              false,
+              (data && data.message) || ('Subscribed ' + email + '. Thank you for joining the Field Dispatch.')
+            );
           })
           .catch(function () {
             showFeedback(true, 'Could not submit subscription right now. Please try again.');

@@ -1,0 +1,228 @@
+{{ define "main" }}
+{{ $posts := .Pages.ByDate.Reverse }}
+{{ $groups := $posts.GroupByDate "2006" }}
+<header class="section-header archive-masthead">
+  <div class="section-kicker">Complete Publication Archive &middot; {{ len $posts }} Monographs</div>
+  <div class="archive-title-row">
+    <div>
+      <h1 class="section-title">{{ .Title | default "Complete Archive" }}</h1>
+      <p class="section-desc">Chronological ledger of every engineering monograph, benchmark study, and hardening guide—filterable by desk, publication year, or oldest-first sequence.</p>
+    </div>
+    <div class="archive-year-jumps" aria-label="Jump to publication year">
+      <span class="archive-jump-label">Years:</span>
+      {{ range $groups }}
+      <a href="#year-{{ .Key }}" class="archive-year-link">{{ .Key }} <span class="archive-year-count">({{ len .Pages }})</span></a>
+      {{ end }}
+    </div>
+  </div>
+</header>
+
+<section class="archive-controls" aria-label="Filter and sort archive">
+  <div class="archive-controls-top">
+    <div class="archive-search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="tj-archive-q" type="search" placeholder="Search older guides, titles, commands, or tags..." aria-label="Search archive" />
+    </div>
+    <div class="archive-selects">
+      <label class="archive-select-group">
+        <span>Year</span>
+        <select id="tj-archive-year">
+          <option value="ALL">All Years</option>
+          {{ range $groups }}
+          <option value="{{ .Key }}">{{ .Key }} ({{ len .Pages }})</option>
+          {{ end }}
+        </select>
+      </label>
+      <label class="archive-select-group">
+        <span>Sort</span>
+        <select id="tj-archive-sort">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="updated">Recently Updated</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="archive-desk-row">
+    <div class="archive-desk-tabs" id="tj-archive-desks" role="group" aria-label="Filter by editorial desk">
+      <button type="button" class="archive-desk-btn is-active" data-desk="ALL">All Desks</button>
+      <button type="button" class="archive-desk-btn" data-desk="ai-systems">AI Systems</button>
+      <button type="button" class="archive-desk-btn" data-desk="engineering">Engineering</button>
+      <button type="button" class="archive-desk-btn" data-desk="linux">Linux</button>
+      <button type="button" class="archive-desk-btn" data-desk="silicon">Silicon</button>
+      <button type="button" class="archive-desk-btn" data-desk="security">Security</button>
+      <button type="button" class="archive-desk-btn" data-desk="workflows">Workflows</button>
+    </div>
+    <div class="archive-status-meta">
+      <span id="tj-archive-count">{{ len $posts }} of {{ len $posts }} studies</span>
+      <button type="button" id="tj-archive-reset" class="archive-reset-btn" hidden>Reset</button>
+    </div>
+  </div>
+</section>
+
+<div id="tj-archive-empty" class="bookmarks-empty" hidden>
+  <h2>No matching monographs</h2>
+  <p>No archived guides matched your current desk, year, or keyword filters.</p>
+</div>
+
+<div id="tj-archive-groups" class="archive-groups">
+  {{ range $groups }}
+  <section class="archive-year-section" id="year-{{ .Key }}" data-year="{{ .Key }}">
+    <div class="archive-year-head">
+      <h2>{{ .Key }}</h2>
+      <span class="archive-year-sub">{{ len .Pages }} {{ if eq (len .Pages) 1 }}study{{ else }}studies{{ end }}</span>
+    </div>
+    <div class="archive-ledger-list">
+      {{ range .Pages }}
+      {{ $cat := "Engineering" }}
+      {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+      {{ $catSlug := $cat | urlize }}
+      {{ $slug := "" }}
+      {{ with .Params.slug }}{{ $slug = . }}{{ else }}{{ with .File }}{{ $slug = .ContentBaseName }}{{ end }}{{ end }}
+      {{ $stage := .Params.growthStage | default "Seedling" }}
+      {{ $tended := .Date }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $tended = .Lastmod }}{{ end }}
+      {{ $tagsStr := "" }}
+      {{ with .Params.tags }}{{ $tagsStr = delimit . " " }}{{ end }}
+      <article class="archive-ledger-row"
+        data-year="{{ .Date.Format "2006" }}"
+        data-desk="{{ $catSlug }}"
+        data-date="{{ .Date.Format "2006-01-02" }}"
+        data-updated="{{ $tended.Format "2006-01-02" }}"
+        data-search="{{ lower (printf "%s %s %s %s %s" .Title (.Params.summary | default "") $cat $tagsStr (.Params.desk | default "")) }}">
+        <div class="archive-row-dates">
+          <time datetime="{{ .Date.Format "2006-01-02" }}" class="archive-pub-date">{{ .Date.Format "Jan 02, 2006" }}</time>
+          {{ if .Lastmod.After .Date }}
+          <span class="archive-upd-date">Upd. {{ $tended.Format "Jan 02" }}</span>
+          {{ end }}
+        </div>
+        <div class="archive-row-body">
+          <div class="archive-row-meta">
+            <span class="stage-bar stage-{{ $stage | lower }}" aria-hidden="true"></span>
+            <a href="{{ (printf "/categories/%s/" $catSlug) | relURL }}" class="cat-badge cat-{{ $catSlug }}" style="text-decoration:none;">{{ $cat }}</a>
+            {{ with .Params.series }}<span aria-hidden="true">/</span><span class="archive-series-name">{{ index . 0 }}</span>{{ end }}
+          </div>
+          <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+        </div>
+        <div class="archive-row-actions">
+          <span class="dispatch-time">{{ .ReadingTime }}m</span>
+          {{ if $slug }}
+          <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $slug }}"><span class="tj-bm-label">Save</span></button>
+          {{ end }}
+        </div>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('tj-archive-groups');
+    if (!root) return;
+    var qEl = document.getElementById('tj-archive-q');
+    var yearEl = document.getElementById('tj-archive-year');
+    var sortEl = document.getElementById('tj-archive-sort');
+    var desksWrap = document.getElementById('tj-archive-desks');
+    var countEl = document.getElementById('tj-archive-count');
+    var resetBtn = document.getElementById('tj-archive-reset');
+    var emptyEl = document.getElementById('tj-archive-empty');
+
+    var activeDesk = 'ALL';
+    var allRows = Array.prototype.slice.call(root.querySelectorAll('.archive-ledger-row'));
+    var sections = Array.prototype.slice.call(root.querySelectorAll('.archive-year-section'));
+    var totalCount = allRows.length;
+
+    function applyFilterAndSort() {
+      var q = (qEl && qEl.value ? qEl.value : '').trim().toLowerCase();
+      var yr = yearEl ? yearEl.value : 'ALL';
+      var sortMode = sortEl ? sortEl.value : 'newest';
+
+      // Re-order year sections for oldest vs newest
+      var orderedSections = sections.slice().sort(function (a, b) {
+        var ay = Number(a.getAttribute('data-year') || '0');
+        var by = Number(b.getAttribute('data-year') || '0');
+        return sortMode === 'oldest' ? ay - by : by - ay;
+      });
+      orderedSections.forEach(function (sec) {
+        root.appendChild(sec);
+        var list = sec.querySelector('.archive-ledger-list');
+        if (!list) return;
+        var secRows = Array.prototype.slice.call(list.querySelectorAll('.archive-ledger-row'));
+        secRows.sort(function (a, b) {
+          if (sortMode === 'oldest') {
+            return String(a.getAttribute('data-date') || '').localeCompare(String(b.getAttribute('data-date') || ''));
+          }
+          if (sortMode === 'updated') {
+            return String(b.getAttribute('data-updated') || '').localeCompare(String(a.getAttribute('data-updated') || ''));
+          }
+          return String(b.getAttribute('data-date') || '').localeCompare(String(a.getAttribute('data-date') || ''));
+        });
+        secRows.forEach(function (r) { list.appendChild(r); });
+      });
+
+      var visibleTotal = 0;
+      sections.forEach(function (sec) {
+        var secYear = sec.getAttribute('data-year') || '';
+        var rows = Array.prototype.slice.call(sec.querySelectorAll('.archive-ledger-row'));
+        var visibleInSec = 0;
+        rows.forEach(function (row) {
+          var matchYear = yr === 'ALL' || secYear === yr;
+          var matchDesk = activeDesk === 'ALL' || row.getAttribute('data-desk') === activeDesk;
+          var matchQ = !q || String(row.getAttribute('data-search') || '').indexOf(q) !== -1;
+          var show = matchYear && matchDesk && matchQ;
+          row.hidden = !show;
+          if (show) {
+            visibleInSec += 1;
+            visibleTotal += 1;
+          }
+        });
+        sec.hidden = visibleInSec === 0;
+        var sub = sec.querySelector('.archive-year-sub');
+        if (sub) sub.textContent = visibleInSec + (visibleInSec === 1 ? ' study' : ' studies');
+      });
+
+      if (countEl) {
+        countEl.textContent = visibleTotal + ' of ' + totalCount + ' studies';
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visibleTotal !== 0;
+      }
+      if (resetBtn) {
+        resetBtn.hidden = !(q || yr !== 'ALL' || activeDesk !== 'ALL' || sortMode !== 'newest');
+      }
+    }
+
+    if (qEl) qEl.addEventListener('input', applyFilterAndSort);
+    if (yearEl) yearEl.addEventListener('change', applyFilterAndSort);
+    if (sortEl) sortEl.addEventListener('change', applyFilterAndSort);
+    if (desksWrap) {
+      desksWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.archive-desk-btn');
+        if (!btn) return;
+        activeDesk = btn.getAttribute('data-desk') || 'ALL';
+        Array.prototype.forEach.call(desksWrap.querySelectorAll('.archive-desk-btn'), function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        applyFilterAndSort();
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        if (qEl) qEl.value = '';
+        if (yearEl) yearEl.value = 'ALL';
+        if (sortEl) sortEl.value = 'newest';
+        activeDesk = 'ALL';
+        if (desksWrap) {
+          Array.prototype.forEach.call(desksWrap.querySelectorAll('.archive-desk-btn'), function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-desk') === 'ALL');
+          });
+        }
+        applyFilterAndSort();
+      });
+    }
+  })();
+</script>
+{{ end }}

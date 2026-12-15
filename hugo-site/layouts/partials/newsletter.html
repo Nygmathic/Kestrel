@@ -1,4 +1,4 @@
-{{- $webhook := site.Params.newsletterWebhook | default "https://script.google.com/macros/s/AKfycbwd84JCpEBnTLTZJ_vx0koxPivzW_dVmAzHDKNLfTyX1iZ3Pv6M-cDx7-dytSwikfsuwA/exec" -}}
+{{- $webhook := site.Params.newsletterWebhook | default "https://script.google.com/macros/s/AKfycbzjRHUu125XxQ2BEj-ATucQHloAkVwL5NABNuyfI4gBpBGW3FI0T5X1tPt1oUgpDICTfQ/exec" -}}
 <section id="newsletter-signup" class="newsletter-section{{ if .IsHome }} newsletter-embedded{{ end }}" aria-labelledby="newsletter-heading">
   <div class="newsletter-card">
     <div class="newsletter-grid">
@@ -38,6 +38,10 @@
                 <option value="Security">Security</option>
                 <option value="Workflows">Workflows</option>
               </select>
+            </div>
+            <div class="newsletter-field newsletter-field-passcode">
+              <label for="newsletter-passcode">Custom Unlock Token (Optional)</label>
+              <input id="newsletter-passcode" name="passcode" type="text" maxlength="64" placeholder="4+ chars (or auto-generated)" autocomplete="new-password" />
             </div>
           </div>
 

@@ -49,7 +49,7 @@ interface ComposerViewProps {
 }
 
 type PopoverKind = 'link' | 'image' | 'code' | 'benchmark' | 'callout' | 'style' | null;
-type ComposerViewMode = 'split' | 'write' | 'preview' | 'toml';
+type ComposerViewMode = 'split' | 'write' | 'preview' | 'yaml';
 
 const SECTIONS: TopicCategory[] = [
   'AI Systems',
@@ -888,7 +888,7 @@ export function ComposerView({
             {wordCount} words · {readTime} min
           </span>
           <div className="inline-flex p-0.5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-white dark:bg-[#071122]">
-            {(['split', 'write', 'preview', 'toml'] as ComposerViewMode[]).map((mode) => (
+            {(['split', 'write', 'preview', 'yaml'] as ComposerViewMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -899,7 +899,7 @@ export function ComposerView({
                     : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
                 }`}
               >
-                {mode === 'toml' ? 'TOML' : mode}
+                {mode === 'yaml' ? 'YAML' : mode}
               </button>
             ))}
           </div>
@@ -1125,7 +1125,7 @@ export function ComposerView({
             onChange={(e) => setCodeLang(e.target.value)}
             className="px-3.5 py-2 text-xs font-mono rounded-xl bg-white dark:bg-[#071122] text-[#1D1D1F] dark:text-[#F5F5F7]"
           >
-            {['bash', 'c', 'rust', 'go', 'python', 'nix', 'toml', 'swift', 'diff'].map((l) => (
+            {['bash', 'c', 'rust', 'go', 'python', 'nix', 'yaml', 'toml', 'swift', 'diff'].map((l) => (
               <option key={l} value={l}>
                 {l}
               </option>
@@ -1354,9 +1354,9 @@ export function ComposerView({
           </div>
         )}
 
-        {(viewMode === 'split' || viewMode === 'preview' || viewMode === 'toml') && (
+        {(viewMode === 'split' || viewMode === 'preview' || viewMode === 'yaml') && (
           <div className="p-6 sm:p-8 rounded-2xl border border-[#D2D2D7]/60 dark:border-white/[0.16] bg-white dark:bg-[#071122] max-h-[680px] overflow-y-auto">
-            {viewMode === 'toml' ? (
+            {viewMode === 'yaml' ? (
               <pre className="font-mono text-xs leading-6 text-[#1D1D1F] dark:text-[#D2D2D7] whitespace-pre-wrap">
                 {bundleMarkdown}
               </pre>

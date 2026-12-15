@@ -1,43 +1,37 @@
-+++
-title = "Defending Against Voice Cloning and Synthetic Phishing With Hardware Keys & Provenance"
-slug = "defending-voice-cloning-phishing-hardware-keys"
-date = 2026-11-11T08:00:00Z
-lastmod = 2026-11-18T10:30:00Z
-draft = false
-categories = ["Security"]
-tags = ["security", "passkeys", "fido2", "anti-phishing"]
-series = ["Identity in an Era of Synthetic Media"]
-desk = "Identity & Defensive Security"
-kind = "Security Playbook"
-growthStage = "Budding"
-corePrinciple = "Replace perceptual trust (how an email reads or a voice sounds) with origin-bound asymmetric cryptography and mandatory dual-channel verification."
-summary = "Real-time voice synthesis and hyper-personalized phishing dismantle traditional SMS codes, TOTP apps, and \"call back to verify\" habits. Here is a concrete defensive blueprint for individuals and teams built on FIDO2 hardware keys and out-of-band verification."
-
-[[params.revisions]]
-  date = "2026-11-18"
-  note = "Added C2PA release provenance checks and ed25519-sk hardware SSH workflow."
-[[params.revisions]]
-  date = "2026-11-11"
-  note = "Initial AitM phishing proxy defense and hardware security key hardening sequence."
-
-[[params.specs]]
-  label = "Auth Standard"
-  value = "WebAuthn / FIDO2 Resident Hardware Keys"
-[[params.specs]]
-  label = "Phishing Vector Closed"
-  value = "Reverse-Proxy Adversary-in-the-Middle (AitM)"
-[[params.specs]]
-  label = "Out-of-Band Protocol"
-  value = "Dual-Channel Pre-Agreed Verification"
-[[params.specs]]
-  label = "Deployment Target"
-  value = "Email, Cloud Root, Source Repos & Finance"
-
-[params.cover]
-  image = "/images/hero_iphone_titanium_1795792144575.jpg"
-  alt = "Mobile security hardware and physical FIDO2 security keys enforcing phishing-resistant authentication"
-  caption = "Fig. 08 — Domain-bound cryptographic keys eliminate real-time credential and MFA code relay attacks."
-+++
+---
+title: "Defending Against Voice Cloning and Synthetic Phishing With Hardware Keys & Provenance"
+slug: "defending-voice-cloning-phishing-hardware-keys"
+date: 2026-11-11T08:00:00Z
+lastmod: 2026-11-18T10:30:00Z
+draft: false
+categories: ["Security"]
+tags: ["security", "passkeys", "fido2", "anti-phishing"]
+series: ["Identity in an Era of Synthetic Media"]
+desk: "Identity & Defensive Security"
+kind: "Security Playbook"
+growthStage: "Budding"
+corePrinciple: "Replace perceptual trust (how an email reads or a voice sounds) with origin-bound asymmetric cryptography and mandatory dual-channel verification."
+summary: "Real-time voice synthesis and hyper-personalized phishing dismantle traditional SMS codes, TOTP apps, and \"call back to verify\" habits. Here is a concrete defensive blueprint for individuals and teams built on FIDO2 hardware keys and out-of-band verification."
+params:
+  revisions:
+    - date: "2026-11-18"
+      note: "Added C2PA release provenance checks and ed25519-sk hardware SSH workflow."
+    - date: "2026-11-11"
+      note: "Initial AitM phishing proxy defense and hardware security key hardening sequence."
+  specs:
+    - label: "Auth Standard"
+      value: "WebAuthn / FIDO2 Resident Hardware Keys"
+    - label: "Phishing Vector Closed"
+      value: "Reverse-Proxy Adversary-in-the-Middle (AitM)"
+    - label: "Out-of-Band Protocol"
+      value: "Dual-Channel Pre-Agreed Verification"
+    - label: "Deployment Target"
+      value: "Email, Cloud Root, Source Repos & Finance"
+  cover:
+    image: "/images/hero_iphone_titanium_1795792144575.jpg"
+    alt: "Mobile security hardware and physical FIDO2 security keys enforcing phishing-resistant authentication"
+    caption: "Fig. 08 — Domain-bound cryptographic keys eliminate real-time credential and MFA code relay attacks."
+---
 
 Two shifts have quietly broken traditional personal and workplace security assumptions. First, phishing lures no longer suffer from clumsy grammar or generic templates: automated reconnaissance pulls public LinkedIn updates, open-source commits, and vendor billing invoices to craft bespoke messages indistinguishable from real colleague requests. Second, commercial-grade voice cloning turns three seconds of podcast, conference talk, or voicemail audio into a live phone call that sounds eerily like an executive, IT helpdesk agent, or family member asking for an urgent approval.
 

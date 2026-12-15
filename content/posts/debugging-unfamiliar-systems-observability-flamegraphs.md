@@ -1,43 +1,37 @@
-+++
-title = "Debugging Systems You Didn’t Write: Observability, Flamegraphs, and Root-Cause Craft"
-slug = "debugging-unfamiliar-systems-observability-flamegraphs"
-date = 2026-11-16T08:00:00Z
-lastmod = 2026-11-22T10:30:00Z
-draft = false
-categories = ["Engineering"]
-tags = ["debugging", "observability", "flamegraphs", "profiling"]
-series = ["Surviving & Thriving in the AI Era"]
-desk = "Performance & Incident Craft"
-kind = "Technical Deep Dive"
-growthStage = "Evergreen"
-corePrinciple = "Never hypothesize from static source text while a process is live; sample CPU, off-CPU waits, and heap deltas first, then encode the proof inside a failing regression test."
-summary = "Pasting stack traces into a chat window works on syntax errors, yet leaves engineers helpless on tail stalls, memory growth, and silent race bugs inside unfamiliar codebases. Here is a practical field method for diagnosing black-box systems systematically."
-
-[[params.revisions]]
-  date = "2026-11-22"
-  note = "Added eBPF off-CPU tracing guidance alongside 3-snapshot heap attribution protocol."
-[[params.revisions]]
-  date = "2026-11-16"
-  note = "Published 99 Hz DWARF flamegraph playbook and symptom triage matrix."
-
-[[params.specs]]
-  label = "Diagnostic Toolkit"
-  value = "perf / eBPF + OpenTelemetry + Heap Snapshots"
-[[params.specs]]
-  label = "Case Study Faults"
-  value = "Tail p99 Lock Contention · Event Loop Blocking · Leak"
-[[params.specs]]
-  label = "Sampling Overhead"
-  value = "< 1.2% CPU under live production traffic"
-[[params.specs]]
-  label = "Resolution Target"
-  value = "Evidence-Backed Root Cause in Under 30 Min"
-
-[params.cover]
-  image = "/images/verge_observability_flamegraph_lab_1797066437461.jpg"
-  alt = "Server node running eBPF CPU flamegraph sampling and distributed trace correlation"
-  caption = "Fig. 07 — Pinpointing tail-latency lock contention inside inherited third-party and generated services."
-+++
+---
+title: "Debugging Systems You Didn’t Write: Observability, Flamegraphs, and Root-Cause Craft"
+slug: "debugging-unfamiliar-systems-observability-flamegraphs"
+date: 2026-11-16T08:00:00Z
+lastmod: 2026-11-22T10:30:00Z
+draft: false
+categories: ["Engineering"]
+tags: ["debugging", "observability", "flamegraphs", "profiling"]
+series: ["Surviving & Thriving in the AI Era"]
+desk: "Performance & Incident Craft"
+kind: "Technical Deep Dive"
+growthStage: "Evergreen"
+corePrinciple: "Never hypothesize from static source text while a process is live; sample CPU, off-CPU waits, and heap deltas first, then encode the proof inside a failing regression test."
+summary: "Pasting stack traces into a chat window works on syntax errors, yet leaves engineers helpless on tail stalls, memory growth, and silent race bugs inside unfamiliar codebases. Here is a practical field method for diagnosing black-box systems systematically."
+params:
+  revisions:
+    - date: "2026-11-22"
+      note: "Added eBPF off-CPU tracing guidance alongside 3-snapshot heap attribution protocol."
+    - date: "2026-11-16"
+      note: "Published 99 Hz DWARF flamegraph playbook and symptom triage matrix."
+  specs:
+    - label: "Diagnostic Toolkit"
+      value: "perf / eBPF + OpenTelemetry + Heap Snapshots"
+    - label: "Case Study Faults"
+      value: "Tail p99 Lock Contention · Event Loop Blocking · Leak"
+    - label: "Sampling Overhead"
+      value: "< 1.2% CPU under live production traffic"
+    - label: "Resolution Target"
+      value: "Evidence-Backed Root Cause in Under 30 Min"
+  cover:
+    image: "/images/verge_observability_flamegraph_lab_1797066437461.jpg"
+    alt: "Server node running eBPF CPU flamegraph sampling and distributed trace correlation"
+    caption: "Fig. 07 — Pinpointing tail-latency lock contention inside inherited third-party and generated services."
+---
 
 One unintended side effect of rapid software generation is that engineers spend far more time inheriting and troubleshooting code nobody on the team fully understands anymore. Maybe a contractor built a microservice six months ago, maybe an urgent weekend patch glued three SDKs together, or maybe an open-source dependency upgraded quietly last week.
 

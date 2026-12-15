@@ -1,42 +1,52 @@
-# techjournal (Static Bundle)
+# techjournal (Static Hugo Edition)
 
-A clean, futuristic static technical publication covering AI systems, software engineering reliability, Linux isolation, client silicon, security, and local-first workflows.
+A fast, mobile-first static technical publication powered solely by **Hugo** and **YAML** (`hugo.yaml`), designed to be hosted on GitHub and deployed directly on **Cloudflare Pages** with zero Node.js, React, or Vite build dependencies.
 
 ## Prerequisites
 
-Install Hugo Extended (v0.128+ recommended for WebP/image processing):
+Install **Hugo Extended** (v0.163+ / v0.170.1 recommended for WebP/AVIF image pipelines):
 
 ```bash
 # macOS
 brew install hugo
 
-# Arch / Linux
-sudo pacman -S hugo   # or apt install hugo
+# Arch / Ubuntu / Debian
+sudo pacman -S hugo   # or install official hugo_extended .deb from GitHub releases
 ```
 
-## Option 1: Embedded Graphical Browser Studio
-
-Run the local preview server with drafts enabled:
+## Local Development
 
 ```bash
 hugo server -D
 ```
 
-Open **http://localhost:1313/write/** directly in your browser to read existing posts, edit drafts, insert formatted headings/code/benchmarks/images graphically, preview live, and save directly to `content/posts/` (click **Link Project Folder** in Chromium browsers to read & save directly on disk without any extra script).
+- Live site: **http://localhost:1313/**
+- Built-in YAML Studio: **http://localhost:1313/write/** (available automatically during `hugo server`, excluded from production builds)
 
-## Option 2: Run With Local Writer Companion (`writer.mjs`)
+*(Optional: if you prefer a local filesystem REST bridge for uploading images and editing files without browser File System Access, you can optionally run `node writer.mjs`, though Hugo itself requires no Node.js runtime.)*
 
-Start the server together with the zero-dependency local writer companion (requires Node.js 18+):
-
-```bash
-node writer.mjs
-```
-
-Open **http://localhost:1313/write/** to browse all `content/posts/*.md` files, upload images into `assets/images/` (automatically resized & converted to WebP by Hugo), save drafts, publish, or delete posts with 1-click automatic live reload.
-
-## Build for Production
+## Production Build
 
 ```bash
 hugo --gc --minify
-# Output generated in ./public/
+# Pure static HTML/CSS/XML/JSON + optimized WebP/JPEG output is written to ./public/
 ```
+
+## Deploy on GitHub + Cloudflare Pages
+
+1. Push this repository to GitHub (`hugo.yaml`, `.hugo-version`, `content/`, `layouts/`, `static/`, `assets/`).
+2. In **Cloudflare Pages** -> **Create application** -> **Connect to Git**:
+   - **Framework preset**: `Hugo`
+   - **Build command**: `hugo --gc --minify`
+   - **Build output directory**: `public`
+   - **Environment variables**: `HUGO_VERSION` = `0.170.1` (also pinned in `.hugo-version`)
+
+## Subscriber-Gated Comments (Google Sheets + Apps Script — No MailApp Required)
+
+Articles include a subscriber-only comment section backed by your Google Sheet and Apps Script Web App (`google-apps-script/Code.gs`) without requiring `MailApp` or email-sending permissions:
+
+1. Open your Google Apps Script project (`Extensions` -> `Apps Script` on your subscriber Sheet, or `script.google.com`).
+2. Paste `google-apps-script/Code.gs` and click **Save** (only requires Google Sheets access).
+3. Click **Deploy** -> **Manage deployments** -> edit your active Web App deployment -> select **New version** -> **Deploy** (keep **Execute as: Me** and **Who has access: Anyone**).
+4. New subscribers immediately receive a Member Passcode and unlock commenting automatically; existing subscribers choose a passcode on first sign-in. Comment moderation lives in the `Comments` sheet tab (`Approved` = `TRUE`/`FALSE`).
+

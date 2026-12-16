@@ -19,7 +19,7 @@ export function SearchModal({ isOpen, onClose, posts, onSelectArticle }: SearchM
   useEffect(() => {
     if (isOpen) {
       setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 20);
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 20);
     }
   }, [isOpen]);
 
@@ -56,7 +56,7 @@ export function SearchModal({ isOpen, onClose, posts, onSelectArticle }: SearchM
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-[4px] border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(3,9,20,0.45)] overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(3,9,20,0.45)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-black/[0.10] dark:border-white/[0.12]">
@@ -73,7 +73,7 @@ export function SearchModal({ isOpen, onClose, posts, onSelectArticle }: SearchM
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="p-1 text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] hover:bg-[#F4F4F6] dark:hover:text-[#F5F5F7] dark:hover:bg-[#132645] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

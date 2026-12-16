@@ -114,7 +114,7 @@ export function HomeView({
           <button
             type="button"
             onClick={onResetTopic}
-            className="px-3.5 py-2 text-xs font-mono font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F5F5F7] dark:hover:border-[#3B82F6] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+            className="px-3.5 py-2 text-xs font-mono font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white transition-colors cursor-pointer"
           >
             &larr; Front Page
           </button>
@@ -124,7 +124,7 @@ export function HomeView({
         {moc && (
           <section
             aria-label={`${sectionOverride} learning sequence`}
-            className="border border-black/[0.14] dark:border-white/[0.16] rounded-[3px] bg-[#F4F4F6] dark:bg-[#0D1B33]"
+            className="border border-black/[0.14] dark:border-white/[0.16] rounded-2xl overflow-hidden bg-[#F4F4F6] dark:bg-[#0D1B33]"
           >
             <div className="p-6 sm:p-7 flex flex-wrap items-baseline justify-between gap-4 border-b border-black/[0.12] dark:border-white/[0.14]">
               <div>
@@ -188,7 +188,7 @@ export function HomeView({
 
         {lead ? (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-16 border-b border-black/[0.12] dark:border-white/[0.14]">
-            <div className="lg:col-span-6 flex flex-col justify-between">
+            <div className="lg:col-span-6 min-w-0 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums mb-4">
                   <span className="font-bold uppercase tracking-[0.08em] text-[#0A0A0C] dark:text-[#F5F5F7]">
@@ -225,7 +225,7 @@ export function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpenArticle(lead.slug)}
-                  className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#60A5FA] transition-colors cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#2563EB] transition-colors cursor-pointer"
                 >
                   <span>Read Anchor Study</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -234,10 +234,10 @@ export function HomeView({
                   type="button"
                   onClick={() => onToggleBookmark(lead.slug)}
                   aria-label="Save article for later"
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-[3px] border text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                     bookmarkedSlugs.includes(lead.slug)
-                      ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] dark:border-[#3B82F6]/60 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]'
-                      : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:border-[#3B82F6] dark:hover:text-[#3B82F6]'
+                      ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] hover:bg-[#DCE7FF] dark:border-[#3B82F6]/60 dark:bg-[#3B82F6]/20 dark:text-[#93C5FD] dark:hover:bg-[#3B82F6]/30'
+                      : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white'
                   }`}
                 >
                   <Bookmark
@@ -252,7 +252,7 @@ export function HomeView({
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <button
                 type="button"
                 onClick={() => onOpenArticle(lead.slug)}
@@ -270,7 +270,7 @@ export function HomeView({
             </div>
           </section>
         ) : (
-          <div className="py-16 text-center border border-black/[0.12] dark:border-white/[0.14] rounded-[3px] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+          <div className="py-16 text-center border border-black/[0.12] dark:border-white/[0.14] rounded-2xl bg-[#F4F4F6] dark:bg-[#0D1B33]">
             <p className="text-sm text-[#5C5E66] dark:text-[#8E9099]">
               No studies published in {sectionOverride} yet.
             </p>
@@ -313,7 +313,7 @@ export function HomeView({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-black/[0.12] dark:border-white/[0.14] divide-y md:divide-y-0 md:divide-x divide-black/[0.10] dark:divide-white/[0.12]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-black/[0.12] dark:border-white/[0.14] rounded-2xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-black/[0.10] dark:divide-white/[0.12]">
               {deskBenchRigs.map((rig) => (
                 <div
                   key={rig.id}
@@ -395,7 +395,7 @@ export function HomeView({
             <button
               type="button"
               onClick={onJumpToNewsletter}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] font-bold transition-colors cursor-pointer"
             >
               <Mail className="w-3 h-3" />
               <span>Subscribe</span>
@@ -419,7 +419,7 @@ export function HomeView({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-stretch">
             {/* Columns 1-8: Monumental Lead Feature */}
-            <div className="lg:col-span-8 lg:pr-10 lg:border-r lg:border-[#0A0A0C]/15 dark:lg:border-white/[0.16] flex flex-col justify-between">
+            <div className="lg:col-span-8 min-w-0 lg:pr-10 lg:border-r lg:border-[#0A0A0C]/15 dark:lg:border-white/[0.16] flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums mb-4">
                   <span className="font-bold uppercase tracking-[0.08em] text-[#0A0A0C] dark:text-[#F5F5F7]">
@@ -479,7 +479,7 @@ export function HomeView({
 
               <div>
                 {leadPost.specs && leadPost.specs.length > 0 && (
-                  <dl className="grid grid-cols-2 sm:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] divide-x divide-y sm:divide-y-0 divide-[#0A0A0C]/12 dark:divide-white/[0.14] bg-[#F6F7F9] dark:bg-[#0D1B33] mb-5">
+                  <dl className="grid grid-cols-2 sm:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-2xl overflow-hidden divide-x divide-y sm:divide-y-0 divide-[#0A0A0C]/12 dark:divide-white/[0.14] bg-[#F6F7F9] dark:bg-[#0D1B33] mb-5">
                     {leadPost.specs.slice(0, 4).map((spec) => (
                       <div key={spec.label} className="px-4 py-3.5 min-w-0">
                         <dt className="text-[10px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] truncate">
@@ -498,7 +498,7 @@ export function HomeView({
                     <button
                       type="button"
                       onClick={() => onOpenArticle(leadPost.slug)}
-                      className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-[2px] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#60A5FA] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#2563EB] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Read Cover Story</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -507,10 +507,10 @@ export function HomeView({
                       type="button"
                       onClick={() => onToggleBookmark(leadPost.slug)}
                       aria-pressed={bookmarkedSlugs.includes(leadPost.slug)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-[2px] border text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                         bookmarkedSlugs.includes(leadPost.slug)
-                          ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] dark:border-[#3B82F6]/60 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]'
-                          : 'border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/55 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-[#3B82F6] dark:hover:text-[#3B82F6]'
+                          ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] hover:bg-[#DCE7FF] dark:border-[#3B82F6]/60 dark:bg-[#3B82F6]/20 dark:text-[#93C5FD] dark:hover:bg-[#3B82F6]/30'
+                          : 'border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/55 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white'
                       }`}
                     >
                       <Bookmark
@@ -533,7 +533,7 @@ export function HomeView({
             {/* Columns 9-12: The Latest Editorial Dispatches Rail */}
             <aside
               aria-label="Latest engineering stories"
-              className="lg:col-span-4 lg:pl-8 flex flex-col justify-between"
+              className="lg:col-span-4 min-w-0 lg:pl-8 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-baseline justify-between pt-2.5 pb-3 border-t-2 border-b border-t-[#0052FF] dark:border-t-[#3B82F6] border-b-[#0A0A0C]/16 dark:border-b-white/[0.16]">
@@ -558,7 +558,7 @@ export function HomeView({
                     return (
                       <article
                         key={item.id}
-                        className="py-4 px-2.5 -mx-2.5 hover:bg-[#F3F5FA] dark:hover:bg-[#10203B] transition-colors group"
+                        className="py-4 px-2.5 -mx-2.5 rounded-xl hover:bg-[#F3F5FA] dark:hover:bg-[#10203B] transition-colors group"
                       >
                         <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#4B4D56] dark:text-[#989AA4] tabular-nums mb-1.5">
                           <div className="flex items-center gap-1.5 min-w-0">
@@ -644,7 +644,7 @@ export function HomeView({
       {secondaryPosts.length > 0 && (
         <section
           aria-label="Special architecture and benchmark studies"
-          className="rounded-[2px] border border-white/[0.16] bg-[#09152B] dark:bg-[#0D1B33] text-[#F3F6FC] px-6 sm:px-10 py-10 sm:py-12"
+          className="rounded-2xl border border-white/[0.16] bg-[#09152B] dark:bg-[#0D1B33] text-[#F3F6FC] px-6 sm:px-10 py-10 sm:py-12"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/[0.16]">
             <div>
@@ -768,7 +768,7 @@ export function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] divide-y sm:divide-y-0 sm:divide-x divide-[#0A0A0C]/14 dark:divide-white/[0.14]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-2xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#0A0A0C]/14 dark:divide-white/[0.14]">
             {researchTracks.map((track, tIdx) => (
               <button
                 key={track.name}
@@ -881,8 +881,8 @@ function ArticleRow({
   const updatedDate = getLastTendedDate(post);
 
   return (
-    <article className="py-6 px-2.5 -mx-2.5 hover:bg-[#F3F5FA] dark:hover:bg-[#10203B] transition-colors grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-7 items-center group">
-      <div className="md:col-span-3 space-y-1.5 text-xs font-mono text-[#4B4D56] dark:text-[#989AA4] tabular-nums">
+    <article className="py-6 px-2.5 -mx-2.5 rounded-xl hover:bg-[#F3F5FA] dark:hover:bg-[#10203B] transition-colors grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-7 items-center group">
+      <div className="md:col-span-3 min-w-0 space-y-1.5 text-xs font-mono text-[#4B4D56] dark:text-[#989AA4] tabular-nums">
         <div className="flex items-center gap-2">
           <span className="font-bold text-[#0A0A0C] dark:text-[#F7F7F9]">{indexLabel}</span>
           <span aria-hidden="true">/</span>
@@ -900,7 +900,7 @@ function ArticleRow({
         </div>
       </div>
 
-      <div className="md:col-span-6">
+      <div className="md:col-span-6 min-w-0">
         <h3 className="font-display text-lg sm:text-[20px] font-bold leading-[1.22] tracking-[-0.022em] text-[#0A0A0C] dark:text-[#F7F7F9] mb-1.5">
           <button
             type="button"
@@ -913,7 +913,7 @@ function ArticleRow({
         <p className="font-serif text-[15px] leading-[1.58] tracking-[-0.003em] text-[#232429] dark:text-[#D8DAE0]">{post.summary}</p>
       </div>
 
-      <div className="md:col-span-2 hidden md:block">
+      <div className="md:col-span-2 min-w-0 hidden md:block">
         <button
           type="button"
           onClick={() => onOpenArticle(post.slug)}
@@ -935,7 +935,7 @@ function ArticleRow({
           type="button"
           onClick={() => onToggleBookmark(post.slug)}
           aria-label={isBookmarked ? 'Remove bookmark' : 'Save for later'}
-          className="p-1.5 rounded-[3px] border border-transparent hover:border-black/[0.12] dark:hover:border-white/[0.14] hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg border border-transparent hover:bg-[#E6EEFF] hover:border-black/[0.12] dark:hover:bg-[#132645] dark:hover:border-white/[0.14] hover:text-[#0052FF] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
         >
           <Bookmark
             className={`w-3.5 h-3.5 ${

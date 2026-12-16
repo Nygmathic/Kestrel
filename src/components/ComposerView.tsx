@@ -284,7 +284,7 @@ export function ComposerView({
     const nextBody = `${body.slice(0, start)}${token}${selected}${token}${body.slice(end)}`;
     setBody(nextBody);
     requestAnimationFrame(() => {
-      el.focus();
+      el.focus({ preventScroll: true });
       el.setSelectionRange(start + token.length, start + token.length + selected.length);
     });
   };
@@ -301,7 +301,7 @@ export function ComposerView({
     const nextBody = `${body.slice(0, lineStart)}${replacement}${body.slice(lineEnd)}`;
     setBody(nextBody);
     requestAnimationFrame(() => {
-      el.focus();
+      el.focus({ preventScroll: true });
       el.setSelectionRange(lineStart + replacement.length, lineStart + replacement.length);
     });
   };
@@ -319,7 +319,7 @@ export function ComposerView({
     const nextBody = `${body.slice(0, start)}${insertion}${body.slice(end)}`;
     setBody(nextBody);
     requestAnimationFrame(() => {
-      el.focus();
+      el.focus({ preventScroll: true });
       const cursorPos = start + insertion.length;
       el.setSelectionRange(cursorPos, cursorPos);
     });
@@ -392,7 +392,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#F5F5F7] dark:hover:bg-[#132645] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export .md</span>
@@ -401,7 +401,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={() => submitWithDraftFlag(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:border-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white transition-colors cursor-pointer"
           >
             <FileEdit className="w-3.5 h-3.5" />
             <span>Save Draft</span>
@@ -410,7 +410,7 @@ export function ComposerView({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[3px] text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl text-[#5C5E66] dark:text-[#8E9099] hover:bg-black/[0.05] hover:text-[#0A0A0C] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7] transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
             <span>Cancel</span>
@@ -418,7 +418,7 @@ export function ComposerView({
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{existingPost && !existingPost.draft ? 'Save Changes' : 'Publish Study'}</span>
@@ -595,7 +595,7 @@ export function ComposerView({
                 id="post-growth-stage"
                 value={growthStage}
                 onChange={(e) => setGrowthStage(e.target.value as GrowthStage)}
-                className="w-full px-3.5 py-2 text-sm rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
+                className="w-full px-3.5 py-2 text-sm rounded-xl border border-black/[0.12] dark:border-white/[0.14] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
               >
                 <option value="Seedling">Working Note (Initial Dispatch)</option>
                 <option value="Budding">Active Playbook (Updated Bench)</option>
@@ -887,13 +887,13 @@ export function ComposerView({
           <span className="text-xs font-mono text-[#6E6E73] dark:text-[#86868B] tabular-nums">
             {wordCount} words · {readTime} min
           </span>
-          <div className="inline-flex p-0.5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-white dark:bg-[#071122]">
+          <div className="inline-flex p-1 rounded-xl border border-black/[0.12] dark:border-white/[0.14] bg-white dark:bg-[#071122]">
             {(['split', 'write', 'preview', 'yaml'] as ComposerViewMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
-                className={`px-3 py-1 text-xs font-medium rounded-[2px] capitalize cursor-pointer ${
+                className={`px-3 py-1 text-xs font-medium rounded-lg capitalize transition-colors cursor-pointer ${
                   viewMode === mode
                     ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
                     : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'

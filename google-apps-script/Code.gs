@@ -21,6 +21,7 @@ var AUTO_APPROVE_COMMENTS = true;
 var SESSION_DAYS = 30;
 var MAX_COMMENT_WORDS = 300;
 var MAX_COMMENT_CHARS = 3000;
+var ALLOWED_REACTIONS = ["👍", "👎", "🔥", "💡", "👏", "🚀", "❤️", "🧠", "⚡"];
 
 function getSpreadsheet_() {
   return SHEET_ID
@@ -47,7 +48,7 @@ function getSubscribersSheet_(ss) {
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     var n = sheets[i].getName();
-    if (n !== "Comments" && n !== "MemberAuth") {
+    if (n !== "Comments" && n !== "MemberAuth" && n !== "Reactions") {
       return sheets[i];
     }
   }
@@ -85,6 +86,16 @@ function getAuthSheet_(ss) {
     "PasscodeUpdatedAt",
     "TokenHash",
     "TokenExpiresAt",
+    "UpdatedAt"
+  ]);
+}
+
+function getReactionsSheet_(ss) {
+  return getOrCreateSheet_(ss, "Reactions", [
+    "CommentId",
+    "Slug",
+    "ActorKey",
+    "Emoji",
     "UpdatedAt"
   ]);
 }
@@ -213,6 +224,42 @@ function findAuthRowByToken_(authSheet, token) {
   return null;
 }
 
+function normalizeActorId_(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9\-_]/g, "")
+    .slice(0, 64);
+}
+
+function isAllowedReaction_(emoji) {
+  return ALLOWED_REACTIONS.indexOf(String(emoji || "").trim()) !== -1;
+}
+
+function computeReactionsMap_(ss, slug, actorKey) {
+  var counts = {};
+  var mine = {};
+  var rSheet = ss.getSheetByName("Reactions");
+  if (!rSheet || rSheet.getLastRow() <= 1) {
+    return { counts: counts, mine: mine };
+  }
+  var rows = rSheet.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    var rowSlug = normalizeSlug_(rows[i][1]);
+    if (slug && rowSlug !== slug) continue;
+    var cid = normalizeCommentId_(rows[i][0]);
+    var rowActor = String(rows[i][2] || "").trim();
+    var emoji = String(rows[i][3] || "").trim();
+    if (!cid || !isAllowedReaction_(emoji)) continue;
+    if (!counts[cid]) counts[cid] = {};
+    counts[cid][emoji] = (counts[cid][emoji] || 0) + 1;
+    if (actorKey && rowActor === actorKey) {
+      if (!mine[cid]) mine[cid] = [];
+      if (mine[cid].indexOf(emoji) === -1) mine[cid].push(emoji);
+    }
+  }
+  return { counts: counts, mine: mine };
+}
+
 function doGet(e) {
   var params = (e && e.parameter) || {};
   var action = String(params.action || "").trim().toLowerCase();
@@ -222,14 +269,16 @@ function doGet(e) {
     if (!slug) {
       return jsonOut_({
         ok: false,
-        mode: "comments-v2",
+        mode: "comments-v3",
         authMode: "passcode",
         message: "Missing article slug."
       });
     }
 
+    var clientId = normalizeActorId_(params.clientId || "");
     var ss = getSpreadsheet_();
     var sheet = ss.getSheetByName("Comments");
+    var reactData = computeReactionsMap_(ss, slug, clientId);
     var comments = [];
     if (sheet && sheet.getLastRow() > 1) {
       var rows = sheet.getDataRange().getValues();
@@ -240,8 +289,9 @@ function doGet(e) {
           approvedVal === true ||
           String(approvedVal || "").trim().toUpperCase() === "TRUE";
         if (rowSlug === slug && isApproved) {
+          var cid = String(rows[i][0] || "cmt-" + i);
           comments.push({
-            id: String(rows[i][0] || "cmt-" + i),
+            id: cid,
             slug: rowSlug,
             parentId: normalizeCommentId_(rows[i][7]),
             authorName: String(rows[i][2] || "Subscriber"),
@@ -249,7 +299,9 @@ function doGet(e) {
             createdAt:
               rows[i][5] instanceof Date
                 ? rows[i][5].toISOString()
-                : String(rows[i][5] || "")
+                : String(rows[i][5] || ""),
+            reactions: reactData.counts[cid] || {},
+            myReactions: reactData.mine[cid] || []
           });
         }
       }
@@ -257,7 +309,7 @@ function doGet(e) {
 
     return jsonOut_({
       ok: true,
-      mode: "comments-v2",
+      mode: "comments-v3",
       authMode: "passcode",
       autoApprove: AUTO_APPROVE_COMMENTS,
       slug: slug,
@@ -268,7 +320,7 @@ function doGet(e) {
   return jsonOut_({
     ok: true,
     status: "ok",
-    mode: "comments-v2",
+    mode: "comments-v3",
     authMode: "passcode",
     service: "techjournal newsletter & member comments"
   });
@@ -298,7 +350,7 @@ function doPost(e) {
         return jsonOut_({
           ok: true,
           status: "ok",
-          mode: "comments-v2",
+          mode: "comments-v3",
           authMode: "passcode",
           alreadySubscribed: true,
           email: subEmail,
@@ -349,7 +401,7 @@ function doPost(e) {
       return jsonOut_({
         ok: true,
         status: "ok",
-        mode: "comments-v2",
+        mode: "comments-v3",
         authMode: "passcode",
         alreadySubscribed: false,
         email: subEmail,
@@ -424,7 +476,7 @@ function doPost(e) {
 
         return jsonOut_({
           ok: true,
-          mode: "comments-v2",
+          mode: "comments-v3",
           authMode: "passcode",
           createdPasscode: true,
           token: newToken,
@@ -466,7 +518,7 @@ function doPost(e) {
 
       return jsonOut_({
         ok: true,
-        mode: "comments-v2",
+        mode: "comments-v3",
         authMode: "passcode",
         token: verifiedToken,
         name: verifiedName,
@@ -576,7 +628,7 @@ function doPost(e) {
 
       return jsonOut_({
         ok: true,
-        mode: "comments-v2",
+        mode: "comments-v3",
         approved: AUTO_APPROVE_COMMENTS,
         comment: {
           id: commentId,
@@ -584,11 +636,303 @@ function doPost(e) {
           parentId: parentId,
           authorName: finalAuthor,
           body: postBody,
-          createdAt: createdAt
+          createdAt: createdAt,
+          reactions: {},
+          myReactions: []
         },
         message: AUTO_APPROVE_COMMENTS
           ? (parentId ? "Reply published." : "Comment published.")
           : "Comment submitted for editorial moderation."
+      });
+    }
+
+    if (action === "react_comment") {
+      var rSlug = normalizeSlug_(data.slug || "");
+      var rCommentId = normalizeCommentId_(data.commentId || "");
+      var rEmoji = String(data.emoji || "").trim();
+      var rActorKey = normalizeActorId_(data.clientId || "");
+
+      if (!rActorKey && data.token) {
+        var rAuthRow = findAuthRowByToken_(getAuthSheet_(ss), String(data.token || "").trim());
+        if (rAuthRow) {
+          rActorKey = "mbr-" + sha256Hex_(normalizeEmail_(rAuthRow.values[0])).slice(0, 16);
+        }
+      }
+
+      if (!rSlug || !rCommentId || !isAllowedReaction_(rEmoji) || !rActorKey) {
+        return jsonOut_({
+          ok: false,
+          message: "Invalid comment reaction request."
+        });
+      }
+
+      var rCommentsSheet = getCommentsSheet_(ss);
+      var rcRows = rCommentsSheet.getDataRange().getValues();
+      var targetExists = false;
+      for (var rc = 1; rc < rcRows.length; rc++) {
+        if (
+          String(rcRows[rc][0] || "").trim() === rCommentId &&
+          normalizeSlug_(rcRows[rc][1]) === rSlug
+        ) {
+          targetExists = true;
+          break;
+        }
+      }
+      if (!targetExists) {
+        return jsonOut_({
+          ok: false,
+          message: "Comment not found."
+        });
+      }
+
+      var rSheet = getReactionsSheet_(ss);
+      var rRows = rSheet.getDataRange().getValues();
+      var oppositeEmoji = rEmoji === "👍" ? "👎" : (rEmoji === "👎" ? "👍" : "");
+      var alreadyActive = false;
+      var rowsToDelete = [];
+
+      for (var ri = 1; ri < rRows.length; ri++) {
+        if (
+          normalizeCommentId_(rRows[ri][0]) === rCommentId &&
+          String(rRows[ri][2] || "").trim() === rActorKey
+        ) {
+          var rowEmoji = String(rRows[ri][3] || "").trim();
+          if (rowEmoji === rEmoji) {
+            alreadyActive = true;
+            rowsToDelete.push(ri + 1);
+          } else if (oppositeEmoji && rowEmoji === oppositeEmoji) {
+            rowsToDelete.push(ri + 1);
+          }
+        }
+      }
+
+      for (var di = rowsToDelete.length - 1; di >= 0; di--) {
+        rSheet.deleteRow(rowsToDelete[di]);
+      }
+
+      if (!alreadyActive) {
+        rSheet.appendRow([
+          rCommentId,
+          rSlug,
+          rActorKey,
+          rEmoji,
+          new Date().toISOString()
+        ]);
+      }
+      SpreadsheetApp.flush();
+
+      var updatedReactions = computeReactionsMap_(ss, rSlug, rActorKey);
+      return jsonOut_({
+        ok: true,
+        mode: "comments-v3",
+        commentId: rCommentId,
+        reactions: updatedReactions.counts[rCommentId] || {},
+        myReactions: updatedReactions.mine[rCommentId] || []
+      });
+    }
+
+    if (action === "change_passcode") {
+      var cpToken = String(data.token || "").trim();
+      var newPass = String(data.newPasscode || "").trim();
+      if (!cpToken) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Please sign in first to change your unlock token."
+        });
+      }
+      if (newPass.length < 4 || newPass.length > 64) {
+        return jsonOut_({
+          ok: false,
+          message: "New unlock token must be between 4 and 64 characters."
+        });
+      }
+
+      var cpAuthSheet = getAuthSheet_(ss);
+      var cpRow = findAuthRowByToken_(cpAuthSheet, cpToken);
+      if (!cpRow) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Your member session expired. Please sign in again."
+        });
+      }
+      var cpExp = Number(cpRow.values[5] || 0);
+      var cpEmail = normalizeEmail_(cpRow.values[0]);
+      if (!cpExp || Date.now() > cpExp) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Your member session expired. Please sign in again."
+        });
+      }
+      var cpSub = findSubscriber_(subSheet, cpEmail);
+      if (!cpSub.found) {
+        return jsonOut_({
+          ok: false,
+          code: "NOT_SUBSCRIBED",
+          message: "Subscription record not found for this account."
+        });
+      }
+
+      var cpNow = new Date().toISOString();
+      var cpHash = sha256Hex_(cpEmail + ":" + newPass);
+      cpAuthSheet.getRange(cpRow.rowNumber, 3, 1, 2).setValues([[cpHash, cpNow]]);
+      cpAuthSheet.getRange(cpRow.rowNumber, 7).setValue(cpNow);
+      SpreadsheetApp.flush();
+
+      return jsonOut_({
+        ok: true,
+        mode: "comments-v3",
+        memberCode: newPass,
+        message: "Unlock token updated! Save your new token (" + newPass + ") for signing in on other devices."
+      });
+    }
+
+    if (action === "reset_account") {
+      var resetEmail = normalizeEmail_(data.email);
+      var resetPass = String(data.newPasscode || "").trim();
+      if (!isValidEmail_(resetEmail)) {
+        return jsonOut_({
+          ok: false,
+          message: "Enter your subscribed email address to reset your account."
+        });
+      }
+      if (resetPass.length < 4 || resetPass.length > 64) {
+        return jsonOut_({
+          ok: false,
+          message: "Choose a new unlock token of at least 4 characters."
+        });
+      }
+
+      var resetSub = findSubscriber_(subSheet, resetEmail);
+      if (!resetSub.found) {
+        return jsonOut_({
+          ok: false,
+          code: "NOT_SUBSCRIBED",
+          message: "That email is not subscribed yet. Subscribe to the Field Dispatch below first."
+        });
+      }
+
+      var rAuthSheet = getAuthSheet_(ss);
+      var rAuthExisting = findAuthRowByEmail_(rAuthSheet, resetEmail);
+      var resetDisplay =
+        resetSub.name ||
+        (rAuthExisting ? String(rAuthExisting.values[1] || "") : "") ||
+        resetEmail.split("@")[0];
+      var resetHash = sha256Hex_(resetEmail + ":" + resetPass);
+      var resetToken = Utilities.getUuid() + "-" + Utilities.getUuid();
+      var resetTokenHash = sha256Hex_(resetToken);
+      var resetExp = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
+      var resetIso = new Date().toISOString();
+
+      if (rAuthExisting) {
+        rAuthSheet.getRange(rAuthExisting.rowNumber, 2, 1, 6).setValues([
+          [resetDisplay, resetHash, resetIso, resetTokenHash, resetExp, resetIso]
+        ]);
+      } else {
+        rAuthSheet.appendRow([
+          resetEmail,
+          resetDisplay,
+          resetHash,
+          resetIso,
+          resetTokenHash,
+          resetExp,
+          resetIso
+        ]);
+      }
+      SpreadsheetApp.flush();
+
+      return jsonOut_({
+        ok: true,
+        mode: "comments-v3",
+        authMode: "passcode",
+        reset: true,
+        token: resetToken,
+        memberCode: resetPass,
+        name: resetDisplay,
+        emailHint: maskEmail_(resetEmail),
+        expiresAt: new Date(resetExp).toISOString(),
+        message: "Comment account reset & unlocked with your new token (" + resetPass + ")."
+      });
+    }
+
+    if (action === "remove_account") {
+      var delToken = String(data.token || "").trim();
+      if (!delToken) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Please sign in first to remove your email account."
+        });
+      }
+
+      var delAuthSheet = getAuthSheet_(ss);
+      var delRow = findAuthRowByToken_(delAuthSheet, delToken);
+      if (!delRow) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Your member session expired. Sign in again to remove your account."
+        });
+      }
+      var delExp = Number(delRow.values[5] || 0);
+      var delEmail = normalizeEmail_(delRow.values[0]);
+      if (!delExp || Date.now() > delExp || !delEmail) {
+        return jsonOut_({
+          ok: false,
+          code: "UNAUTHORIZED",
+          message: "Your member session expired. Sign in again to remove your account."
+        });
+      }
+
+      // Remove from Subscribers sheet (bottom-up)
+      if (subSheet.getLastRow() > 0) {
+        var sRows = subSheet.getDataRange().getValues();
+        var sEmailCol = 0;
+        var sStart = 0;
+        var sHdr = sRows[0].map(function (c) {
+          return String(c || "").trim().toLowerCase();
+        });
+        var sDet = sHdr.indexOf("email");
+        if (sDet !== -1) {
+          sEmailCol = sDet;
+          sStart = 1;
+        } else if (sHdr[0] === "email") {
+          sStart = 1;
+        }
+        for (var si = sRows.length - 1; si >= sStart; si--) {
+          if (normalizeEmail_(sRows[si][sEmailCol]) === delEmail) {
+            subSheet.deleteRow(si + 1);
+          }
+        }
+      }
+
+      // Remove from MemberAuth sheet (bottom-up)
+      var aRows = delAuthSheet.getDataRange().getValues();
+      for (var ai = aRows.length - 1; ai >= 1; ai--) {
+        if (normalizeEmail_(aRows[ai][0]) === delEmail) {
+          delAuthSheet.deleteRow(ai + 1);
+        }
+      }
+
+      // Scrub email from Comments sheet while preserving discussion text
+      var cmtSheet = ss.getSheetByName("Comments");
+      if (cmtSheet && cmtSheet.getLastRow() > 1) {
+        var cmRows = cmtSheet.getDataRange().getValues();
+        for (var ci = 1; ci < cmRows.length; ci++) {
+          if (normalizeEmail_(cmRows[ci][3]) === delEmail) {
+            cmtSheet.getRange(ci + 1, 4).setValue("");
+          }
+        }
+      }
+
+      SpreadsheetApp.flush();
+      return jsonOut_({
+        ok: true,
+        mode: "comments-v3",
+        removed: true,
+        message: "Your email address and comment unlock account have been removed."
       });
     }
 
@@ -602,7 +946,7 @@ function doPost(e) {
           SpreadsheetApp.flush();
         }
       }
-      return jsonOut_({ ok: true, mode: "comments-v2" });
+      return jsonOut_({ ok: true, mode: "comments-v3" });
     }
 
     return jsonOut_({

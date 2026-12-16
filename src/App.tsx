@@ -1,22 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AboutView } from './components/AboutView';
-import { ArchiveView } from './components/ArchiveView';
-import { ArticleView } from './components/ArticleView';
-import { BookmarksView } from './components/BookmarksView';
-import { ComposerView } from './components/ComposerView';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { LabGearView } from './components/LabGearView';
-import { LegalView } from './components/LegalView';
 import { NewsletterSection } from './components/NewsletterSection';
-import { SearchModal } from './components/SearchModal';
-import { SeriesView } from './components/SeriesView';
-import { SiteConfigModal } from './components/SiteConfigModal';
-import { SitemapView } from './components/SitemapView';
 import { INITIAL_POSTS } from './data/posts';
 import { Post, RouteView, TopicFilter } from './types/blog';
 import { applyAppearanceCssVars, loadAppearancePrefs } from './utils/appearance';
+
+const AboutView = lazy(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
+const ArchiveView = lazy(() => import('./components/ArchiveView').then((m) => ({ default: m.ArchiveView })));
+const ArticleView = lazy(() => import('./components/ArticleView').then((m) => ({ default: m.ArticleView })));
+const BookmarksView = lazy(() => import('./components/BookmarksView').then((m) => ({ default: m.BookmarksView })));
+const ComposerView = lazy(() => import('./components/ComposerView').then((m) => ({ default: m.ComposerView })));
+const LabGearView = lazy(() => import('./components/LabGearView').then((m) => ({ default: m.LabGearView })));
+const LegalView = lazy(() => import('./components/LegalView').then((m) => ({ default: m.LegalView })));
+const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
+const SeriesView = lazy(() => import('./components/SeriesView').then((m) => ({ default: m.SeriesView })));
+const SiteConfigModal = lazy(() => import('./components/SiteConfigModal').then((m) => ({ default: m.SiteConfigModal })));
+const SitemapView = lazy(() => import('./components/SitemapView').then((m) => ({ default: m.SitemapView })));
+const SubscribeModal = lazy(() => import('./components/SubscribeModal').then((m) => ({ default: m.SubscribeModal })));
 
 const CUSTOM_POSTS_KEY = 'techjournal_custom_posts_v2';
 const BOOKMARKS_KEY = 'techjournal_bookmarks_v1';
@@ -139,6 +141,8 @@ export default function App() {
   const [focusMode, setFocusMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
+  const [subscribeOpen, setSubscribeOpen] = useState(false);
+  const [subscribeInitialEmail, setSubscribeInitialEmail] = useState('');
   const [authorMode, setAuthorMode] = useState<boolean>(() => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -246,26 +250,20 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const scrollToNewsletter = () => {
-    if (route.type === 'compose') {
-      navigate({ type: 'home' });
-      window.setTimeout(() => {
-        const el = document.getElementById('newsletter-signup');
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const input = document.getElementById('newsletter-email') as HTMLInputElement | null;
-        input?.focus({ preventScroll: true });
-      }, 120);
-      return;
-    }
-    const el = document.getElementById('newsletter-signup');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      window.setTimeout(() => {
-        const input = document.getElementById('newsletter-email') as HTMLInputElement | null;
-        input?.focus({ preventScroll: true });
-      }, 320);
-    }
+  const openSubscribeModal = () => {
+    setSubscribeOpen(true);
   };
+
+  useEffect(() => {
+    const onPrefill = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ email?: string }>).detail;
+      if (detail?.email) {
+        setSubscribeInitialEmail(detail.email);
+      }
+    };
+    window.addEventListener('tj:prefill-newsletter', onPrefill);
+    return () => window.removeEventListener('tj:prefill-newsletter', onPrefill);
+  }, []);
 
   const handleOpenArticle = (slug: string) => {
     navigate({ type: 'article', slug });
@@ -321,7 +319,7 @@ export default function App() {
             navigate(r);
           }}
           onOpenSearch={() => setSearchOpen(true)}
-          onSubscribeClick={scrollToNewsletter}
+          onSubscribeClick={openSubscribeModal}
         />
       )}
 
@@ -336,7 +334,7 @@ export default function App() {
             onOpenArticle={handleOpenArticle}
             onSelectTopic={(topic) => setSelectedTopic(topic)}
             onNavigate={navigate}
-            onJumpToNewsletter={scrollToNewsletter}
+            onJumpToNewsletter={openSubscribeModal}
             newsletterSlot={
               <NewsletterSection embedded sourceRouteLabel="#/" authorMode={authorMode} />
             }
@@ -360,102 +358,104 @@ export default function App() {
           />
         )}
 
-        {route.type === 'bookmarks' && (
-          <BookmarksView
-            posts={publishedPosts}
-            bookmarkedSlugs={bookmarkedSlugs}
-            onToggleBookmark={handleToggleBookmark}
-            onClearBookmarks={() => setBookmarkedSlugs([])}
-            onOpenArticle={handleOpenArticle}
-            onBrowseAll={() => navigate({ type: 'home' })}
-          />
-        )}
-
-        {route.type === 'article' &&
-          (activeArticle ? (
-            <ArticleView
-              post={activeArticle}
-              allPosts={publishedPosts}
-              focusMode={focusMode}
-              authorMode={authorMode}
-              isBookmarked={bookmarkedSlugs.includes(activeArticle.slug)}
+        <Suspense fallback={<div className="py-16 text-center text-xs font-mono text-[#5C5E66] dark:text-[#93A6C6]">Loading...</div>}>
+          {route.type === 'bookmarks' && (
+            <BookmarksView
+              posts={publishedPosts}
+              bookmarkedSlugs={bookmarkedSlugs}
               onToggleBookmark={handleToggleBookmark}
-              onToggleFocusMode={() => setFocusMode((f) => !f)}
-              onBack={() => navigate({ type: 'home' })}
+              onClearBookmarks={() => setBookmarkedSlugs([])}
               onOpenArticle={handleOpenArticle}
-              onOpenBench={() => navigate({ type: 'lab-gear' })}
-              onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
-              onDeletePost={handleDeleteCustomPost}
-              onJumpToNewsletter={scrollToNewsletter}
+              onBrowseAll={() => navigate({ type: 'home' })}
             />
-          ) : (
-            <div className="py-24 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
-              <h1 className="font-display text-2xl font-semibold mb-2 text-[#0A0A0C] dark:text-[#F5F5F7]">
-                Study not found
-              </h1>
-              <p className="text-sm text-[#5C5E66] dark:text-[#8E9099] mb-6">
-                No published study exists at that address.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate({ type: 'home' })}
-                className="px-5 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
-              >
-                Return to Index
-              </button>
-            </div>
-          ))}
+          )}
 
-        {route.type === 'series' && (
-          <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
-        )}
+          {route.type === 'article' &&
+            (activeArticle ? (
+              <ArticleView
+                post={activeArticle}
+                allPosts={publishedPosts}
+                focusMode={focusMode}
+                authorMode={authorMode}
+                isBookmarked={bookmarkedSlugs.includes(activeArticle.slug)}
+                onToggleBookmark={handleToggleBookmark}
+                onToggleFocusMode={() => setFocusMode((f) => !f)}
+                onBack={() => navigate({ type: 'home' })}
+                onOpenArticle={handleOpenArticle}
+                onOpenBench={() => navigate({ type: 'lab-gear' })}
+                onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
+                onDeletePost={handleDeleteCustomPost}
+                onJumpToNewsletter={openSubscribeModal}
+              />
+            ) : (
+              <div className="py-24 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+                <h1 className="font-display text-2xl font-semibold mb-2 text-[#0A0A0C] dark:text-[#F5F5F7]">
+                  Study not found
+                </h1>
+                <p className="text-sm text-[#5C5E66] dark:text-[#8E9099] mb-6">
+                  No published study exists at that address.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate({ type: 'home' })}
+                  className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
+                >
+                  Return to Index
+                </button>
+              </div>
+            ))}
 
-        {route.type === 'lab-gear' && (
-          <LabGearView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
-        )}
+          {route.type === 'series' && (
+            <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+          )}
 
-        {route.type === 'archive' && (
-          <ArchiveView
-            posts={allPosts}
-            bookmarkedSlugs={bookmarkedSlugs}
-            onToggleBookmark={handleToggleBookmark}
-            onOpenArticle={handleOpenArticle}
-            onEditDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
-          />
-        )}
+          {route.type === 'lab-gear' && (
+            <LabGearView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+          )}
 
-        {route.type === 'about' && <AboutView />}
+          {route.type === 'archive' && (
+            <ArchiveView
+              posts={allPosts}
+              bookmarkedSlugs={bookmarkedSlugs}
+              onToggleBookmark={handleToggleBookmark}
+              onOpenArticle={handleOpenArticle}
+              onEditDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+            />
+          )}
 
-        {route.type === 'privacy' && (
-          <LegalView mode="privacy" onSwitchMode={(m) => navigate({ type: m })} />
-        )}
+          {route.type === 'about' && <AboutView />}
 
-        {route.type === 'terms' && (
-          <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
-        )}
+          {route.type === 'privacy' && (
+            <LegalView mode="privacy" onSwitchMode={(m) => navigate({ type: m })} />
+          )}
 
-        {route.type === 'sitemap' && (
-          <SitemapView
-            posts={publishedPosts}
-            onNavigate={navigate}
-            onOpenArticle={handleOpenArticle}
-          />
-        )}
+          {route.type === 'terms' && (
+            <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
+          )}
 
-        {route.type === 'compose' && (
-          <ComposerView
-            existingPost={editingPost}
-            drafts={draftPosts}
-            allPosts={allPosts}
-            onSelectDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
-            onSave={handleSaveCustomPost}
-            onCancel={() =>
-              editingPost && !editingPost.draft
-                ? navigate({ type: 'article', slug: editingPost.slug })
-                : navigate({ type: 'home' })
-            }
-          />
-        )}
+          {route.type === 'sitemap' && (
+            <SitemapView
+              posts={publishedPosts}
+              onNavigate={navigate}
+              onOpenArticle={handleOpenArticle}
+            />
+          )}
+
+          {route.type === 'compose' && (
+            <ComposerView
+              existingPost={editingPost}
+              drafts={draftPosts}
+              allPosts={allPosts}
+              onSelectDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+              onSave={handleSaveCustomPost}
+              onCancel={() =>
+                editingPost && !editingPost.draft
+                  ? navigate({ type: 'article', slug: editingPost.slug })
+                  : navigate({ type: 'home' })
+              }
+            />
+          )}
+        </Suspense>
       </main>
 
       {!isFocusReading && route.type !== 'home' && route.type !== 'compose' && (
@@ -466,6 +466,7 @@ export default function App() {
         <Footer
           onNavigate={navigate}
           onOpenConfig={() => setConfigOpen(true)}
+          onSubscribeClick={openSubscribeModal}
           showAuthorTools={authorMode || route.type === 'compose'}
           onExitAuthorMode={() => {
             setAuthorMode(false);
@@ -481,22 +482,37 @@ export default function App() {
         />
       )}
 
-      <SearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        posts={publishedPosts}
-        onSelectArticle={handleOpenArticle}
-      />
+      <Suspense fallback={null}>
+        {searchOpen && (
+          <SearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            posts={publishedPosts}
+            onSelectArticle={handleOpenArticle}
+          />
+        )}
 
-      <SiteConfigModal
-        isOpen={configOpen}
-        onClose={() => setConfigOpen(false)}
-        posts={publishedPosts}
-        onOpenComposer={() => {
-          setConfigOpen(false);
-          navigate({ type: 'compose' });
-        }}
-      />
+        {configOpen && (
+          <SiteConfigModal
+            isOpen={configOpen}
+            onClose={() => setConfigOpen(false)}
+            posts={publishedPosts}
+            onOpenComposer={() => {
+              setConfigOpen(false);
+              navigate({ type: 'compose' });
+            }}
+          />
+        )}
+
+        {subscribeOpen && (
+          <SubscribeModal
+            isOpen={subscribeOpen}
+            onClose={() => setSubscribeOpen(false)}
+            sourceRouteLabel={routeToHash(route)}
+            initialEmail={subscribeInitialEmail}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

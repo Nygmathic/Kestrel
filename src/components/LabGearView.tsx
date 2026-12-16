@@ -68,7 +68,7 @@ export function LabGearView({ posts = [], onOpenArticle }: LabGearViewProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter rigs, runtimes, or specs..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-[2px] border border-[#0A0A0C]/18 dark:border-white/[0.18] bg-[#F6F7F9] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F3F6FC] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
+            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#0A0A0C]/18 dark:border-white/[0.18] bg-[#F6F7F9] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F3F6FC] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
           />
         </div>
       </header>
@@ -100,13 +100,13 @@ export function LabGearView({ posts = [], onOpenArticle }: LabGearViewProps) {
       </div>
 
       {items.length === 0 ? (
-        <div className="py-16 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+        <div className="py-16 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
           <p className="text-sm text-[#5C5E66] dark:text-[#8E9099]">
             No lab hardware matched your filter.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-[2px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-2xl overflow-hidden">
           {items.map((item, idx) => {
             const color = getSectionTheme(item.category);
             const candidateSlugs = Array.from(

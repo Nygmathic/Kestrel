@@ -361,7 +361,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
   const blocks: MarkdownBlock[] = parseHugoMarkdown(markdown);
 
   return (
-    <div className="space-y-5 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
+    <div className="min-w-0 max-w-full overflow-x-clip break-words space-y-5 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
       {blocks.map((block, idx) => {
         if (block.type === 'heading') {
           if (block.level === 2) {
@@ -369,7 +369,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
               <h2
                 key={idx}
                 id={block.id}
-                className="scroll-mt-20 mt-12 first:mt-0 pt-2 pb-2.5 font-display text-[22px] sm:text-[26px] font-bold leading-[1.16] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] border-b border-black/[0.12] dark:border-white/[0.14]"
+                className="scroll-mt-24 mt-12 first:mt-0 pt-2 pb-2.5 font-display text-[22px] sm:text-[26px] font-bold leading-[1.16] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] border-b border-black/[0.12] dark:border-white/[0.14]"
               >
                 <a
                   href={`#${block.id}`}
@@ -384,7 +384,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
             <h3
               key={idx}
               id={block.id}
-              className="scroll-mt-20 mt-8 font-display text-[19px] font-semibold leading-[1.28] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
+              className="scroll-mt-24 mt-8 font-display text-[19px] font-semibold leading-[1.28] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               {block.text}
             </h3>

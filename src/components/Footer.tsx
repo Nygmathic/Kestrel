@@ -3,6 +3,7 @@ import { RouteView } from '../types/blog';
 interface FooterProps {
   onNavigate: (route: RouteView) => void;
   onOpenConfig: () => void;
+  onSubscribeClick: () => void;
   showAuthorTools: boolean;
   onExitAuthorMode: () => void;
 }
@@ -10,6 +11,7 @@ interface FooterProps {
 export function Footer({
   onNavigate,
   onOpenConfig,
+  onSubscribeClick,
   showAuthorTools,
   onExitAuthorMode,
 }: FooterProps) {
@@ -40,11 +42,7 @@ export function Footer({
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                onClick={() =>
-                  document
-                    .getElementById('newsletter-signup')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
+                onClick={onSubscribeClick}
                 className="font-semibold text-[#047857] dark:text-[#34D399] hover:underline underline-offset-4 cursor-pointer"
               >
                 Subscribe &rarr;
@@ -154,11 +152,7 @@ export function Footer({
                 <li>
                   <button
                     type="button"
-                    onClick={() =>
-                      document
-                        .getElementById('newsletter-signup')
-                        ?.scrollIntoView({ behavior: 'smooth' })
-                    }
+                    onClick={onSubscribeClick}
                     className="inline-flex items-center min-h-[28px] hover:text-[#0052FF] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
                   >
                     Newsletter

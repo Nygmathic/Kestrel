@@ -571,14 +571,14 @@ export function NewsletterSection({
           : 'max-w-[1160px] mx-auto px-5 sm:px-8 pt-6 pb-2 scroll-mt-20 print:hidden kestrel-no-print'
       }
     >
-      <div className="rounded-[2px] border border-[#0052FF]/35 dark:border-[#3B82F6]/40 border-t-[3px] border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#EEF3FF] dark:bg-[#0D1B33] shadow-[0_8px_24px_rgba(0,82,255,0.06)] dark:shadow-[0_12px_32px_rgba(3,9,20,0.5)] overflow-hidden">
+      <div className="rounded-2xl border border-[#0052FF]/35 dark:border-[#3B82F6]/40 border-t-[3px] border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#EEF3FF] dark:bg-[#0D1B33] shadow-[0_8px_24px_rgba(0,82,255,0.06)] dark:shadow-[0_12px_32px_rgba(3,9,20,0.5)] overflow-hidden">
         <div className="p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Editorial Pitch — Public Facing, Zero Config Exposed */}
           <div className="lg:col-span-5 space-y-3.5">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0052FF] dark:text-[#60A5FA]">
               <span
                 aria-hidden="true"
-                className="inline-block w-2 h-2 bg-[#047857] dark:bg-[#10B981]"
+                className="inline-block w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981]"
               />
               <Mail className="w-3.5 h-3.5" />
               <span>Field Dispatch Newsletter</span>
@@ -599,7 +599,7 @@ export function NewsletterSection({
                 <button
                   type="button"
                   onClick={() => setShowAuthorPanel((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#0052FF]/30 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#60A5FA] text-xs font-mono font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#0052FF]/30 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#60A5FA] dark:hover:bg-[#132645] dark:hover:text-white text-xs font-mono font-medium transition-colors cursor-pointer"
                 >
                   <Database className="w-3.5 h-3.5" />
                   <span>
@@ -607,7 +607,7 @@ export function NewsletterSection({
                   </span>
                 </button>
                 {webhookUrl && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border border-[#00875A]/35 bg-[#ECFDF5] text-[#006B47] dark:border-[#30D158]/35 dark:bg-[#30D158]/10 dark:text-[#30D158] text-[11px] font-mono">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#00875A]/35 bg-[#ECFDF5] text-[#006B47] dark:border-[#30D158]/35 dark:bg-[#30D158]/10 dark:text-[#30D158] text-[11px] font-mono">
                     Webhook Active
                   </span>
                 )}
@@ -633,7 +633,7 @@ export function NewsletterSection({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="engineer@company.com"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-[2px] border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   />
                 </div>
 
@@ -650,7 +650,7 @@ export function NewsletterSection({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Chen"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-[2px] border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   />
                 </div>
 
@@ -665,7 +665,7 @@ export function NewsletterSection({
                     id="newsletter-desk"
                     value={desk}
                     onChange={(e) => setDesk(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm rounded-[2px] border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   >
                     {DESK_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -690,7 +690,7 @@ export function NewsletterSection({
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder="4+ chars (or auto-generated)"
                     autoComplete="new-password"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-[2px] border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   />
                 </div>
               </div>
@@ -703,7 +703,7 @@ export function NewsletterSection({
                 <button
                   type="submit"
                   disabled={isLoadingSheet || isMutating}
-                  className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-[2px] bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>{isLoadingSheet ? 'Subscribing...' : 'Subscribe to Dispatch'}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -714,7 +714,7 @@ export function NewsletterSection({
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 rounded-[3px] border border-[#E12D1B]/30 bg-[#FFF5F4] dark:bg-[#E12D1B]/10 text-xs text-[#B42318] dark:text-[#FF8A7A] flex items-start gap-2.5"
+                className="p-3.5 rounded-xl border border-[#E12D1B]/30 bg-[#FFF5F4] dark:bg-[#E12D1B]/10 text-xs text-[#B42318] dark:text-[#FF8A7A] flex items-start gap-2.5"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
@@ -724,7 +724,7 @@ export function NewsletterSection({
             {successMsg && (
               <div
                 role="status"
-                className="p-3.5 rounded-[3px] border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] flex items-start gap-2.5"
+                className="p-3.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] flex items-start gap-2.5"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{successMsg}</span>
@@ -746,14 +746,14 @@ export function NewsletterSection({
                 </p>
               </div>
 
-              <div className="inline-flex flex-wrap p-0.5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+              <div className="inline-flex flex-wrap p-1 rounded-xl border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33]">
                 <button
                   type="button"
                   onClick={() => setAuthorTab('form')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-[2px] cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
                     authorTab === 'form'
-                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6]'
-                      : 'text-[#5C5E66] dark:text-[#8E9099]'
+                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
+                      : 'text-[#5C5E66] hover:text-[#0A0A0C] dark:text-[#93A6C6] dark:hover:text-white'
                   }`}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -762,10 +762,10 @@ export function NewsletterSection({
                 <button
                   type="button"
                   onClick={() => setAuthorTab('webhook')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-[2px] cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
                     authorTab === 'webhook'
-                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6]'
-                      : 'text-[#5C5E66] dark:text-[#8E9099]'
+                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
+                      : 'text-[#5C5E66] hover:text-[#0A0A0C] dark:text-[#93A6C6] dark:hover:text-white'
                   }`}
                 >
                   <Webhook className="w-3.5 h-3.5" />
@@ -774,10 +774,10 @@ export function NewsletterSection({
                 <button
                   type="button"
                   onClick={() => setAuthorTab('oauth')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-[2px] cursor-pointer transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
                     authorTab === 'oauth'
-                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6]'
-                      : 'text-[#5C5E66] dark:text-[#8E9099]'
+                      ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
+                      : 'text-[#5C5E66] hover:text-[#0A0A0C] dark:text-[#93A6C6] dark:hover:text-white'
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" />
@@ -803,12 +803,12 @@ export function NewsletterSection({
                       onChange={(e) => setFormPrefillDraft(e.target.value)}
                       disabled={Boolean(envWebhookUrl)}
                       placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.111=sub@test.com&entry.222=Name&entry.333=All+Desks"
-                      className="flex-1 px-3.5 py-2 text-xs font-mono rounded-[3px] border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF]"
+                      className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF]"
                     />
                     {!envWebhookUrl && (
                       <button
                         type="submit"
-                        className="px-4 py-2 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] transition-colors cursor-pointer shrink-0"
+                        className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer shrink-0"
                       >
                         Connect Form
                       </button>
@@ -818,7 +818,7 @@ export function NewsletterSection({
                         type="button"
                         disabled={isLoadingSheet}
                         onClick={() => void handleSendTestRow()}
-                        className="px-3.5 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#60A5FA] transition-colors cursor-pointer shrink-0"
+                        className="px-3.5 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#60A5FA] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer shrink-0"
                       >
                         Send Test Row
                       </button>
@@ -826,7 +826,7 @@ export function NewsletterSection({
                   </div>
                 </form>
 
-                <div className="p-4 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-2.5">
+                <div className="p-4 rounded-2xl border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-2.5">
                   <div className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
                     Easiest Method (Avoids Apps Script Errors Completely): Google Form &rarr; Google Sheet
                   </div>
@@ -854,12 +854,12 @@ export function NewsletterSection({
                       onChange={(e) => setWebhookDraft(e.target.value)}
                       disabled={Boolean(envWebhookUrl)}
                       placeholder="https://script.google.com/macros/s/.../exec or https://api.sheetmonkey.io/form/..."
-                      className="flex-1 px-3.5 py-2 text-xs font-mono rounded-[3px] border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF]"
+                      className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#0052FF]"
                     />
                     {!envWebhookUrl && (
                       <button
                         type="submit"
-                        className="px-4 py-2 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] transition-colors cursor-pointer shrink-0"
+                        className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer shrink-0"
                       >
                         Save Endpoint
                       </button>
@@ -869,7 +869,7 @@ export function NewsletterSection({
                         type="button"
                         disabled={isLoadingSheet}
                         onClick={() => void handleSendTestRow()}
-                        className="px-3.5 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#60A5FA] transition-colors cursor-pointer shrink-0"
+                        className="px-3.5 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#60A5FA] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer shrink-0"
                       >
                         Send Test Row
                       </button>
@@ -882,7 +882,7 @@ export function NewsletterSection({
                   )}
                 </form>
 
-                <div className="p-4 rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] dark:border-[#3B82F6]/30 dark:bg-[#132645] space-y-2">
+                <div className="p-4 rounded-2xl border border-[#0052FF]/25 bg-[#F4F7FF] dark:border-[#3B82F6]/30 dark:bg-[#132645] space-y-2">
                   <div className="text-xs font-semibold text-[#0041CC] dark:text-[#60A5FA]">
                     Fastest Plugin Method (No Apps Script, No Google Forms): SheetDB or SheetMonkey
                   </div>
@@ -893,7 +893,7 @@ export function NewsletterSection({
                   </ol>
                 </div>
 
-                <div className="p-3.5 rounded-[3px] border border-[#C2410C]/30 bg-[#FFF7ED] dark:border-[#F97316]/35 dark:bg-[#F97316]/10 text-xs text-[#7C2D12] dark:text-[#FED7AA] space-y-1">
+                <div className="p-3.5 rounded-2xl border border-[#C2410C]/30 bg-[#FFF7ED] dark:border-[#F97316]/35 dark:bg-[#F97316]/10 text-xs text-[#7C2D12] dark:text-[#FED7AA] space-y-1">
                   <div className="font-semibold">
                     Seeing “Sorry, unable to open the file at present” in Apps Script?
                   </div>
@@ -902,7 +902,7 @@ export function NewsletterSection({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
+                <div className="p-4 rounded-2xl border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
                       Google Apps Script Snippet (Newsletter + Subscriber-Gated Comments)
@@ -910,7 +910,7 @@ export function NewsletterSection({
                     <button
                       type="button"
                       onClick={() => void handleCopyScript()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#071122] dark:text-[#60A5FA] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#071122] dark:text-[#60A5FA] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer"
                     >
                       {copiedScript ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedScript ? 'Copied Script' : 'Copy Apps Script'}</span>
@@ -921,7 +921,7 @@ export function NewsletterSection({
                     <li>Paste the script below (if using standalone script.google.com, put your Sheet ID inside <code className="font-mono">SHEET_ID</code>).</li>
                     <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong>, set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then paste the <code className="font-mono">/exec</code> URL above.</li>
                   </ol>
-                  <pre className="p-3 rounded-[3px] border border-black/[0.10] dark:border-white/[0.12] bg-white dark:bg-[#071122] font-mono text-[11px] leading-relaxed overflow-x-auto text-[#0A0A0C] dark:text-[#D4D4D8]">
+                  <pre className="p-3 rounded-xl border border-black/[0.10] dark:border-white/[0.12] bg-white dark:bg-[#071122] font-mono text-[11px] leading-relaxed overflow-x-auto text-[#0A0A0C] dark:text-[#D4D4D8]">
                     {APPS_SCRIPT_SNIPPET}
                   </pre>
                 </div>
@@ -937,7 +937,7 @@ export function NewsletterSection({
                     />
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-[#00875A]/30 bg-[#ECFDF5] text-[#006B47] dark:border-[#30D158]/35 dark:bg-[#30D158]/10 dark:text-[#30D158] text-xs font-mono font-medium">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] text-[#006B47] dark:border-[#30D158]/35 dark:bg-[#30D158]/10 dark:text-[#30D158] text-xs font-mono font-medium">
                         <FileSpreadsheet className="w-3.5 h-3.5" />
                         <span>
                           {sheetConfig
@@ -951,7 +951,7 @@ export function NewsletterSection({
                             href={sheetConfig.spreadsheetUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] text-xs font-medium"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:bg-[#132645] dark:hover:text-white transition-colors text-xs font-medium"
                           >
                             <span>Open Sheet</span>
                             <ExternalLink className="w-3 h-3" />
@@ -960,7 +960,7 @@ export function NewsletterSection({
                             type="button"
                             onClick={() => void syncSubscribers(sheetConfig)}
                             disabled={isLoadingSheet}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] text-xs font-medium cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#D4D4D8] dark:hover:bg-[#132645] dark:hover:text-white transition-colors text-xs font-medium cursor-pointer"
                           >
                             <RefreshCw className={`w-3 h-3 ${isLoadingSheet ? 'animate-spin' : ''}`} />
                             <span>Refresh</span>
@@ -975,7 +975,7 @@ export function NewsletterSection({
                             title: 'techjournal Newsletter Subscribers',
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors text-xs font-semibold cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Create New Sheet</span>
@@ -983,7 +983,7 @@ export function NewsletterSection({
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.14] text-xs text-[#5C5E66] dark:text-[#8E9099] hover:text-[#E12D1B] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-black/[0.12] dark:border-white/[0.14] text-xs text-[#5C5E66] dark:text-[#8E9099] hover:text-[#E12D1B] hover:bg-[#FFF5F4] dark:hover:bg-[#E12D1B]/15 dark:hover:text-[#FF8A7A] transition-colors cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign out</span>
@@ -1003,12 +1003,12 @@ export function NewsletterSection({
                         value={sheetInput}
                         onChange={(e) => setSheetInput(e.target.value)}
                         placeholder="Paste existing Google Sheet URL or Spreadsheet ID..."
-                        className="flex-1 px-3.5 py-2 text-xs font-mono rounded-[3px] border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099]"
+                        className="flex-1 px-3.5 py-2 text-xs font-mono rounded-xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] placeholder:text-[#8E9099]"
                       />
                       <button
                         type="submit"
                         disabled={isLoadingSheet}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#F5F5F7] cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer shrink-0"
                       >
                         <Link2 className="w-3.5 h-3.5" />
                         <span>Link Existing Sheet</span>
@@ -1027,7 +1027,7 @@ export function NewsletterSection({
                               aria-label="Select worksheet tab"
                               value={sheetConfig.sheetTitle}
                               onChange={(e) => void handleSwitchTab(e.target.value)}
-                              className="px-2.5 py-1 text-xs font-mono rounded-[3px] border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7]"
+                              className="px-2.5 py-1 text-xs font-mono rounded-xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7]"
                             >
                               {sheetConfig.availableTabs.map((t) => (
                                 <option key={t.sheetId} value={t.title}>
@@ -1040,7 +1040,7 @@ export function NewsletterSection({
                               <button
                                 type="button"
                                 onClick={() => setPendingMutation({ kind: 'init-headers' })}
-                                className="px-2.5 py-1 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] cursor-pointer"
+                                className="px-2.5 py-1 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#0D1B33] dark:text-[#60A5FA] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer"
                               >
                                 Add Column Headers (A1:E1)
                               </button>
@@ -1050,14 +1050,14 @@ export function NewsletterSection({
                           <button
                             type="button"
                             onClick={handleUnlinkSheet}
-                            className="text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] hover:text-[#E12D1B] cursor-pointer"
+                            className="text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] hover:text-[#E12D1B] dark:hover:text-[#FF8A7A] cursor-pointer"
                           >
                             Disconnect Sheet
                           </button>
                         </div>
 
                         {subscribers.length > 0 ? (
-                          <div className="border border-black/[0.10] dark:border-white/[0.12] rounded-[3px] overflow-x-auto">
+                          <div className="border border-black/[0.10] dark:border-white/[0.12] rounded-2xl overflow-x-auto">
                             <table className="w-full text-left text-xs">
                               <thead className="bg-[#F4F4F6] dark:bg-[#0D1B33] font-mono text-[11px] uppercase tracking-[0.06em] text-[#5C5E66] dark:text-[#8E9099] border-b border-black/[0.10] dark:border-white/[0.12]">
                                 <tr>
@@ -1097,7 +1097,7 @@ export function NewsletterSection({
                                             })
                                           }
                                           aria-label={`Remove ${sub.email}`}
-                                          className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] cursor-pointer"
+                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] dark:border-[#FF8A7A]/30 dark:bg-[#E12D1B]/15 dark:text-[#FF8A7A] dark:hover:bg-[#E12D1B]/25 transition-colors cursor-pointer"
                                         >
                                           <Trash2 className="w-3 h-3" />
                                           <span>Remove</span>
@@ -1133,7 +1133,7 @@ export function NewsletterSection({
           onClick={() => !isMutating && setPendingMutation(null)}
         >
           <div
-            className="w-full max-w-md rounded-[4px] border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(0,0,0,0.28)] overflow-hidden"
+            className="w-full max-w-md rounded-2xl border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(0,0,0,0.28)] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.10] dark:border-white/[0.12] bg-[#F4F4F6] dark:bg-[#071122]">
@@ -1154,7 +1154,7 @@ export function NewsletterSection({
                 disabled={isMutating}
                 onClick={() => setPendingMutation(null)}
                 aria-label="Cancel confirmation"
-                className="p-1 text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] hover:bg-black/[0.06] dark:hover:text-[#F5F5F7] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1200,7 +1200,7 @@ export function NewsletterSection({
                   type="button"
                   disabled={isMutating}
                   onClick={() => setPendingMutation(null)}
-                  className="px-4 py-2 text-xs font-medium rounded-[3px] border border-black/[0.14] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#2C2D33] dark:text-[#D4D4D8] cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium rounded-xl border border-black/[0.14] dark:border-white/[0.16] bg-white hover:bg-[#F4F4F6] dark:bg-[#071122] dark:hover:bg-[#132645] text-[#2C2D33] dark:text-[#D4D4D8] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1208,10 +1208,10 @@ export function NewsletterSection({
                   type="button"
                   disabled={isMutating}
                   onClick={() => void executeConfirmedMutation()}
-                  className={`px-4 py-2 text-xs font-semibold rounded-[3px] text-white cursor-pointer disabled:opacity-60 ${
+                  className={`px-4 py-2 text-xs font-semibold rounded-xl text-white cursor-pointer disabled:opacity-60 transition-colors ${
                     pendingMutation.kind === 'delete-subscriber'
                       ? 'bg-[#E12D1B] hover:bg-[#B42318]'
-                      : 'bg-[#0052FF] hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]'
+                      : 'bg-[#0052FF] hover:bg-[#0041CC] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]'
                   }`}
                 >
                   {isMutating

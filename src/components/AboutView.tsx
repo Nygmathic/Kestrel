@@ -47,7 +47,7 @@ export function AboutView() {
     <div className="space-y-16">
       <section className="pb-14 border-b border-black/[0.12] dark:border-white/[0.14] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div className="lg:col-span-5">
-          <div className="aspect-[4/3] w-full rounded-[4px] border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] relative overflow-hidden flex flex-col items-center justify-center p-8">
+          <div className="aspect-[4/3] w-full rounded-2xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] relative overflow-hidden flex flex-col items-center justify-center p-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-black/[0.06] dark:bg-white/[0.07]"
@@ -134,7 +134,7 @@ export function AboutView() {
         <div className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6]">
           Engineering Methodology
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-black/[0.12] dark:border-white/[0.14] rounded-[3px] divide-y md:divide-y-0 md:divide-x divide-black/[0.10] dark:divide-white/[0.12]">
+        <div className="grid grid-cols-1 md:grid-cols-3 border border-black/[0.12] dark:border-white/[0.14] rounded-2xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-black/[0.10] dark:divide-white/[0.12]">
           {EDITORIAL_PRINCIPLES.map((item) => (
             <div key={item.step} className="p-6 space-y-2.5">
               <div className="text-xs font-mono font-semibold text-[#0052FF] dark:text-[#3B82F6]">
@@ -162,7 +162,7 @@ export function AboutView() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 border border-black/[0.12] dark:border-white/[0.14] rounded-[3px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 border border-black/[0.12] dark:border-white/[0.14] rounded-2xl overflow-hidden">
           {COVERAGE_BEATS.map((beat, idx) => (
             <div
               key={beat.title}

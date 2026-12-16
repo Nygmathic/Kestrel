@@ -9,7 +9,11 @@
   <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400..600&family=IBM+Plex+Mono:ital,wght@0,400..600;1,400&family=JetBrains+Mono:ital,wght@0,400..600;1,400&family=Outfit:wght@400;500;600;700;800&family=Source+Code+Pro:wght@400..600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet" />
+  </noscript>
   <link rel="stylesheet" href="{{ "css/swiss.css" | relURL }}" />
   <script>
     (function () {
@@ -54,6 +58,63 @@
       <div class="search-foot">
         <span id="kestrel-search-count">Searching index...</span>
         <span>ESC to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Place Quick Subscribe Modal (zero page scroll) -->
+  {{- $modalWebhook := site.Params.newsletterWebhook | default "https://script.google.com/macros/s/AKfycbzjRHUu125XxQ2BEj-ATucQHloAkVwL5NABNuyfI4gBpBGW3FI0T5X1tPt1oUgpDICTfQ/exec" -}}
+  <div id="kestrel-subscribe-backdrop" class="search-backdrop subscribe-backdrop" hidden aria-hidden="true">
+    <div class="subscribe-dialog" role="dialog" aria-modal="true" aria-labelledby="kestrel-subscribe-title">
+      <div class="subscribe-modal-head">
+        <div>
+          <div class="newsletter-kicker" style="margin-bottom:4px;">
+            <span class="newsletter-dot" aria-hidden="true"></span>
+            <span>Field Dispatch</span>
+          </div>
+          <h2 id="kestrel-subscribe-title" class="subscribe-modal-title">
+            Subscribe for monographs &amp; member discussion
+          </h2>
+        </div>
+        <button type="button" id="kestrel-subscribe-close" class="search-close-btn subscribe-modal-close" aria-label="Close subscribe dialog">&times;</button>
+      </div>
+      <div class="subscribe-modal-body">
+        <form id="tj-modal-newsletter-form" class="newsletter-form" data-webhook="{{ $modalWebhook }}" novalidate>
+          <div class="newsletter-fields subscribe-modal-fields">
+            <div class="newsletter-field">
+              <label for="tj-modal-email">Email Address *</label>
+              <input id="tj-modal-email" name="email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
+            </div>
+            <div class="newsletter-field">
+              <label for="tj-modal-name">Name (Optional)</label>
+              <input id="tj-modal-name" name="name" type="text" placeholder="Alex Chen" autocomplete="name" />
+            </div>
+            <div class="newsletter-field">
+              <label for="tj-modal-desk">Focus Track</label>
+              <select id="tj-modal-desk" name="desk">
+                <option value="All Desks">All Desks</option>
+                <option value="AI Systems">AI Systems</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Linux">Linux</option>
+                <option value="Silicon">Silicon</option>
+                <option value="Security">Security</option>
+                <option value="Workflows">Workflows</option>
+              </select>
+            </div>
+            <div class="newsletter-field">
+              <label for="tj-modal-passcode">Custom Unlock Token</label>
+              <input id="tj-modal-passcode" name="passcode" type="text" maxlength="64" placeholder="4+ chars (or auto)" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="newsletter-form-foot">
+            <span class="newsletter-note">Instant unlock &middot; ESC to close</span>
+            <button type="submit" id="tj-modal-submit" class="subscribe-cta-btn">
+              <span id="tj-modal-submit-label">Subscribe to Dispatch</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </form>
+        <div id="tj-modal-feedback" class="newsletter-feedback" role="status" hidden></div>
       </div>
     </div>
   </div>
@@ -717,11 +778,20 @@
           '</a>';
         }).join('');
       }
+      function focusNoScroll(el) {
+        if (!el || !el.focus) return;
+        var sx = window.scrollX;
+        var sy = window.scrollY;
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        if (Math.abs(window.scrollY - sy) > 1 || Math.abs(window.scrollX - sx) > 1) {
+          window.scrollTo(sx, sy);
+        }
+      }
       function openSearch() {
         backdrop.removeAttribute('hidden');
         backdrop.setAttribute('aria-hidden', 'false');
         input.value = '';
-        setTimeout(function () { input.focus(); }, 15);
+        setTimeout(function () { focusNoScroll(input); }, 15);
         if (indexCache) {
           renderResults('');
         } else {
@@ -755,11 +825,34 @@
       });
     })();
 
-    // Newsletter smooth jump + live Google Sheets Apps Script submission
+    // In-place Quick Subscribe Modal + live Google Sheets Apps Script submission
     (function () {
-      window.tjScrollToNewsletter = function () {
+      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      function focusNoScroll(el) {
+        if (!el || !el.focus) return;
+        var sx = window.scrollX;
+        var sy = window.scrollY;
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        if (Math.abs(window.scrollY - sy) > 1 || Math.abs(window.scrollX - sx) > 1) {
+          window.scrollTo(sx, sy);
+        }
+      }
+
+      var subBackdrop = document.getElementById('kestrel-subscribe-backdrop');
+      var subCloseBtn = document.getElementById('kestrel-subscribe-close');
+      var modalEmailEl = document.getElementById('tj-modal-email');
+      var modalFeedbackEl = document.getElementById('tj-modal-feedback');
+
+      function closeSubscribeModal() {
+        if (!subBackdrop) return;
+        subBackdrop.setAttribute('hidden', '');
+        subBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      function openSubscribeModal(prefillEmail) {
         var topicsCurtain = document.getElementById('tj-topics-curtain');
         var topicsBtn = document.getElementById('tj-topics-btn');
+        var topicsChevron = document.getElementById('tj-topics-chevron');
         var mobileDrawer = document.getElementById('tj-mobile-drawer');
         var mobileBtn = document.getElementById('tj-mobile-btn');
         var mobileOpenIcon = document.getElementById('tj-mobile-icon-open');
@@ -769,135 +862,172 @@
           topicsBtn.setAttribute('aria-expanded', 'false');
           topicsBtn.classList.remove('is-open');
         }
+        if (topicsChevron) topicsChevron.classList.remove('is-open');
         if (mobileDrawer) mobileDrawer.hidden = true;
         if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
         if (mobileOpenIcon) mobileOpenIcon.hidden = false;
         if (mobileCloseIcon) mobileCloseIcon.hidden = true;
 
-        var target = document.getElementById('newsletter-signup');
-        if (!target) {
-          window.location.href = '{{ "/" | relURL }}#newsletter-signup';
-          return;
+        if (!subBackdrop) return;
+        if (modalFeedbackEl) modalFeedbackEl.hidden = true;
+        if (prefillEmail && typeof prefillEmail === 'string' && emailPattern.test(prefillEmail.trim()) && modalEmailEl) {
+          modalEmailEl.value = prefillEmail.trim().toLowerCase();
         }
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(function () {
-          var emailInput = document.getElementById('newsletter-email');
-          if (emailInput) emailInput.focus({ preventScroll: true });
-        }, 280);
-      };
-
-      var form = document.getElementById('tj-newsletter-form');
-      if (!form) return;
-      var emailEl = document.getElementById('newsletter-email');
-      var nameEl = document.getElementById('newsletter-name');
-      var deskEl = document.getElementById('newsletter-desk');
-      var passcodeEl = document.getElementById('newsletter-passcode');
-      var submitBtn = document.getElementById('tj-newsletter-submit');
-      var submitLbl = document.getElementById('tj-newsletter-submit-label');
-      var feedbackEl = document.getElementById('tj-newsletter-feedback');
-      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      function showFeedback(isError, text) {
-        if (!feedbackEl) return;
-        feedbackEl.className = 'newsletter-feedback ' + (isError ? 'is-error' : 'is-success');
-        feedbackEl.setAttribute('role', isError ? 'alert' : 'status');
-        feedbackEl.textContent = text;
-        feedbackEl.hidden = false;
+        subBackdrop.removeAttribute('hidden');
+        subBackdrop.setAttribute('aria-hidden', 'false');
+        setTimeout(function () { focusNoScroll(modalEmailEl); }, 15);
       }
 
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (feedbackEl) feedbackEl.hidden = true;
+      window.tjScrollToNewsletter = openSubscribeModal;
+      window.tjOpenSubscribeModal = openSubscribeModal;
 
-        var email = (emailEl && emailEl.value ? emailEl.value : '').trim().toLowerCase();
-        if (!emailPattern.test(email)) {
-          showFeedback(true, 'Please enter a valid email address.');
-          if (emailEl) emailEl.focus();
-          return;
+      if (subCloseBtn) subCloseBtn.addEventListener('click', closeSubscribeModal);
+      if (subBackdrop) {
+        subBackdrop.addEventListener('click', function (e) {
+          if (e.target === subBackdrop) closeSubscribeModal();
+        });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && subBackdrop && !subBackdrop.hasAttribute('hidden')) {
+          closeSubscribeModal();
+        }
+      });
+
+      function bindNewsletterForm(ids) {
+        var form = document.getElementById(ids.form);
+        if (!form) return;
+        var emailEl = document.getElementById(ids.email);
+        var nameEl = document.getElementById(ids.name);
+        var deskEl = document.getElementById(ids.desk);
+        var passcodeEl = document.getElementById(ids.passcode);
+        var submitBtn = document.getElementById(ids.submit);
+        var submitLbl = document.getElementById(ids.submitLabel);
+        var feedbackEl = document.getElementById(ids.feedback);
+
+        function showFeedback(isError, text) {
+          if (!feedbackEl) return;
+          feedbackEl.className = 'newsletter-feedback ' + (isError ? 'is-error' : 'is-success');
+          feedbackEl.setAttribute('role', isError ? 'alert' : 'status');
+          feedbackEl.textContent = text;
+          feedbackEl.hidden = false;
         }
 
-        var customPasscode = (passcodeEl && passcodeEl.value ? passcodeEl.value : '').trim();
-        if (customPasscode && customPasscode.length < 4) {
-          showFeedback(true, 'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).');
-          if (passcodeEl) passcodeEl.focus();
-          return;
-        }
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (feedbackEl) feedbackEl.hidden = true;
 
-        var webhookUrl = (form.getAttribute('data-webhook') || '').trim();
-        if (!webhookUrl) {
-          showFeedback(true, 'Newsletter webhook endpoint is not configured.');
-          return;
-        }
+          var email = (emailEl && emailEl.value ? emailEl.value : '').trim().toLowerCase();
+          if (!emailPattern.test(email)) {
+            showFeedback(true, 'Please enter a valid email address.');
+            focusNoScroll(emailEl);
+            return;
+          }
 
-        var payload = {
-          action: 'subscribe',
-          email: email,
-          name: nameEl && nameEl.value ? nameEl.value.trim() : '',
-          desk: deskEl && deskEl.value ? deskEl.value : 'All Desks',
-          passcode: customPasscode,
-          subscribedAt: new Date().toISOString(),
-          source: window.location.pathname || '/'
-        };
+          var customPasscode = (passcodeEl && passcodeEl.value ? passcodeEl.value : '').trim();
+          if (customPasscode && customPasscode.length < 4) {
+            showFeedback(true, 'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).');
+            focusNoScroll(passcodeEl);
+            return;
+          }
 
-        if (submitBtn) submitBtn.disabled = true;
-        if (submitLbl) submitLbl.textContent = 'Subscribing...';
+          var webhookUrl = (form.getAttribute('data-webhook') || '').trim();
+          if (!webhookUrl) {
+            showFeedback(true, 'Newsletter webhook endpoint is not configured.');
+            return;
+          }
 
-        var isAppsScript = webhookUrl.indexOf('script.google.com') !== -1;
-        fetch(webhookUrl, {
-          method: 'POST',
-          mode: isAppsScript ? 'cors' : 'no-cors',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        })
-          .then(function (res) {
-            if (!isAppsScript) return null;
-            return res.text().then(function (txt) {
-              try { return JSON.parse(txt); } catch (err) { return null; }
-            });
+          var payload = {
+            action: 'subscribe',
+            email: email,
+            name: nameEl && nameEl.value ? nameEl.value.trim() : '',
+            desk: deskEl && deskEl.value ? deskEl.value : 'All Desks',
+            passcode: customPasscode,
+            subscribedAt: new Date().toISOString(),
+            source: window.location.pathname || '/'
+          };
+
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitLbl) submitLbl.textContent = 'Subscribing...';
+
+          var isAppsScript = webhookUrl.indexOf('script.google.com') !== -1;
+          fetch(webhookUrl, {
+            method: 'POST',
+            mode: isAppsScript ? 'cors' : 'no-cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
           })
-          .then(function (data) {
-            try {
-              sessionStorage.setItem('tj_last_subscribed_v1', JSON.stringify({ email: email, name: payload.name }));
-              if (data && data.token) {
-                localStorage.setItem('techjournal_member_session_v1', JSON.stringify({
-                  token: data.token,
-                  name: data.name || payload.name || '',
-                  emailHint: data.emailHint || email,
-                  expiresAt: data.expiresAt || '',
-                  memberCode: data.memberCode || ''
-                }));
-              }
-              window.dispatchEvent(new CustomEvent('tj:subscribed', {
-                detail: {
-                  email: email,
-                  name: (data && data.name) || payload.name,
-                  token: data && data.token ? data.token : '',
-                  memberCode: data && data.memberCode ? data.memberCode : '',
-                  emailHint: data && data.emailHint ? data.emailHint : email,
-                  expiresAt: data && data.expiresAt ? data.expiresAt : ''
+            .then(function (res) {
+              if (!isAppsScript) return null;
+              return res.text().then(function (txt) {
+                try { return JSON.parse(txt); } catch (err) { return null; }
+              });
+            })
+            .then(function (data) {
+              try {
+                sessionStorage.setItem('tj_last_subscribed_v1', JSON.stringify({ email: email, name: payload.name }));
+                if (data && data.token) {
+                  localStorage.setItem('techjournal_member_session_v1', JSON.stringify({
+                    token: data.token,
+                    name: data.name || payload.name || '',
+                    emailHint: data.emailHint || email,
+                    expiresAt: data.expiresAt || '',
+                    memberCode: data.memberCode || ''
+                  }));
                 }
-              }));
-            } catch (err) {}
-            if (data && data.ok === false) {
-              showFeedback(true, data.message || 'Could not subscribe right now.');
-              return;
-            }
-            if (emailEl) emailEl.value = '';
-            if (nameEl) nameEl.value = '';
-            if (passcodeEl) passcodeEl.value = '';
-            showFeedback(
-              false,
-              (data && data.message) || ('Subscribed ' + email + '. Thank you for joining the Field Dispatch.')
-            );
-          })
-          .catch(function () {
-            showFeedback(true, 'Could not submit subscription right now. Please try again.');
-          })
-          .finally(function () {
-            if (submitBtn) submitBtn.disabled = false;
-            if (submitLbl) submitLbl.textContent = 'Subscribe to Dispatch';
-          });
+                window.dispatchEvent(new CustomEvent('tj:subscribed', {
+                  detail: {
+                    email: email,
+                    name: (data && data.name) || payload.name,
+                    token: data && data.token ? data.token : '',
+                    memberCode: data && data.memberCode ? data.memberCode : '',
+                    emailHint: data && data.emailHint ? data.emailHint : email,
+                    expiresAt: data && data.expiresAt ? data.expiresAt : ''
+                  }
+                }));
+              } catch (err) {}
+              if (data && data.ok === false) {
+                showFeedback(true, data.message || 'Could not subscribe right now.');
+                return;
+              }
+              if (emailEl) emailEl.value = '';
+              if (nameEl) nameEl.value = '';
+              if (passcodeEl) passcodeEl.value = '';
+              showFeedback(
+                false,
+                (data && data.message) || ('Subscribed ' + email + '. Thank you for joining the Field Dispatch.')
+              );
+            })
+            .catch(function () {
+              showFeedback(true, 'Could not submit subscription right now. Please try again.');
+            })
+            .finally(function () {
+              if (submitBtn) submitBtn.disabled = false;
+              if (submitLbl) submitLbl.textContent = 'Subscribe to Dispatch';
+            });
+        });
+      }
+
+      bindNewsletterForm({
+        form: 'tj-newsletter-form',
+        email: 'newsletter-email',
+        name: 'newsletter-name',
+        desk: 'newsletter-desk',
+        passcode: 'newsletter-passcode',
+        submit: 'tj-newsletter-submit',
+        submitLabel: 'tj-newsletter-submit-label',
+        feedback: 'tj-newsletter-feedback'
+      });
+
+      bindNewsletterForm({
+        form: 'tj-modal-newsletter-form',
+        email: 'tj-modal-email',
+        name: 'tj-modal-name',
+        desk: 'tj-modal-desk',
+        passcode: 'tj-modal-passcode',
+        submit: 'tj-modal-submit',
+        submitLabel: 'tj-modal-submit-label',
+        feedback: 'tj-modal-feedback'
       });
     })();
   </script>

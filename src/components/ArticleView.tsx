@@ -143,7 +143,7 @@ export function ArticleView({
   };
 
   return (
-    <article className={`relative mx-auto ${focusMode ? 'max-w-[700px]' : 'max-w-[1080px]'} print:max-w-full`}>
+    <article className={`relative mx-auto pt-1 min-w-0 max-w-full overflow-x-clip ${focusMode ? 'max-w-[700px]' : 'max-w-[1080px]'} print:max-w-full`}>
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none print:hidden kestrel-no-print"
@@ -169,7 +169,7 @@ export function ArticleView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border border-[#0052FF]/25 bg-[#F4F7FF] text-xs font-mono font-medium uppercase tracking-[0.06em] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.14] dark:bg-transparent dark:text-[#989AA4] dark:hover:text-[#F7F7F9] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-xs font-mono font-medium uppercase tracking-[0.06em] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Front Page</span>
@@ -181,7 +181,7 @@ export function ArticleView({
               <button
                 type="button"
                 onClick={() => onEditPost(post.slug)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#93A6C6] dark:hover:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit</span>
@@ -189,7 +189,7 @@ export function ArticleView({
               <button
                 type="button"
                 onClick={() => onDeletePost(post.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border border-[#E12D1B]/35 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] dark:bg-transparent dark:text-[#FF5A47] dark:hover:bg-[#E12D1B]/10 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#E12D1B]/35 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] dark:border-[#FF5A47]/35 dark:bg-[#0D1B33] dark:text-[#FF8A7A] dark:hover:bg-[#E12D1B]/20 dark:hover:text-[#FCA5A5] transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>
@@ -203,10 +203,10 @@ export function ArticleView({
                 type="button"
                 onClick={() => onToggleBookmark(post.slug)}
                 aria-pressed={isBookmarked}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
                   isBookmarked
-                    ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6]/50 dark:bg-[#3B82F6]/[0.14] dark:text-[#60A5FA]'
-                    : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+                    ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6]/60 dark:bg-[#3B82F6]/20 dark:text-[#93C5FD] dark:hover:bg-[#3B82F6]/30'
+                    : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6]'
                 }`}
               >
                 <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -217,7 +217,7 @@ export function ArticleView({
                 type="button"
                 onClick={() => void handlePrint()}
                 disabled={printStatus === 'printing'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>
@@ -233,7 +233,7 @@ export function ArticleView({
                 type="button"
                 onClick={() => void handleDownloadPdf()}
                 disabled={isExportingPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>{isExportingPdf ? 'Exporting...' : 'PDF'}</span>
@@ -244,10 +244,10 @@ export function ArticleView({
           <button
             type="button"
             onClick={onToggleFocusMode}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
               focusMode
-                ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white'
-                : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:border-white'
+                ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white'
+                : 'border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6]'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -294,7 +294,7 @@ export function ArticleView({
         </p>
 
         {post.corePrinciple && (
-          <div className="mt-7 p-5 rounded-[2px] border border-[#0A0A0C]/16 dark:border-white/[0.16] border-l-2 border-l-[#0052FF] dark:border-l-[#3B82F6] bg-[#F5F7FA] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 max-w-3xl print:max-w-full">
+          <div className="mt-7 p-5 rounded-2xl border border-[#0A0A0C]/16 dark:border-white/[0.16] border-l-2 border-l-[#0052FF] dark:border-l-[#3B82F6] bg-[#F5F7FA] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 max-w-3xl print:max-w-full">
             <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF] mb-1.5">
               Architectural Principle
             </div>
@@ -328,9 +328,9 @@ export function ArticleView({
 
       {/* Asymmetric Reading Grid: Main Essay + Sticky Chapter Rail */}
       <div className={focusMode ? '' : 'grid grid-cols-1 lg:grid-cols-12 print:block gap-10 lg:gap-12 items-start'}>
-        <div className={focusMode ? 'min-w-0 w-full py-2 kestrel-article-prose' : 'lg:col-span-8 min-w-0 w-full max-w-full lg:max-w-[680px] print:max-w-full py-2 kestrel-article-prose'}>
+        <div className={focusMode ? 'min-w-0 w-full max-w-full overflow-x-clip break-words py-2 kestrel-article-prose' : 'lg:col-span-8 min-w-0 w-full max-w-full lg:max-w-[680px] overflow-x-clip break-words print:max-w-full py-2 kestrel-article-prose'}>
           {!focusMode && chapters.length > 0 && (
-            <details className="lg:hidden mb-8 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] px-4 py-3 print:hidden kestrel-no-print">
+            <details className="lg:hidden mb-8 rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] px-4 py-3 print:hidden kestrel-no-print">
               <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] flex items-center justify-between">
                 <span>In This Study ({chapters.length} sections)</span>
                 <span className="tabular-nums text-[#5C5E66] dark:text-[#8E9099]">{Math.round(scrollProgress)}%</span>
@@ -374,7 +374,7 @@ export function ArticleView({
                       {post.specs.length} specs
                     </span>
                   </div>
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 border border-black/[0.12] dark:border-white/[0.16] print:border-black/15 rounded-[3px] overflow-hidden text-sm bg-[#F4F4F6] dark:bg-[#0D1B33]">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 border border-black/[0.12] dark:border-white/[0.16] print:border-black/15 rounded-2xl overflow-hidden text-sm bg-[#F4F4F6] dark:bg-[#0D1B33]">
                     {post.specs.map((spec, idx) => (
                       <div
                         key={spec.label}
@@ -482,7 +482,7 @@ export function ArticleView({
                   <h3 className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#5C5E66] dark:text-[#8E9099] mb-3">
                     Builds Upon ({garden.outgoing.length})
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 border border-black/[0.10] dark:border-white/[0.12] rounded-[3px] overflow-hidden">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 border border-black/[0.10] dark:border-white/[0.12] rounded-2xl overflow-hidden">
                     {garden.outgoing.map((outPost, idx) => (
                       <button
                         key={outPost.id}
@@ -525,7 +525,7 @@ export function ArticleView({
                     {garden.benchRigs.map((rig) => (
                       <div
                         key={rig.id}
-                        className="p-3.5 rounded-[3px] border border-black/[0.10] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33]"
+                        className="p-3.5 rounded-2xl border border-black/[0.10] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33]"
                       >
                         <div className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
                           {rig.name}
@@ -568,7 +568,7 @@ export function ArticleView({
 
         {/* Right 4-Column Sticky Chapter & Spec Rail */}
         {!focusMode && (
-          <aside className="hidden lg:block print:hidden kestrel-no-print lg:col-span-4 lg:sticky lg:top-20 rounded-[2px] border border-[#0A0A0C]/16 dark:border-white/[0.16] border-t-2 border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#F4F6FA] dark:bg-[#0D1B33] p-5 space-y-6">
+          <aside className="hidden lg:block print:hidden kestrel-no-print lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-[#0A0A0C]/16 dark:border-white/[0.16] border-t-2 border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#F4F6FA] dark:bg-[#0D1B33] p-5 space-y-6">
             <div className="pb-5 border-b border-black/[0.08] dark:border-white/[0.10]">
               <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.12em] text-[#5C5E66] dark:text-[#8E9099] mb-2.5">
                 <span>Revision Depth</span>
@@ -684,7 +684,7 @@ export function ArticleView({
                 <button
                   type="button"
                   onClick={onJumpToNewsletter}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[3px] bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] text-xs font-bold transition-colors cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Subscribe</span>

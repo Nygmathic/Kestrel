@@ -182,10 +182,10 @@ export function ArchiveView({
                   key={yr}
                   type="button"
                   onClick={() => setActiveYear(activeYear === yr ? 'ALL' : yr)}
-                  className={`px-2.5 py-1 rounded-[2px] border transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-xl border transition-colors cursor-pointer ${
                     activeYear === yr
-                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
-                      : 'border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] hover:border-[#0052FF]'
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]'
+                      : 'border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] text-[#0A0A0C] dark:text-[#F5F5F7] hover:bg-[#E6EEFF] hover:border-[#0052FF] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6]'
                   }`}
                 >
                   {yr} ({cnt})
@@ -199,7 +199,7 @@ export function ArchiveView({
       {drafts.length > 0 && (
         <section
           aria-label="Saved local drafts"
-          className="p-6 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3"
+          className="p-6 rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3"
         >
           <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.06em] text-[#0052FF] dark:text-[#3B82F6]">
             <span>Saved Local Drafts ({drafts.length})</span>
@@ -232,7 +232,7 @@ export function ArchiveView({
       )}
 
       {/* Search, Desk, Year, and Sort Controls */}
-      <section aria-label="Filter and sort archive" className="p-4 sm:p-5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] space-y-4">
+      <section aria-label="Filter and sort archive" className="p-4 sm:p-5 rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F6FA] dark:bg-[#0D1B33] space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6 relative">
             <Search className="w-4 h-4 text-[#5C5E66] dark:text-[#8E9099] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -242,7 +242,7 @@ export function ArchiveView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search older guides, titles, commands, or tags..."
               aria-label="Search archive"
-              className="w-full min-h-[42px] pl-10 pr-3.5 py-2 text-sm rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
+              className="w-full min-h-[42px] pl-10 pr-3.5 py-2 text-sm rounded-xl border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#0052FF] dark:focus:ring-[#3B82F6]"
             />
           </div>
 
@@ -252,7 +252,7 @@ export function ArchiveView({
               id="archive-year-select"
               value={activeYear}
               onChange={(e) => setActiveYear(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
+              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-xl border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               <option value="ALL">All Years ({published.length})</option>
               {yearInventory.map(([yr, cnt]) => (
@@ -269,7 +269,7 @@ export function ArchiveView({
               id="archive-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'updated')}
-              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
+              className="w-full min-h-[42px] px-3 py-2 text-xs font-mono rounded-xl border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               <option value="newest">Sort: Newest First</option>
               <option value="oldest">Sort: Oldest First</option>
@@ -287,10 +287,10 @@ export function ArchiveView({
                   key={sec}
                   type="button"
                   onClick={() => setActiveDesk(sec)}
-                  className={`min-h-[34px] px-3 py-1 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors ${
+                  className={`min-h-[34px] px-3 py-1 text-xs font-mono rounded-xl border cursor-pointer transition-colors ${
                     selected
-                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] font-semibold'
-                      : 'border-black/[0.12] bg-white text-[#2C2D33] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#D4DFEE]'
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] font-semibold'
+                      : 'border-black/[0.12] bg-white text-[#2C2D33] hover:bg-[#E6EEFF] hover:text-[#0041CC] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6]'
                   }`}
                 >
                   {sec === 'All' ? 'All Desks' : sec}
@@ -325,10 +325,10 @@ export function ArchiveView({
                   key={tag}
                   type="button"
                   onClick={() => setActiveTag(selected ? null : tag)}
-                  className={`px-2.5 py-1 text-[11px] font-mono rounded-[2px] border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-mono rounded-xl border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
                     selected
-                      ? 'border-[#0052FF] bg-[#0052FF] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] font-semibold'
-                      : 'border-[#0052FF]/20 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#071122] dark:text-[#D4DFEE] dark:hover:border-white'
+                      ? 'border-[#0052FF] bg-[#0052FF] text-white hover:bg-[#0041CC] dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] font-semibold'
+                      : 'border-[#0052FF]/20 bg-white text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.14] dark:bg-[#071122] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6]'
                   }`}
                 >
                   {tag} ({count})
@@ -341,14 +341,14 @@ export function ArchiveView({
 
       <div className="space-y-12">
         {groupedByYear.length === 0 ? (
-          <div className="py-12 px-4 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
+          <div className="py-12 px-4 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
             <p className="text-sm text-[#5C5E66] dark:text-[#8E9099]">
               No studies matched your current search, desk, or year filters.
             </p>
             <button
               type="button"
               onClick={resetAll}
-              className="px-4 py-2 text-xs font-mono font-semibold rounded-[3px] bg-[#0052FF] text-white dark:bg-[#3B82F6] cursor-pointer"
+              className="px-4 py-2 text-xs font-mono font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] transition-colors cursor-pointer"
             >
               Reset All Filters
             </button>
@@ -407,7 +407,7 @@ export function ArchiveView({
                           type="button"
                           onClick={() => onToggleBookmark(post.slug)}
                           aria-label={saved ? 'Remove bookmark' : 'Bookmark for later'}
-                          className="p-2 rounded-[3px] hover:bg-[#F4F4F6] dark:hover:bg-[#132645] cursor-pointer"
+                          className="p-2 rounded-lg hover:bg-[#E6EEFF] dark:hover:bg-[#132645] cursor-pointer"
                         >
                           <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#0052FF] dark:text-[#3B82F6]' : ''}`} />
                         </button>
@@ -424,7 +424,7 @@ export function ArchiveView({
       {/* Section RSS Feeds */}
       <section
         aria-label="Topic RSS feeds"
-        className="p-6 sm:p-7 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4"
+        className="p-6 sm:p-7 rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4"
       >
         <div>
           <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-[0.08em] text-[#0052FF] dark:text-[#3B82F6] mb-1">
@@ -442,7 +442,7 @@ export function ArchiveView({
               key={sec}
               type="button"
               onClick={() => handleDownloadRss(sec)}
-              className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-white text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#F3F6FC] dark:hover:border-[#3B82F6] dark:hover:text-[#3B82F6] transition-colors cursor-pointer"
+              className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-white text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#071122] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white transition-colors cursor-pointer"
             >
               <span>{sec}</span>
               <Download className="w-3 h-3 text-[#0052FF] dark:text-[#8E9099] shrink-0" />

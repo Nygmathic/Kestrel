@@ -1028,6 +1028,15 @@
       });
   }
 
+  function focusBodyNoScroll() {
+    var sx = window.scrollX;
+    var sy = window.scrollY;
+    try { bodyEl.focus({ preventScroll: true }); } catch (e) { bodyEl.focus(); }
+    if (Math.abs(window.scrollY - sy) > 1 || Math.abs(window.scrollX - sx) > 1) {
+      window.scrollTo(sx, sy);
+    }
+  }
+
   // Selection-aware graphical formatting helpers
   function wrapSelection(token, placeholder) {
     var start = bodyEl.selectionStart;
@@ -1035,7 +1044,7 @@
     var selected = bodyEl.value.slice(start, end) || placeholder || 'text';
     var replacement = token + selected + token;
     bodyEl.setRangeText(replacement, start, end, 'select');
-    bodyEl.focus();
+    focusBodyNoScroll();
     updateAll();
   }
 
@@ -1048,7 +1057,7 @@
     var lineText = val.slice(lineStart, lineEnd);
     var nextLine = lineText.indexOf(prefix) === 0 ? lineText.slice(prefix.length) : prefix + lineText;
     bodyEl.setRangeText(nextLine, lineStart, lineEnd, 'end');
-    bodyEl.focus();
+    focusBodyNoScroll();
     updateAll();
   }
 
@@ -1058,7 +1067,7 @@
     var before = start > 0 && bodyEl.value[start - 1] !== '\n' ? '\n\n' : '';
     var after = '\n';
     bodyEl.setRangeText(before + snippet + after, start, end, 'end');
-    bodyEl.focus();
+    focusBodyNoScroll();
     updateAll();
   }
 

@@ -98,7 +98,7 @@ export function Header({
         <button
           type="button"
           onClick={() => go({ type: 'home' })}
-          className="inline-flex items-baseline gap-0.5 whitespace-nowrap shrink-0 min-h-[40px] items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] rounded-[3px] cursor-pointer"
+          className="inline-flex items-baseline gap-0.5 whitespace-nowrap shrink-0 min-h-[40px] items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] rounded-lg cursor-pointer"
         >
           <span className="font-display text-[15px] sm:text-[16px] leading-none font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#0A0A0C] dark:text-[#F5F5F7] group-hover:text-[#0052FF] dark:group-hover:text-[#3B82F6] transition-colors duration-150">
             techjournal
@@ -218,10 +218,10 @@ export function Header({
             onClick={() => go({ type: 'bookmarks' })}
             aria-label="Open saved reading list"
             title="Reading List"
-            className={`inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-[3px] border text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-xl border text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
               route.type === 'bookmarks'
-                ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] dark:border-[#3B82F6] dark:text-[#3B82F6] dark:bg-[#0D1B33]'
-                : 'border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-transparent dark:hover:border-white/[0.14]'
+                ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] dark:border-[#3B82F6] dark:text-[#60A5FA] dark:bg-[#0D1B33]'
+                : 'border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:border-white/[0.14]'
             }`}
           >
             <Bookmark
@@ -241,7 +241,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-[3px] border border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-transparent dark:hover:border-white/[0.14] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
+            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:border-white/[0.14] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Moon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
           </button>
@@ -254,11 +254,11 @@ export function Header({
               onOpenSearch();
             }}
             aria-label="Search articles"
-            className="inline-flex items-center justify-center gap-2 min-w-[40px] min-h-[40px] px-2.5 sm:px-3 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-[#3B82F6] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-w-[40px] min-h-[40px] px-2.5 sm:px-3 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
           >
             <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#0052FF] dark:text-[#93A6C6]" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden md:inline-block px-1 py-0.5 border border-[#0052FF]/20 dark:border-white/[0.16] rounded-[2px] bg-white dark:bg-[#071122] font-mono text-[10px] leading-none text-[#0041CC] dark:text-[#93A6C6]">
+            <kbd className="hidden md:inline-block px-1.5 py-0.5 border border-[#0052FF]/20 dark:border-white/[0.16] rounded-md bg-white dark:bg-[#071122] font-mono text-[10px] leading-none text-[#0041CC] dark:text-[#93A6C6]">
               ⌘K
             </kbd>
           </button>
@@ -270,7 +270,7 @@ export function Header({
               setMobileOpen(false);
               onSubscribeClick();
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-bold rounded-[2px] bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857] dark:focus-visible:ring-[#10B981] cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-bold rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857] dark:focus-visible:ring-[#10B981] cursor-pointer"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Subscribe</span>
@@ -282,7 +282,7 @@ export function Header({
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
-            className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-[2px] border border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.16] dark:bg-transparent dark:text-[#F3F6FC] dark:hover:bg-[#0D1B33] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.16] dark:bg-transparent dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -296,7 +296,7 @@ export function Header({
           className="hidden lg:block border-t border-[#0A0A0C]/20 dark:border-white/[0.16] border-b-2 border-b-[#0052FF] dark:border-b-[#3B82F6] bg-[#0B182E] dark:bg-[#10203B] text-[#F3F6FC] shadow-[0_14px_32px_rgba(7,17,34,0.28)] dark:shadow-[0_18px_40px_rgba(3,9,20,0.75)]"
         >
           <div className="max-w-[1160px] mx-auto px-5 sm:px-8 py-7">
-            <div className="grid grid-cols-3 border border-white/[0.18] divide-x divide-y divide-white/[0.14] rounded-[2px] overflow-hidden">
+            <div className="grid grid-cols-3 border border-white/[0.18] divide-x divide-y divide-white/[0.14] rounded-2xl overflow-hidden">
               {DESK_DIRECTORY.map((desk, dIdx) => {
                 const isSelected = route.type === 'section' && route.section === desk.section;
                 return (
@@ -412,10 +412,10 @@ export function Header({
                     key={desk.section}
                     type="button"
                     onClick={() => go({ type: 'section', section: desk.section })}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-[3px] border text-left text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
                       route.type === 'section' && route.section === desk.section
                         ? 'bg-[#0052FF] border-[#0052FF] text-white dark:bg-[#3B82F6] dark:border-[#3B82F6] dark:text-white'
-                        : 'bg-[#F4F4F6] dark:bg-[#0D1B33] border-black/[0.10] dark:border-white/[0.14] text-[#0A0A0C] dark:text-[#F3F6FC]'
+                        : 'bg-[#F4F4F6] dark:bg-[#0D1B33] border-black/[0.10] dark:border-white/[0.14] text-[#0A0A0C] dark:text-[#F3F6FC] hover:bg-[#E6EEFF] hover:text-[#0041CC] dark:hover:bg-[#132645] dark:hover:text-white'
                     }`}
                   >
                     {desk.section}
@@ -430,7 +430,7 @@ export function Header({
                 setMobileOpen(false);
                 onSubscribeClick();
               }}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[3px] bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] text-xs font-bold cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] text-xs font-bold cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Subscribe to Dispatch</span>

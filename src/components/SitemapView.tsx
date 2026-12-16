@@ -105,7 +105,7 @@ export function SitemapView({ posts, onNavigate, onOpenArticle }: SitemapViewPro
             <button
               type="button"
               onClick={() => onNavigate({ type: 'archive' })}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white transition-colors cursor-pointer"
             >
               <span>Full Archive &rarr;</span>
             </button>
@@ -113,7 +113,7 @@ export function SitemapView({ posts, onNavigate, onOpenArticle }: SitemapViewPro
               href="/sitemap.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white transition-colors"
             >
               <FileCode2 className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#3B82F6]" />
               <span>/sitemap.xml</span>
@@ -121,7 +121,7 @@ export function SitemapView({ posts, onNavigate, onOpenArticle }: SitemapViewPro
             <button
               type="button"
               onClick={handleDownloadXml}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export XML</span>

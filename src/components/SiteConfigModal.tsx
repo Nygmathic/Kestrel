@@ -3,7 +3,6 @@ import { Check, Copy, Download, FileEdit, Terminal, X } from 'lucide-react';
 import { HUGO_YAML_CONFIG } from '../data/posts';
 import { Post } from '../types/blog';
 import { loadAppearancePrefs } from '../utils/appearance';
-import { exportHugoProjectZip } from '../utils/hugoTemplates';
 
 interface SiteConfigModalProps {
   isOpen: boolean;
@@ -73,7 +72,8 @@ ${items}
     }
   };
 
-  const handleDownloadZip = () => {
+  const handleDownloadZip = async () => {
+    const { exportHugoProjectZip } = await import('../utils/hugoTemplates');
     const blob = exportHugoProjectZip(posts, loadAppearancePrefs());
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -94,15 +94,15 @@ ${items}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-[4px] border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(3,9,20,0.45)] overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl border border-black/[0.16] dark:border-white/[0.18] bg-white dark:bg-[#0D1B33] shadow-[0_24px_70px_rgba(3,9,20,0.45)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.10] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#071122]">
-          <div className="inline-flex p-0.5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#0D1B33]">
+          <div className="inline-flex p-1 rounded-xl border border-black/[0.12] dark:border-white/[0.16] bg-white dark:bg-[#0D1B33]">
             <button
               type="button"
               onClick={() => setTab('cli')}
-              className={`px-3.5 py-1 text-xs font-medium rounded-[2px] cursor-pointer transition-colors ${
+              className={`px-3.5 py-1 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
                 tab === 'cli'
                   ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
                   : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
@@ -113,7 +113,7 @@ ${items}
             <button
               type="button"
               onClick={() => setTab('yaml')}
-              className={`px-3.5 py-1 text-xs font-mono rounded-[2px] cursor-pointer transition-colors ${
+              className={`px-3.5 py-1 text-xs font-mono rounded-lg cursor-pointer transition-colors ${
                 tab === 'yaml'
                   ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
                   : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
@@ -124,7 +124,7 @@ ${items}
             <button
               type="button"
               onClick={() => setTab('rss')}
-              className={`px-3.5 py-1 text-xs font-mono rounded-[2px] cursor-pointer transition-colors ${
+              className={`px-3.5 py-1 text-xs font-mono rounded-lg cursor-pointer transition-colors ${
                 tab === 'rss'
                   ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
                   : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
@@ -138,7 +138,7 @@ ${items}
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-white transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
@@ -156,7 +156,7 @@ ${items}
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-1 text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7] cursor-pointer"
+              className="p-1.5 rounded-lg text-[#5C5E66] dark:text-[#8E9099] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7] cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,7 +178,7 @@ ${items}
               </p>
             </div>
 
-            <div className="rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#071122] p-4">
+            <div className="rounded-xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#071122] p-4">
               <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#5C5E66] dark:text-[#93A6C6] mb-2">
                 Terminal Commands
               </div>
@@ -191,16 +191,16 @@ ${items}
               <button
                 type="button"
                 onClick={onOpenComposer}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#132645] dark:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#132645] dark:text-[#F3F6FC] dark:hover:bg-[#1A3158] dark:hover:border-white transition-colors cursor-pointer"
               >
-                <FileEdit className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#3B82F6]" />
+                <FileEdit className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#60A5FA]" />
                 <span>Open Writer Studio Preview</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleDownloadZip}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
+                onClick={() => void handleDownloadZip()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Hugo Project (.zip)</span>

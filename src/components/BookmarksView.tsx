@@ -51,7 +51,7 @@ export function BookmarksView({
           <button
             type="button"
             onClick={onClearBookmarks}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-[3px] border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#93A6C6] dark:hover:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-[#FF5A47]/30 dark:bg-[#0D1B33] dark:text-[#FF8A7A] dark:hover:bg-[#E12D1B]/20 dark:hover:text-[#FCA5A5] transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear List</span>
@@ -60,8 +60,8 @@ export function BookmarksView({
       </header>
 
       {savedPosts.length === 0 ? (
-        <div className="py-20 px-6 text-center rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4">
-          <div className="w-12 h-12 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] mx-auto flex items-center justify-center bg-white dark:bg-[#071122] text-[#0052FF] dark:text-[#3B82F6]">
+        <div className="py-20 px-6 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-4">
+          <div className="w-12 h-12 rounded-xl border border-black/[0.12] dark:border-white/[0.16] mx-auto flex items-center justify-center bg-white dark:bg-[#071122] text-[#0052FF] dark:text-[#3B82F6]">
             <Bookmark className="w-5 h-5" />
           </div>
           <h2 className="font-display text-xl font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
@@ -73,7 +73,7 @@ export function BookmarksView({
           <button
             type="button"
             onClick={onBrowseAll}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
           >
             <span>Browse Research Index</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ export function BookmarksView({
                   <button
                     type="button"
                     onClick={() => downloadArticlePdf(post)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-[3px] border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:border-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />
                     <span>PDF</span>
@@ -152,16 +152,16 @@ export function BookmarksView({
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(post.slug)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-[3px] border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#93A6C6] dark:hover:text-[#F3F6FC] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#E12D1B]/25 bg-[#FFF5F4] text-[#C82313] hover:bg-[#FFE8E6] hover:border-[#E12D1B]/50 dark:border-[#FF5A47]/30 dark:bg-[#0D1B33] dark:text-[#FF8A7A] dark:hover:bg-[#E12D1B]/20 dark:hover:text-[#FCA5A5] transition-colors cursor-pointer"
                   >
-                    <Bookmark className="w-3.5 h-3.5 fill-current text-[#E12D1B] dark:text-[#3B82F6]" />
+                    <Bookmark className="w-3.5 h-3.5 fill-current text-[#E12D1B] dark:text-[#FF8A7A]" />
                     <span>Remove</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onOpenArticle(post.slug)}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-[3px] bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] dark:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
                   >
                     <span>Read</span>
                     <ArrowRight className="w-3.5 h-3.5" />

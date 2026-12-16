@@ -261,7 +261,7 @@
         {{ $dTended := $dPage.Date }}{{ if and (not $dPage.Lastmod.IsZero) ($dPage.Lastmod.After $dPage.Date) }}{{ $dTended = $dPage.Lastmod }}{{ end }}
         <article class="dispatch-row dispatch-row-thumb">
           <div class="dispatch-meta">
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="dispatch-meta-top">
               <span class="index-num">{{ printf "%02d" (add $dIdx 1) }}</span>
               <span aria-hidden="true">/</span>
               <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
@@ -278,6 +278,10 @@
           {{ if $dImg }}
           <a href="{{ $dPage.RelPermalink }}" class="dispatch-thumb">
             {{ partial "responsive-image.html" (dict "src" $dImg "alt" ($dPage.Params.cover.alt | default $dPage.Title) "slot" "thumb" "page" $dPage) }}
+          </a>
+          {{ else }}
+          <a href="{{ $dPage.RelPermalink }}" class="dispatch-thumb dispatch-thumb-fallback" aria-label="{{ $dPage.Title }}">
+            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
           </a>
           {{ end }}
           <div class="dispatch-actions">
@@ -436,27 +440,43 @@
     {{ end }}
     {{ if gt (len $secRest) 0 }}
     <div class="dispatch-list">
-      {{ range $secRest }}
+      {{ range $sRestIdx, $sRestPage := $secRest }}
       {{ $dCat := "Engineering" }}
-      {{ with .Params.categories }}{{ $dCat = index . 0 }}{{ end }}
+      {{ with $sRestPage.Params.categories }}{{ $dCat = index . 0 }}{{ end }}
       {{ $dSlug := "" }}
-      {{ with .Params.slug }}{{ $dSlug = . }}{{ else }}{{ with .File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
-      {{ $dStage := .Params.growthStage | default "" }}
-      {{ if not $dStage }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $dStage = "Budding" }}{{ else }}{{ $dStage = "Seedling" }}{{ end }}{{ end }}
-      {{ $dTended := .Date }}{{ if and (not .Lastmod.IsZero) (.Lastmod.After .Date) }}{{ $dTended = .Lastmod }}{{ end }}
-      <article class="dispatch-row">
+      {{ with $sRestPage.Params.slug }}{{ $dSlug = . }}{{ else }}{{ with $sRestPage.File }}{{ $dSlug = .ContentBaseName }}{{ end }}{{ end }}
+      {{ $dImg := "" }}
+      {{ with $sRestPage.Params.cover }}{{ with .image }}{{ $dImg = . }}{{ end }}{{ end }}
+      {{ $dStage := $sRestPage.Params.growthStage | default "" }}
+      {{ if not $dStage }}{{ if and (not $sRestPage.Lastmod.IsZero) ($sRestPage.Lastmod.After $sRestPage.Date) }}{{ $dStage = "Budding" }}{{ else }}{{ $dStage = "Seedling" }}{{ end }}{{ end }}
+      {{ $dTended := $sRestPage.Date }}{{ if and (not $sRestPage.Lastmod.IsZero) ($sRestPage.Lastmod.After $sRestPage.Date) }}{{ $dTended = $sRestPage.Lastmod }}{{ end }}
+      <article class="dispatch-row dispatch-row-thumb">
         <div class="dispatch-meta">
-          <span class="stage-bar stage-{{ $dStage | lower }}" aria-hidden="true"></span>
-          <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
-          <span aria-hidden="true">/</span>
-          <time datetime="{{ $dTended.Format "2006-01-02" }}">Updated {{ $dTended.Format "Jan 2, 2006" }}</time>
+          <div class="dispatch-meta-top">
+            <span class="index-num">{{ printf "%02d" (add $sRestIdx 2) }}</span>
+            <span aria-hidden="true">/</span>
+            <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+          </div>
+          <div class="dispatch-stage-line">
+            <span class="stage-bar stage-{{ $dStage | lower }}" aria-hidden="true"></span>
+            <time datetime="{{ $dTended.Format "2006-01-02" }}">Updated {{ $dTended.Format "Jan 2, 2006" }}</time>
+          </div>
         </div>
         <div class="dispatch-copy">
-          <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-          {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+          <h3><a href="{{ $sRestPage.RelPermalink }}">{{ $sRestPage.Title }}</a></h3>
+          {{ with $sRestPage.Params.summary }}<p>{{ . }}</p>{{ end }}
         </div>
+        {{ if $dImg }}
+        <a href="{{ $sRestPage.RelPermalink }}" class="dispatch-thumb">
+          {{ partial "responsive-image.html" (dict "src" $dImg "alt" ($sRestPage.Params.cover.alt | default $sRestPage.Title) "slot" "thumb" "page" $sRestPage) }}
+        </a>
+        {{ else }}
+        <a href="{{ $sRestPage.RelPermalink }}" class="dispatch-thumb dispatch-thumb-fallback" aria-label="{{ $sRestPage.Title }}">
+          <span class="cat-badge cat-{{ $dCat | urlize }}">{{ $dCat }}</span>
+        </a>
+        {{ end }}
         <div class="dispatch-actions">
-          <span class="dispatch-time">{{ .ReadingTime }} min</span>
+          <span class="dispatch-time">{{ $sRestPage.ReadingTime }} min</span>
           {{ if $dSlug }}
           <button type="button" class="mini-action-btn tj-bookmark-btn" data-slug="{{ $dSlug }}"><span class="tj-bm-label">Save</span></button>
           {{ end }}

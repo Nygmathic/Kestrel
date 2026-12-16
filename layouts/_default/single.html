@@ -13,6 +13,7 @@
   {{ end }}
 {{ end }}
 <div id="kestrel-read-progress" aria-hidden="true"><div id="kestrel-read-bar"></div></div>
+<div class="article-safe-shell">
 <article class="article-page article-wide">
   <div class="print-masthead" aria-hidden="true">
     <span class="print-brand">techjournal<span class="slash">/</span></span>
@@ -56,6 +57,7 @@
 
   <div class="article-layout">
     <div class="article-main">
+      <div class="article-content-wrapper">
       {{ if .TableOfContents }}
       <details class="mobile-toc">
         <summary class="mobile-toc-summary">
@@ -132,6 +134,7 @@
       {{ end }}
 
       {{ partial "comments.html" . }}
+      </div>
     </div>
 
     <aside class="article-rail" aria-label="Study sections">
@@ -205,8 +208,17 @@
     {{ end }}
   </footer>
 </article>
+</div>
 <script>
   (function () {
+    var tables = document.querySelectorAll('.prose table:not(.lntable)');
+    Array.prototype.forEach.call(tables, function (tbl) {
+      if (tbl.parentElement && tbl.parentElement.classList.contains('prose-table-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'prose-table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
     var bar = document.getElementById('kestrel-read-bar');
     if (!bar) return;
     function updateBar() {

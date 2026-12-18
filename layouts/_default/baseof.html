@@ -7,6 +7,8 @@
   <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | relURL }}" />
   <title>{{ if .IsHome }}{{ site.Title }} — {{ site.Params.tagline }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}</title>
   <meta name="description" content="{{ with .Params.summary }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}" />
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" />
@@ -69,25 +71,27 @@
       <div class="subscribe-modal-head">
         <div>
           <div class="newsletter-kicker" style="margin-bottom:4px;">
-            <span class="newsletter-dot" aria-hidden="true"></span>
-            <span>Field Dispatch</span>
+            <span>Field Dispatch Newsletter</span>
           </div>
           <h2 id="kestrel-subscribe-title" class="subscribe-modal-title">
-            Subscribe for monographs &amp; member discussion
+            Subscribe &amp; get comment token
           </h2>
         </div>
         <button type="button" id="kestrel-subscribe-close" class="search-close-btn subscribe-modal-close" aria-label="Close subscribe dialog">&times;</button>
       </div>
       <div class="subscribe-modal-body">
+        <p class="tj-modal-subnote">
+          Comments are public to read. Subscribing saves your email and immediately unlocks a subscriber comment token.
+        </p>
         <form id="tj-modal-newsletter-form" class="newsletter-form" data-webhook="{{ $modalWebhook }}" novalidate>
           <div class="newsletter-fields subscribe-modal-fields">
             <div class="newsletter-field">
-              <label for="tj-modal-email">Email Address *</label>
-              <input id="tj-modal-email" name="email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
+              <label for="tj-modal-email">Real Email Address *</label>
+              <input id="tj-modal-email" name="email" type="email" required placeholder="you@domain.com" autocomplete="email" />
             </div>
             <div class="newsletter-field">
               <label for="tj-modal-name">Name (Optional)</label>
-              <input id="tj-modal-name" name="name" type="text" placeholder="Alex Chen" autocomplete="name" />
+              <input id="tj-modal-name" name="name" type="text" maxlength="80" placeholder="Alex Chen" autocomplete="name" />
             </div>
             <div class="newsletter-field">
               <label for="tj-modal-desk">Focus Track</label>
@@ -102,18 +106,24 @@
               </select>
             </div>
             <div class="newsletter-field">
-              <label for="tj-modal-passcode">Custom Unlock Token</label>
-              <input id="tj-modal-passcode" name="passcode" type="text" maxlength="64" placeholder="4+ chars (or auto)" autocomplete="new-password" />
+              <label for="tj-modal-passcode">Passcode / Token (Optional)</label>
+              <div class="tj-pwd-wrap">
+                <input id="tj-modal-passcode" name="passcode" type="password" minlength="4" maxlength="128" placeholder="Auto-generate if blank" autocomplete="new-password" />
+                <button type="button" class="tj-pwd-toggle" aria-label="Show passcode" title="Show passcode">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
             </div>
           </div>
           <div class="newsletter-form-foot">
-            <span class="newsletter-note">Instant unlock &middot; ESC to close</span>
+            <span class="newsletter-note">Instant comment token &middot; ESC to close</span>
             <button type="submit" id="tj-modal-submit" class="subscribe-cta-btn">
-              <span id="tj-modal-submit-label">Subscribe to Dispatch</span>
+              <span id="tj-modal-submit-label">Subscribe &amp; Get Token</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </button>
           </div>
         </form>
+
         <div id="tj-modal-feedback" class="newsletter-feedback" role="status" hidden></div>
       </div>
     </div>
@@ -893,22 +903,95 @@
         }
       });
 
+      var BLOCKED_DOMAINS = {
+        'example.com': 1, 'example.org': 1, 'example.net': 1, 'test.com': 1,
+        'mailinator.com': 1, 'guerrillamail.com': 1, 'guerrillamail.info': 1,
+        '10minutemail.com': 1, 'yopmail.com': 1, 'temp-mail.org': 1,
+        'tempmail.com': 1, 'tempmailo.com': 1, 'trashmail.com': 1,
+        'trashmail.net': 1, 'throwawaymail.com': 1, 'sharklasers.com': 1,
+        'getnada.com': 1, 'dispostable.com': 1, 'fakeinbox.com': 1, 'maildrop.cc': 1
+      };
+
+      function validateRealEmail(raw) {
+        var email = String(raw || '').trim().toLowerCase();
+        if (!email || !emailPattern.test(email) || email.length > 254) {
+          return 'Enter a valid email address (for example, name@domain.com).';
+        }
+        var parts = email.split('@');
+        var domain = parts[1] || '';
+        if (parts[0].length > 64 || domain.indexOf('.') === -1 || BLOCKED_DOMAINS[domain]) {
+          return 'Please use a real personal or work email address (temporary/example domains are not allowed).';
+        }
+        return '';
+      }
+
+      var EYE_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      var EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg>';
+
+      document.addEventListener('click', function (ev) {
+        var toggleBtn = ev.target.closest && ev.target.closest('.tj-pwd-toggle');
+        if (!toggleBtn) return;
+        var wrap = toggleBtn.closest('.tj-pwd-wrap');
+        var input = wrap ? wrap.querySelector('input') : null;
+        if (!input) return;
+        var revealing = input.type === 'password';
+        input.type = revealing ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-label', revealing ? 'Hide passcode' : 'Show passcode');
+        toggleBtn.setAttribute('title', revealing ? 'Hide passcode' : 'Show passcode');
+        toggleBtn.innerHTML = revealing ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      });
+
       function bindNewsletterForm(ids) {
         var form = document.getElementById(ids.form);
         if (!form) return;
+
         var emailEl = document.getElementById(ids.email);
         var nameEl = document.getElementById(ids.name);
         var deskEl = document.getElementById(ids.desk);
-        var passcodeEl = document.getElementById(ids.passcode);
+        var passEl = document.getElementById(ids.passcode);
         var submitBtn = document.getElementById(ids.submit);
         var submitLbl = document.getElementById(ids.submitLabel);
         var feedbackEl = document.getElementById(ids.feedback);
 
-        function showFeedback(isError, text) {
+        function showFeedback(isError, text, generatedToken) {
           if (!feedbackEl) return;
           feedbackEl.className = 'newsletter-feedback ' + (isError ? 'is-error' : 'is-success');
           feedbackEl.setAttribute('role', isError ? 'alert' : 'status');
-          feedbackEl.textContent = text;
+          feedbackEl.textContent = '';
+
+          var msgSpan = document.createElement('span');
+          msgSpan.textContent = text;
+          feedbackEl.appendChild(msgSpan);
+
+          if (!isError && generatedToken) {
+            var box = document.createElement('div');
+            box.className = 'tj-token-box';
+            var lbl = document.createElement('span');
+            lbl.className = 'tj-token-label';
+            lbl.textContent = 'Save Your Comment Token (keep for future sign-ins)';
+            var row = document.createElement('div');
+            row.className = 'tj-token-row';
+            var codeEl = document.createElement('code');
+            codeEl.className = 'tj-token-code';
+            codeEl.textContent = generatedToken;
+            var copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'tj-token-copy';
+            copyBtn.textContent = 'Copy';
+            copyBtn.addEventListener('click', function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(generatedToken).then(function () {
+                  copyBtn.textContent = 'Copied';
+                  setTimeout(function () { copyBtn.textContent = 'Copy'; }, 2000);
+                }).catch(function () {});
+              }
+            });
+            row.appendChild(codeEl);
+            row.appendChild(copyBtn);
+            box.appendChild(lbl);
+            box.appendChild(row);
+            feedbackEl.appendChild(box);
+          }
           feedbackEl.hidden = false;
         }
 
@@ -917,19 +1000,21 @@
           if (feedbackEl) feedbackEl.hidden = true;
 
           var email = (emailEl && emailEl.value ? emailEl.value : '').trim().toLowerCase();
-          if (!emailPattern.test(email)) {
-            showFeedback(true, 'Please enter a valid email address.');
+          var emailErr = validateRealEmail(email);
+          if (emailErr) {
+            showFeedback(true, emailErr);
             focusNoScroll(emailEl);
             return;
           }
 
-          var customPasscode = (passcodeEl && passcodeEl.value ? passcodeEl.value : '').trim();
-          if (customPasscode && customPasscode.length < 4) {
-            showFeedback(true, 'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).');
-            focusNoScroll(passcodeEl);
+          var passcodeVal = (passEl && passEl.value ? passEl.value : '').trim();
+          if (passcodeVal && (passcodeVal.length < 4 || passcodeVal.length > 128)) {
+            showFeedback(true, 'Passcode / token must be at least 4 characters (or leave blank to auto-generate one).');
+            focusNoScroll(passEl);
             return;
           }
 
+          var nameVal = (nameEl && nameEl.value ? nameEl.value : '').trim();
           var webhookUrl = (form.getAttribute('data-webhook') || '').trim();
           if (!webhookUrl) {
             showFeedback(true, 'Newsletter webhook endpoint is not configured.');
@@ -939,9 +1024,9 @@
           var payload = {
             action: 'subscribe',
             email: email,
-            name: nameEl && nameEl.value ? nameEl.value.trim() : '',
+            name: nameVal,
             desk: deskEl && deskEl.value ? deskEl.value : 'All Desks',
-            passcode: customPasscode,
+            passcode: passcodeVal,
             subscribedAt: new Date().toISOString(),
             source: window.location.pathname || '/'
           };
@@ -964,46 +1049,44 @@
               });
             })
             .then(function (data) {
+              if (data && data.ok === false) {
+                showFeedback(true, data.message || 'Could not subscribe right now.');
+                return;
+              }
+              var genToken = data && data.generatedToken ? data.generatedToken : '';
               try {
-                sessionStorage.setItem('tj_last_subscribed_v1', JSON.stringify({ email: email, name: payload.name }));
+                var finalName = (data && data.name) || nameVal;
+                sessionStorage.setItem('tj_last_subscribed_v1', JSON.stringify({ email: email, name: finalName }));
                 if (data && data.token) {
                   localStorage.setItem('techjournal_member_session_v1', JSON.stringify({
                     token: data.token,
-                    name: data.name || payload.name || '',
+                    name: finalName,
                     emailHint: data.emailHint || email,
-                    expiresAt: data.expiresAt || '',
-                    memberCode: data.memberCode || ''
+                    expiresAt: data.expiresAt || ''
                   }));
                 }
                 window.dispatchEvent(new CustomEvent('tj:subscribed', {
                   detail: {
                     email: email,
-                    name: (data && data.name) || payload.name,
+                    name: finalName,
                     token: data && data.token ? data.token : '',
-                    memberCode: data && data.memberCode ? data.memberCode : '',
+                    generatedToken: genToken,
                     emailHint: data && data.emailHint ? data.emailHint : email,
                     expiresAt: data && data.expiresAt ? data.expiresAt : ''
                   }
                 }));
               } catch (err) {}
-              if (data && data.ok === false) {
-                showFeedback(true, data.message || 'Could not subscribe right now.');
-                return;
-              }
               if (emailEl) emailEl.value = '';
               if (nameEl) nameEl.value = '';
-              if (passcodeEl) passcodeEl.value = '';
-              showFeedback(
-                false,
-                (data && data.message) || ('Subscribed ' + email + '. Thank you for joining the Field Dispatch.')
-              );
+              if (passEl) passEl.value = '';
+              showFeedback(false, (data && data.message) || ('Subscribed ' + email + '! Your subscriber comment token is active.'), genToken);
             })
             .catch(function () {
               showFeedback(true, 'Could not submit subscription right now. Please try again.');
             })
             .finally(function () {
               if (submitBtn) submitBtn.disabled = false;
-              if (submitLbl) submitLbl.textContent = 'Subscribe to Dispatch';
+              if (submitLbl) submitLbl.textContent = 'Subscribe & Get Token';
             });
         });
       }

@@ -549,7 +549,150 @@
       return;
     }
 
-    var lines = bodyEl.value.split('\n');
+    function getIndentCols(str) {
+      var cols = 0;
+      for (var ci = 0; ci < str.length; ci++) {
+        var ch = str.charAt(ci);
+        if (ch === ' ') cols += 1;
+        else if (ch === '\t') cols += 4 - (cols % 4);
+        else break;
+      }
+      return cols;
+    }
+
+    function parseListLine(raw) {
+      var t = raw.trim();
+      if (/^[-*+]\s+/.test(t)) {
+        return { ordered: false, start: 1, content: t.replace(/^[-*+]\s+/, ''), indent: getIndentCols(raw) };
+      }
+      var om = t.match(/^(\d+)[.)]\s+/);
+      if (om) {
+        return { ordered: true, start: parseInt(om[1], 10) || 1, content: t.slice(om[0].length), indent: getIndentCols(raw) };
+      }
+      return null;
+    }
+
+    function isListBreak(t) {
+      return t.indexOf('```') === 0 || t.indexOf('##') === 0 || t.indexOf('|') === 0 || t.indexOf('> ') === 0 || t.indexOf(SC_OPEN) === 0 || /^!\[[^\]]*\]\([^)]+\)$/.test(t);
+    }
+
+    function renderListNode(node) {
+      var tag = node.ordered ? 'ol' : 'ul';
+      var startAttr = node.ordered && node.start > 1 ? ' start="' + node.start + '"' : '';
+      var out = '<' + tag + startAttr + '>';
+      for (var li = 0; li < node.items.length; li++) {
+        var item = node.items[li];
+        out += '<li>' + formatInline(item.text);
+        for (var chIdx = 0; chIdx < item.children.length; chIdx++) {
+          out += renderListNode(item.children[chIdx]);
+        }
+        out += '</li>';
+      }
+      out += '</' + tag + '>';
+      return out;
+    }
+
+    function parseListFrom(srcLines, startIdx) {
+      var first = parseListLine(srcLines[startIdx]);
+      if (!first) return null;
+      var root = { ordered: first.ordered, start: first.start, items: [{ text: first.content, children: [] }] };
+      var stack = [{ indent: first.indent, node: root }];
+      var idx = startIdx + 1;
+
+      while (idx < srcLines.length) {
+        var curRaw = srcLines[idx];
+        var curT = curRaw.trim();
+        if (curT === '') {
+          var nIdx = idx + 1;
+          while (nIdx < srcLines.length && srcLines[nIdx].trim() === '') nIdx++;
+          if (nIdx >= srcLines.length) break;
+          var nRaw = srcLines[nIdx];
+          var nT = nRaw.trim();
+          if (isListBreak(nT)) break;
+          var nItem = parseListLine(nRaw);
+          var nIndent = getIndentCols(nRaw);
+          var topFrame = stack[stack.length - 1];
+          if (nItem) {
+            if (nIndent > topFrame.indent) { idx = nIdx; continue; }
+            var matchLvl = -1;
+            for (var s = stack.length - 1; s >= 0; s--) {
+              if (nIndent >= stack[s].indent) { matchLvl = s; break; }
+            }
+            if (matchLvl >= 0 && stack[matchLvl].node.ordered === nItem.ordered) { idx = nIdx; continue; }
+            break;
+          }
+          if (nIndent >= topFrame.indent + 2 && topFrame.node.items.length > 0) { idx = nIdx; continue; }
+          break;
+        }
+        if (isListBreak(curT)) break;
+        var parsed = parseListLine(curRaw);
+        var curCols = getIndentCols(curRaw);
+        if (parsed) {
+          var active = stack[stack.length - 1];
+          if (curCols > active.indent) {
+            var parentIt = active.node.items[active.node.items.length - 1];
+            var childNode = { ordered: parsed.ordered, start: parsed.start, items: [{ text: parsed.content, children: [] }] };
+            parentIt.children.push(childNode);
+            stack.push({ indent: curCols, node: childNode });
+            idx++;
+            continue;
+          }
+          while (stack.length > 1 && curCols < stack[stack.length - 1].indent) {
+            stack.pop();
+          }
+          active = stack[stack.length - 1];
+          if (active.node.ordered !== parsed.ordered) {
+            if (stack.length > 1) {
+              stack.pop();
+              var pFrame = stack[stack.length - 1];
+              var pItem = pFrame.node.items[pFrame.node.items.length - 1];
+              var sibNode = { ordered: parsed.ordered, start: parsed.start, items: [{ text: parsed.content, children: [] }] };
+              pItem.children.push(sibNode);
+              stack.push({ indent: curCols, node: sibNode });
+              idx++;
+              continue;
+            }
+            break;
+          }
+          active.node.items.push({ text: parsed.content, children: [] });
+          idx++;
+          continue;
+        }
+        var deep = stack[stack.length - 1];
+        if (curCols >= deep.indent + 2 && deep.node.items.length > 0) {
+          var curIt = deep.node.items[deep.node.items.length - 1];
+          curIt.text += ' ' + curT;
+          idx++;
+          continue;
+        }
+        break;
+      }
+      return { html: renderListNode(root), nextIdx: idx };
+    }
+
+    function renderCalloutBody(cLines) {
+      var out = [];
+      var ci = 0;
+      while (ci < cLines.length) {
+        var ct = cLines[ci].trim();
+        if (!ct) { ci++; continue; }
+        var listRes = parseListFrom(cLines, ci);
+        if (listRes) {
+          out.push(listRes.html);
+          ci = listRes.nextIdx;
+          continue;
+        }
+        var pBuf = [];
+        while (ci < cLines.length && cLines[ci].trim() !== '' && !parseListLine(cLines[ci])) {
+          pBuf.push(cLines[ci].trim());
+          ci++;
+        }
+        if (pBuf.length) out.push('<p>' + formatInline(pBuf.join(' ')) + '</p>');
+      }
+      return out.join('');
+    }
+
+    var lines = bodyEl.value.replace(/\r\n?/g, '\n').split('\n');
     var html = [];
     var i = 0;
 
@@ -595,7 +738,7 @@
           cLines.push(lines[i]);
           i++;
         }
-        html.push('<aside class="callout ' + (kind === 'warning' ? 'callout-warn' : '') + '"><div class="callout-title">' + escapeHtml(cTitle) + '</div><div>' + formatInline(cLines.join(' ')) + '</div></aside>');
+        html.push('<aside class="callout ' + (kind === 'warning' ? 'callout-warn' : kind === 'tip' ? 'callout-tip' : '') + '"><div class="callout-title">' + escapeHtml(cTitle) + '</div><div class="callout-body">' + renderCalloutBody(cLines) + '</div></aside>');
         i++;
         continue;
       }
@@ -645,23 +788,10 @@
         continue;
       }
 
-      if (trimmed.indexOf('- ') === 0 || trimmed.indexOf('* ') === 0) {
-        var ulItems = [];
-        while (i < lines.length && (lines[i].trim().indexOf('- ') === 0 || lines[i].trim().indexOf('* ') === 0)) {
-          ulItems.push('<li>' + formatInline(lines[i].trim().slice(2)) + '</li>');
-          i++;
-        }
-        html.push('<ul>' + ulItems.join('') + '</ul>');
-        continue;
-      }
-
-      if (/^\d+\.\s/.test(trimmed)) {
-        var olItems = [];
-        while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
-          olItems.push('<li>' + formatInline(lines[i].trim().replace(/^\d+\.\s/, '')) + '</li>');
-          i++;
-        }
-        html.push('<ol>' + olItems.join('') + '</ol>');
+      var listBlockRes = parseListFrom(lines, i);
+      if (listBlockRes) {
+        html.push(listBlockRes.html);
+        i = listBlockRes.nextIdx;
         continue;
       }
 

@@ -4,107 +4,117 @@ import { BrandLogoMark } from './BrandLogo';
 const COVERAGE_BEATS = [
   {
     num: '01',
-    title: 'AI Systems & Local Compute',
-    body: 'Practical guides on cutting cloud inference bills, sizing unified-memory rigs honestly, and stabilizing rapid software prototypes for real production traffic.',
+    title: 'Linux',
+    body: 'Distro guides and comparisons, desktop setup and customization, the command line, package management, system tuning, and getting older hardware running well.',
   },
   {
     num: '02',
-    title: 'Verification & Debugging Craft',
-    body: 'Deterministic CI verification gates, profiling tools, and root-cause observability workflows built for an era where code arrives faster than human review.',
+    title: 'Computers & Hardware',
+    body: 'Laptops, desktops, and components, along with benchmarks, upgrades, storage, memory, and troubleshooting.',
   },
   {
     num: '03',
-    title: 'Linux Isolation & OS Hygiene',
-    body: 'Kernel namespaces, Wayland security boundaries, and sandboxed workstation setups for running autonomous agents safely around real credentials.',
+    title: 'Mobile',
+    body: 'Android and iOS tips, device reviews, battery and performance, app recommendations, and getting more from the phone in your pocket.',
   },
   {
     num: '04',
-    title: 'Trust & Identity Provenance',
-    body: 'Cryptographic provenance, passkey defenses against voice and video cloning, and practical security hygiene for modern engineering teams.',
+    title: 'Privacy & Security',
+    body: 'Password managers, hardware security keys, encryption, safer browsing, and protecting your accounts and devices.',
+  },
+  {
+    num: '05',
+    title: 'AI & Software Tools',
+    body: 'Running AI models locally, practical uses for assistants, and open-source apps that replace paid ones.',
   },
 ];
 
 const EDITORIAL_PRINCIPLES = [
   {
     step: '01',
-    title: 'Empirical Measurements Over Summary',
-    body: 'Anyone can ask an AI chatbot to summarize a changelog. Every guide on techjournal includes live bench numbers, failure modes, and reproducible verification steps tested on real hardware.',
+    title: 'Tested, Not Rewritten',
+    body: 'Every guide is built on commands we ran, hardware we used, and results we measured. We don’t repackage press releases or spec sheets.',
   },
   {
     step: '02',
-    title: 'Built for Reference & Offline Study',
-    body: 'Download any article cleanly as a formatted PDF for team review or technical context, bookmark playbooks into your reading queue, and apply tested configurations directly.',
+    title: 'Depth Over Trivia',
+    body: 'A quick search or an AI assistant can answer simple questions in seconds. We spend our time on what they can’t: trade-offs, real-world performance, common pitfalls, and the reasoning behind a recommendation.',
   },
   {
     step: '03',
-    title: 'Zero Hype, Zero Sponsored Verdicts',
-    body: 'No recycled press releases, tracking walls, or paid placements. Every guide is researched, benchmarked, and published independently.',
+    title: 'Honest and Independent',
+    body: 'No sponsored hype, no pay-for-praise reviews, and no clickbait. When something disappoints us, we say so.',
+  },
+  {
+    step: '04',
+    title: 'Kept Current',
+    body: 'Software changes and hardware ages. When a guide goes out of date, we update it and note what changed.',
   },
 ];
 
 export function AboutView() {
   return (
     <div className="space-y-16">
-      <section className="pb-14 border-b border-black/[0.12] dark:border-white/[0.14] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <section className="pb-14 border-b border-[#0A0A0C]/16 dark:border-white/[0.16] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div className="lg:col-span-5">
-          <div className="aspect-[4/3] w-full rounded-2xl border border-black/[0.14] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] relative overflow-hidden flex flex-col items-center justify-center p-8">
+          <div className="aspect-[4/3] w-full rounded-xl border border-[#0A0A0C]/18 dark:border-white/[0.18] bg-[#F5F6F8] dark:bg-[#0C1930] relative overflow-hidden flex flex-col items-center justify-center p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-black/[0.06] dark:bg-white/[0.07]"
+              className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-[#0A0A0C]/[0.07] dark:bg-white/[0.08]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-black/[0.06] dark:bg-white/[0.07]"
+              className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-[#0A0A0C]/[0.07] dark:bg-white/[0.08]"
             />
             <div className="relative z-10 flex flex-col items-center gap-5 text-center">
               <BrandLogoMark size={92} />
               <div className="space-y-1">
-                <div className="inline-flex items-baseline gap-0.5 font-display text-xl font-extrabold uppercase tracking-[0.18em] text-[#0A0A0C] dark:text-[#F5F5F7]">
+                <div className="inline-flex items-baseline gap-0.5 font-display text-xl font-extrabold uppercase tracking-[0.18em] text-[#0A0A0C] dark:text-[#F5F7FB]">
                   <span>techjournal</span>
                   <span aria-hidden="true" className="text-[#0052FF] dark:text-[#3B82F6]">
                     /
                   </span>
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5C5E66] dark:text-[#8E9099]">
-                  Independent Technical Publication
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#4B4D56] dark:text-[#98ABC9]">
+                  Published by Veridus Media
                 </div>
               </div>
             </div>
           </div>
-          <p className="mt-3.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099]">
-            techjournal · Publication Emblem
+          <p className="mt-3 text-xs font-mono text-[#4B4D56] dark:text-[#98ABC9]">
+            techjournal · Veridus Media · Main Writer: {AUTHOR_PROFILE.name}
           </p>
         </div>
 
         <div className="lg:col-span-7 space-y-5">
           <div>
             <p className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] mb-2.5">
-              Independent Publication · Technical Research Journal
+              Independent Tech Publication · Veridus Media
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F5F7] mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F7FB] mb-4">
               About techjournal
             </h1>
-            <p className="text-base sm:text-[17px] leading-[1.64] text-[#2C2D33] dark:text-[#D4D4D8]">
-              <strong className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
+            <p className="text-base sm:text-[17px] leading-[1.64] text-[#232429] dark:text-[#DCE4F0]">
+              <strong className="font-semibold text-[#0A0A0C] dark:text-[#F5F7FB]">
                 techjournal
               </strong>{' '}
-              is an independent technology and systems engineering publication built around real-world benchmarks, architecture trade-offs, and reproducible workflows.
+              is an independent tech publication about the devices and software people use every day: Linux desktops and servers, laptops and PCs, phones and tablets, and the apps and tools that tie them together. It is published by Veridus Media.
             </p>
           </div>
 
-          <p className="text-sm sm:text-base leading-[1.7] text-[#2C2D33] dark:text-[#D4D4D8]">
-            Every study we publish addresses the practical operational challenges software and infrastructure teams encounter in daily production: auditing machine-authored pull requests through deterministic test harnesses, running local open-weight models economically without recurring cloud dependency, isolating autonomous command runners away from sensitive workstation credentials, sizing memory bandwidth honestly against real hardware physics, and preserving durable systems engineering discipline across the entire stack.
+          <p className="text-sm sm:text-base leading-[1.7] text-[#232429] dark:text-[#DCE4F0]">
+            We write for people who like to understand how their technology works and want it to work better. That means practical guides you can follow step by step, hands-on reviews, clear explainers, and benchmarks we run ourselves. If a guide says something is faster, safer, or easier, we tested it and show you how.
           </p>
 
-          <dl className="pt-6 border-t border-black/[0.12] dark:border-white/[0.14] grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
+          <dl className="pt-6 border-t border-[#0A0A0C]/14 dark:border-white/[0.14] grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
             <div>
-              <dt className="text-[#5C5E66] dark:text-[#8E9099] mb-1">Publication</dt>
-              <dd className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
-                techjournal
+              <dt className="text-[#4B4D56] dark:text-[#98ABC9] mb-1">Main Writer</dt>
+              <dd className="font-semibold text-[#0A0A0C] dark:text-[#F5F7FB]">
+                {AUTHOR_PROFILE.name}
               </dd>
             </div>
             <div>
-              <dt className="text-[#5C5E66] dark:text-[#8E9099] mb-1">Communication</dt>
+              <dt className="text-[#4B4D56] dark:text-[#98ABC9] mb-1">General Inquiries</dt>
               <dd className="font-mono">
                 <a
                   href={`mailto:${AUTHOR_PROFILE.communicationEmail}`}
@@ -115,11 +125,11 @@ export function AboutView() {
               </dd>
             </div>
             <div>
-              <dt className="text-[#5C5E66] dark:text-[#8E9099] mb-1">Editorial Desk</dt>
+              <dt className="text-[#4B4D56] dark:text-[#98ABC9] mb-1">Editorial Desk</dt>
               <dd className="font-mono">
                 <a
                   href={`mailto:${AUTHOR_PROFILE.email}`}
-                  className="text-[#0A0A0C] dark:text-[#F5F5F7] hover:text-[#0052FF] dark:hover:text-[#3B82F6] hover:underline underline-offset-4 transition-colors"
+                  className="text-[#0A0A0C] dark:text-[#F5F7FB] hover:text-[#0052FF] dark:hover:text-[#3B82F6] hover:underline underline-offset-4 transition-colors"
                 >
                   {AUTHOR_PROFILE.email}
                 </a>
@@ -129,21 +139,90 @@ export function AboutView() {
         </div>
       </section>
 
-      {/* Bordered Swiss Methodology Grid */}
+      {/* Main Writer: Lex Leader Author Bio */}
+      <section aria-labelledby="author-bio-heading" className="space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6]">
+            Author Bio · Lead Masthead
+          </span>
+          <span className="text-xs font-mono text-[#4B4D56] dark:text-[#98ABC9]">
+            {AUTHOR_PROFILE.role}
+          </span>
+        </div>
+
+        <div className="border border-[#0A0A0C]/16 dark:border-white/[0.16] border-t-2 border-t-[#0052FF] dark:border-t-[#3B82F6] rounded-xl overflow-hidden bg-white dark:bg-[#071122] p-6 sm:p-8 space-y-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#0A0A0C]/12 dark:border-white/[0.12]">
+              <div>
+                <div className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F7FB]">
+                  {AUTHOR_PROFILE.name}
+                </div>
+                <div className="text-xs font-mono text-[#0052FF] dark:text-[#60A5FA] mt-0.5">
+                  {AUTHOR_PROFILE.tagline}
+                </div>
+              </div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#4B4D56] dark:text-[#98ABC9]">
+                Main Writer
+              </span>
+            </div>
+
+            <h2
+              id="author-bio-heading"
+              className="font-display text-xl sm:text-[24px] font-bold tracking-[-0.025em] text-[#0A0A0C] dark:text-[#F5F7FB]"
+            >
+              Computer guy, systems geek, and the main writer behind techjournal.
+            </h2>
+            <div className="kestrel-reading-prose space-y-3">
+              <p className="font-serif text-[16px] sm:text-[17px] leading-[1.68] text-[#232429] dark:text-[#DCE4F0] max-w-3xl">
+                {AUTHOR_PROFILE.longBio}
+              </p>
+              <p className="font-serif text-[15px] leading-[1.68] text-[#4B4D56] dark:text-[#98ABC9] max-w-3xl">
+                Whether he’s smoothing out a quirky desktop glitch, seeing what a local AI model can run on a home rig, or clearing clutter out of a fresh OS install, Lex writes the way a helpful friend walks you through a fix over coffee—simple steps, honest notes, and no confusing buzzwords.
+              </p>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-1 sm:grid-cols-2 border border-[#0A0A0C]/14 dark:border-white/[0.14] rounded-lg overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#0A0A0C]/12 dark:divide-white/[0.12] bg-[#F7F8FA] dark:bg-[#0C1930] text-xs">
+            <div className="p-3.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#98ABC9] mb-1">
+                Primary Beat
+              </dt>
+              <dd className="font-semibold text-[#0A0A0C] dark:text-[#F5F7FB]">
+                Linux · Silicon · Local AI · Security
+              </dd>
+            </div>
+            <div className="p-3.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#98ABC9] mb-1">
+                Daily Bench Rig
+              </dt>
+              <dd className="font-semibold text-[#0A0A0C] dark:text-[#F5F7FB]">
+                {AUTHOR_PROFILE.deskRig}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* What We Believe */}
       <section className="space-y-6">
         <div className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6]">
-          Engineering Methodology
+          What We Believe
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-black/[0.12] dark:border-white/[0.14] rounded-2xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-black/[0.10] dark:divide-white/[0.12]">
-          {EDITORIAL_PRINCIPLES.map((item) => (
-            <div key={item.step} className="p-6 space-y-2.5">
-              <div className="text-xs font-mono font-semibold text-[#0052FF] dark:text-[#3B82F6]">
+        <div className="grid grid-cols-1 md:grid-cols-2 border border-[#0A0A0C]/14 dark:border-white/[0.14] rounded-xl overflow-hidden">
+          {EDITORIAL_PRINCIPLES.map((item, idx) => (
+            <div
+              key={item.step}
+              className={`p-6 space-y-2.5 border-[#0A0A0C]/12 dark:border-white/[0.12] ${
+                idx < 2 ? 'border-b' : 'border-b md:border-b-0'
+              } ${idx % 2 === 0 ? 'md:border-r' : ''} ${idx === 3 ? 'border-b-0' : ''}`}
+            >
+              <div className="text-xs font-mono font-semibold text-[#0052FF] dark:text-[#3B82F6] tabular-nums">
                 {item.step}
               </div>
-              <h2 className="font-display text-lg font-bold text-[#0A0A0C] dark:text-[#F5F5F7]">
+              <h2 className="font-display text-lg font-bold text-[#0A0A0C] dark:text-[#F5F7FB]">
                 {item.title}
               </h2>
-              <p className="text-sm leading-relaxed text-[#2C2D33] dark:text-[#D4D4D8]">
+              <p className="text-sm leading-relaxed text-[#232429] dark:text-[#DCE4F0]">
                 {item.body}
               </p>
             </div>
@@ -151,14 +230,14 @@ export function AboutView() {
         </div>
       </section>
 
-      {/* Coverage Scope */}
+      {/* What We Cover */}
       <section className="space-y-8">
         <div>
           <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] mb-2">
-            Research Domains &amp; Engineering Scope
+            What We Cover
           </h2>
           <p className="text-sm sm:text-base text-[#2C2D33] dark:text-[#D4D4D8] max-w-2xl">
-            Focused investigation built around real engineering bottlenecks across AI systems, reliability, Linux, and security.
+            Tested guides, reviews, and honest benchmarks across Linux, computers, mobile devices, privacy, and software tools.
           </p>
         </div>
 
@@ -166,12 +245,16 @@ export function AboutView() {
           {COVERAGE_BEATS.map((beat, idx) => (
             <div
               key={beat.title}
-              className={`p-6 border-b border-black/[0.10] dark:border-white/[0.12] ${
-                idx % 2 === 0 ? 'md:border-r' : ''
+              className={`p-6 border-black/[0.10] dark:border-white/[0.12] ${
+                idx < COVERAGE_BEATS.length - 1 ? 'border-b' : ''
+              } ${idx % 2 === 0 ? 'md:border-r' : ''} ${
+                idx === COVERAGE_BEATS.length - 1 ? 'md:col-span-2 md:border-r-0' : ''
               }`}
             >
               <div className="flex items-baseline gap-2.5 mb-2">
-                <span className="font-mono text-xs font-semibold text-[#0052FF] dark:text-[#3B82F6]">{beat.num}</span>
+                <span className="font-mono text-xs font-semibold text-[#0052FF] dark:text-[#3B82F6]">
+                  {beat.num}
+                </span>
                 <h3 className="font-display text-lg font-bold text-[#0A0A0C] dark:text-[#F5F5F7]">
                   {beat.title}
                 </h3>
@@ -184,10 +267,24 @@ export function AboutView() {
         </div>
       </section>
 
-      {/* Closing Editorial Charter Paragraph */}
+      {/* Contact */}
       <section className="pt-8 border-t border-black/[0.12] dark:border-white/[0.14]">
         <p className="text-sm sm:text-base leading-[1.75] text-[#2C2D33] dark:text-[#D4D4D8] max-w-3xl">
-          As a living reference monograph series, techjournal treats every field guide as continuously maintained engineering documentation rather than a disposable feed item. Whenever kernel interfaces evolve, new silicon architectures arrive on our test bench, or readers report subtler edge cases from production deployments, we re-measure the underlying numbers, revise the affected playbooks, and record each refinement transparently so practitioners can rely on these pages as a durable, long-term technical archive free from sponsored hype or algorithmic noise.
+          Have a tip, a correction, or a topic you’d like us to cover? Write to us at{' '}
+          <a
+            href={`mailto:${AUTHOR_PROFILE.communicationEmail}`}
+            className="kestrel-prose-link font-medium"
+          >
+            {AUTHOR_PROFILE.communicationEmail}
+          </a>{' '}
+          or{' '}
+          <a
+            href={`mailto:${AUTHOR_PROFILE.email}`}
+            className="kestrel-prose-link font-medium"
+          >
+            {AUTHOR_PROFILE.email}
+          </a>
+          . Reader feedback shapes what we test next.
         </p>
       </section>
     </div>

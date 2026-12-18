@@ -2,7 +2,6 @@ import { ArrowRight, Bookmark, FileDown, Trash2 } from 'lucide-react';
 import { Post } from '../types/blog';
 import { getEffectiveGrowthStage, getGrowthStageMeta, getLastTendedDate } from '../utils/gardenGraph';
 import { computeReadingTimeMinutes, formatDisplayDate } from '../utils/hugoMarkdown';
-import { downloadArticlePdf } from '../utils/pdfExport';
 import { getSectionTheme } from '../utils/sectionTheme';
 import { ResilientImage } from './ResilientImage';
 
@@ -142,7 +141,11 @@ export function BookmarksView({
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto justify-end pt-3 md:pt-0 border-t md:border-t-0 border-black/[0.08] dark:border-white/[0.10]">
                   <button
                     type="button"
-                    onClick={() => downloadArticlePdf(post)}
+                    onClick={() => {
+                      void import('../utils/pdfExport').then(({ downloadArticlePdf }) =>
+                        downloadArticlePdf(post)
+                      );
+                    }}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#D4DFEE] dark:hover:bg-[#132645] dark:hover:text-white dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />

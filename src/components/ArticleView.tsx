@@ -12,7 +12,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { LAB_GEAR_STACK } from '../data/labGear';
-import { AUTHOR_PROFILE } from '../data/posts';
 import { Post } from '../types/blog';
 import {
   buildGardenConnections,
@@ -25,7 +24,6 @@ import {
   formatDisplayDate,
   parseHugoMarkdown,
 } from '../utils/hugoMarkdown';
-import { downloadArticlePdf, printArticle } from '../utils/pdfExport';
 import { getSectionTheme } from '../utils/sectionTheme';
 import { CommentsSection } from './CommentsSection';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -70,6 +68,7 @@ export function ArticleView({
     if (isExportingPdf) return;
     setIsExportingPdf(true);
     try {
+      const { downloadArticlePdf } = await import('../utils/pdfExport');
       await downloadArticlePdf(post);
     } finally {
       setIsExportingPdf(false);
@@ -80,6 +79,7 @@ export function ArticleView({
     if (printStatus === 'printing') return;
     setPrintStatus('printing');
     try {
+      const { printArticle } = await import('../utils/pdfExport');
       const outcome = await printArticle(post);
       if (outcome === 'downloaded-fallback') {
         setPrintStatus('saved');
@@ -116,7 +116,7 @@ export function ArticleView({
     currentIdx >= 0 && currentIdx < allPosts.length - 1 ? allPosts[currentIdx + 1] : null;
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   }, [post.slug]);
 
   useEffect(() => {
@@ -285,20 +285,20 @@ export function ArticleView({
           )}
         </div>
 
-        <h1 className="font-display text-[34px] sm:text-[46px] lg:text-[54px] print:text-[26pt] font-bold leading-[1.03] tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C] mb-5">
+        <h1 className="font-display text-[34px] sm:text-[46px] lg:text-[54px] print:text-[26pt] font-extrabold leading-[1.03] tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F7FB] print:text-[#0A0A0C] mb-5">
           {post.title}
         </h1>
 
-        <p className="font-serif text-[18px] sm:text-[21px] print:text-[12pt] leading-[1.56] tracking-[-0.005em] text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#2C2D33] max-w-3xl print:max-w-full">
+        <p className="font-serif text-[18px] sm:text-[21px] print:text-[12pt] leading-[1.56] tracking-[-0.005em] text-[#232429] dark:text-[#DCE4F0] print:text-[#2C2D33] max-w-3xl print:max-w-full">
           {post.summary}
         </p>
 
         {post.corePrinciple && (
-          <div className="mt-7 p-5 rounded-2xl border border-[#0A0A0C]/16 dark:border-white/[0.16] border-l-2 border-l-[#0052FF] dark:border-l-[#3B82F6] bg-[#F5F7FA] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 max-w-3xl print:max-w-full">
+          <div className="mt-7 p-5 rounded-xl border border-[#0A0A0C]/18 dark:border-white/[0.18] border-t-2 border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#F6F7FA] dark:bg-[#0C1930] print:bg-[#F4F4F6] print:border-black/20 max-w-3xl print:max-w-full">
             <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-[#0052FF] dark:text-[#3B82F6] print:text-[#0052FF] mb-1.5">
               Architectural Principle
             </div>
-            <p className="text-sm sm:text-[15px] leading-[1.6] font-medium text-[#0A0A0C] dark:text-[#F3F6FC] print:text-[#0A0A0C]">
+            <p className="text-sm sm:text-[15px] leading-[1.6] font-medium text-[#0A0A0C] dark:text-[#F5F7FB] print:text-[#0A0A0C]">
               {post.corePrinciple}
             </p>
           </div>
@@ -406,7 +406,7 @@ export function ArticleView({
                       className={`inline-block w-6 h-[3px] ${stageMeta.barClass}`}
                     />
                   </div>
-                  <ol className="divide-y divide-black/[0.08] dark:divide-white/[0.10] print:divide-black/15 text-xs">
+                  <ol className="list-none pl-0 m-0 divide-y divide-black/[0.08] dark:divide-white/[0.10] print:divide-black/15 text-xs">
                     {post.revisions.map((rev, rIdx) => (
                       <li key={`${rev.date}-${rIdx}`} className="py-3 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
                         <time
@@ -446,7 +446,7 @@ export function ArticleView({
                   <h3 className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#0052FF] dark:text-[#3B82F6] mb-3">
                     Referenced By ({garden.backlinks.length})
                   </h3>
-                  <ul className="divide-y divide-black/[0.08] dark:divide-white/[0.10] border-y border-black/[0.08] dark:border-white/[0.10]">
+                  <ul className="list-none pl-0 m-0 divide-y divide-black/[0.08] dark:divide-white/[0.10] border-y border-black/[0.08] dark:border-white/[0.10]">
                     {garden.backlinks.map((refPost) => {
                       const refStage = getGrowthStageMeta(getEffectiveGrowthStage(refPost));
                       return (
@@ -546,7 +546,7 @@ export function ArticleView({
               aria-label="Footnotes"
               className="mt-12 pt-6 border-t border-black/[0.12] dark:border-white/[0.14] print:border-black/20 print-avoid-break"
             >
-              <ol className="space-y-2 text-xs leading-relaxed text-[#5C5E66] dark:text-[#8E9099] print:text-[#2C2D33]">
+              <ol className="list-none pl-0 m-0 space-y-2 text-xs leading-relaxed text-[#5C5E66] dark:text-[#8E9099] print:text-[#2C2D33]">
                 {post.footnotes.map((fn) => (
                   <li key={fn.id} className="flex gap-3">
                     <span className="font-mono opacity-80 tabular-nums shrink-0">[{fn.number}]</span>
@@ -696,11 +696,11 @@ export function ArticleView({
       </div>
 
       {/* Footer & Pager */}
-      <footer className={`mt-16 pt-8 border-t border-black/[0.14] dark:border-white/[0.14] print:border-black/20 space-y-8 ${focusMode ? '' : 'max-w-[680px] print:max-w-full'}`}>
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#5C5E66] dark:text-[#8E9099] print:text-[#5C5E66]">
+      <footer className={`cv-auto mt-16 pt-8 border-t border-[#0A0A0C]/16 dark:border-white/[0.16] print:border-black/20 space-y-8 ${focusMode ? '' : 'max-w-[680px] print:max-w-full'}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#4B4D56] dark:text-[#98ABC9] print:text-[#5C5E66]">
           <div>
-            <span className="font-semibold text-[#0A0A0C] dark:text-[#F5F5F7] print:text-[#0A0A0C]">
-              {AUTHOR_PROFILE.name}
+            <span className="font-semibold text-[#0A0A0C] dark:text-[#F5F7FB] print:text-[#0A0A0C]">
+              techjournal
             </span>
             <span className="mx-2" aria-hidden="true">/</span>
             <span>{post.tags.slice(0, 4).join(' · ')}</span>

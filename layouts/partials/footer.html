@@ -6,26 +6,26 @@
           <span class="footer-logo">{{ site.Title }}</span>
           <span class="footer-slash" aria-hidden="true">/</span>
         </div>
-        <p class="colophon-desc">Independent engineering monographs, reproducible hardware benchmarks, and systems architecture field guides.</p>
+        <p class="colophon-desc">Independent engineering monographs, reproducible hardware benchmarks, and systems field guides.</p>
         <div class="colophon-contact-row">
-          <a href="mailto:info@techjournal.com" class="colophon-mail">info@techjournal.com</a>
+          <a href="mailto:info@techjournal.dev" class="colophon-mail">info@techjournal.dev</a>
           <button type="button" class="colophon-subscribe-link" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">Subscribe &rarr;</button>
         </div>
       </div>
 
       <div class="colophon-cols">
-        <div class="colophon-col">
+        <div class="colophon-col colophon-col-desks">
           <div class="colophon-heading">Editorial Desks</div>
           <ul class="colophon-links colophon-links-desks">
-            <li><a href="{{ "/categories/ai-systems/" | relURL }}">AI Systems</a></li>
-            <li><a href="{{ "/categories/engineering/" | relURL }}">Engineering</a></li>
-            <li><a href="{{ "/categories/linux/" | relURL }}">Linux</a></li>
-            <li><a href="{{ "/categories/silicon/" | relURL }}">Silicon</a></li>
-            <li><a href="{{ "/categories/security/" | relURL }}">Security</a></li>
-            <li><a href="{{ "/categories/workflows/" | relURL }}">Workflows</a></li>
+            <li><a href="{{ "/categories/ai-systems/" | relURL }}" class="desk-link-ai">AI Systems</a></li>
+            <li><a href="{{ "/categories/engineering/" | relURL }}" class="desk-link-eng">Engineering</a></li>
+            <li><a href="{{ "/categories/linux/" | relURL }}" class="desk-link-linux">Linux</a></li>
+            <li><a href="{{ "/categories/silicon/" | relURL }}" class="desk-link-silicon">Silicon</a></li>
+            <li><a href="{{ "/categories/security/" | relURL }}" class="desk-link-sec">Security</a></li>
+            <li><a href="{{ "/categories/workflows/" | relURL }}" class="desk-link-wf">Workflows</a></li>
           </ul>
         </div>
-        <div class="colophon-col">
+        <div class="colophon-col colophon-col-dirs">
           <div class="colophon-heading">Directories</div>
           <ul class="colophon-links">
             <li><a href="{{ "/" | relURL }}">Front Page</a></li>
@@ -35,7 +35,7 @@
             <li><a href="{{ "/sitemap/" | relURL }}">HTML Sitemap</a></li>
           </ul>
         </div>
-        <div class="colophon-col colophon-col-wide">
+        <div class="colophon-col colophon-col-wide colophon-col-pub">
           <div class="colophon-heading">Publication &amp; Feeds</div>
           <ul class="colophon-links">
             <li><a href="{{ "/about/" | relURL }}">About &amp; Charter</a></li>

@@ -380,10 +380,9 @@ export function HomeView({
   return (
     <div className="space-y-16">
       {/* Swiss Broadsheet Edition Strip */}
-      <div className="border-y border-[#0A0A0C]/20 dark:border-white/[0.18] py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono tracking-[0.1em] uppercase text-[#4B4D56] dark:text-[#989AA4] tabular-nums">
+      <div className="border-y border-[#0A0A0C]/20 dark:border-white/[0.18] py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono tracking-[0.1em] uppercase text-[#4B4D56] dark:text-[#98ABC9] tabular-nums">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="inline-block w-2 h-2 bg-[#E12D1B] dark:bg-[#FF5A47]" />
-          <span className="font-bold text-[#0A0A0C] dark:text-[#F7F7F9]">
+          <span className="font-bold text-[#0A0A0C] dark:text-[#F5F7FB]">
             Issue 2026
           </span>
           <span aria-hidden="true">/</span>
@@ -395,7 +394,7 @@ export function HomeView({
             <button
               type="button"
               onClick={onJumpToNewsletter}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] font-bold transition-colors cursor-pointer"
             >
               <Mail className="w-3 h-3" />
               <span>Subscribe</span>
@@ -415,14 +414,14 @@ export function HomeView({
       {leadPost && (
         <section
           aria-label="Front page cover story and latest dispatches"
-          className="pb-14 border-b border-[#0A0A0C]/16 dark:border-white/[0.18]"
+          className="pb-14 border-b border-[#0A0A0C]/18 dark:border-white/[0.18]"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-stretch">
             {/* Columns 1-8: Monumental Lead Feature */}
-            <div className="lg:col-span-8 min-w-0 lg:pr-10 lg:border-r lg:border-[#0A0A0C]/15 dark:lg:border-white/[0.16] flex flex-col justify-between">
+            <div className="lg:col-span-8 min-w-0 lg:pr-10 lg:border-r lg:border-[#0A0A0C]/16 dark:lg:border-white/[0.16] flex flex-col justify-between">
               <div>
-                <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#5C5E66] dark:text-[#8E9099] tabular-nums mb-4">
-                  <span className="font-bold uppercase tracking-[0.08em] text-[#0A0A0C] dark:text-[#F5F5F7]">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#4B4D56] dark:text-[#98ABC9] tabular-nums mb-4">
+                  <span className="font-bold uppercase tracking-[0.08em] text-[#0A0A0C] dark:text-[#F5F7FB]">
                     Cover Story
                   </span>
                   <span aria-hidden="true">/</span>
@@ -447,7 +446,7 @@ export function HomeView({
                   <span>{computeReadingTimeMinutes(leadPost.body)} min read</span>
                 </div>
 
-                <h1 className="font-display text-[32px] sm:text-[42px] lg:text-[48px] font-extrabold leading-[1.03] tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F5F7] mb-4 max-w-3xl">
+                <h1 className="font-display text-[32px] sm:text-[42px] lg:text-[48px] font-extrabold leading-[1.03] tracking-[-0.04em] text-[#0A0A0C] dark:text-[#F5F7FB] mb-4 max-w-3xl">
                   <button
                     type="button"
                     onClick={() => onOpenArticle(leadPost.slug)}
@@ -644,7 +643,7 @@ export function HomeView({
       {secondaryPosts.length > 0 && (
         <section
           aria-label="Special architecture and benchmark studies"
-          className="rounded-2xl border border-white/[0.16] bg-[#09152B] dark:bg-[#0D1B33] text-[#F3F6FC] px-6 sm:px-10 py-10 sm:py-12"
+          className="cv-auto rounded-xl border border-[#0A0A0C]/20 dark:border-white/[0.18] bg-[#09152B] dark:bg-[#0C1930] text-[#F5F7FB] px-6 sm:px-10 py-10 sm:py-12"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/[0.16]">
             <div>
@@ -754,9 +753,9 @@ export function HomeView({
 
       {/* Band 3: Swiss Ruled Research Tracks Matrix */}
       {researchTracks.length > 0 && (
-        <section aria-label="Curated multi-part research tracks">
+        <section aria-label="Curated multi-part research tracks" className="cv-auto">
           <div className="flex items-baseline justify-between pb-3.5 mb-0">
-            <h2 className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]">
+            <h2 className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F7FB]">
               Curated Research Tracks
             </h2>
             <button
@@ -768,7 +767,7 @@ export function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-2xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#0A0A0C]/14 dark:divide-white/[0.14]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#0A0A0C]/16 dark:border-white/[0.16] rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#0A0A0C]/14 dark:divide-white/[0.14]">
             {researchTracks.map((track, tIdx) => (
               <button
                 key={track.name}
@@ -776,7 +775,7 @@ export function HomeView({
                 onClick={() => onNavigate?.({ type: 'series' })}
                 className="group text-left p-5 hover:bg-[#F3F5FA] dark:hover:bg-[#10203B] transition-colors cursor-pointer"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#4B4D56] dark:text-[#989AA4] tabular-nums mb-2.5">
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#4B4D56] dark:text-[#98ABC9] tabular-nums mb-2.5">
                   <span className="font-bold text-[#0052FF] dark:text-[#3B82F6]">
                     {String(tIdx + 1).padStart(2, '0')}
                   </span>
@@ -784,7 +783,7 @@ export function HomeView({
                     {track.count} {track.count === 1 ? 'study' : 'studies'}
                   </span>
                 </div>
-                <div className="font-display text-base font-bold leading-snug text-[#0A0A0C] dark:text-[#F7F7F9] group-hover:text-[#0052FF] dark:group-hover:text-[#3B82F6] transition-colors">
+                <div className="font-display text-base font-bold leading-snug text-[#0A0A0C] dark:text-[#F5F7FB] group-hover:text-[#0052FF] dark:group-hover:text-[#3B82F6] transition-colors">
                   {track.name}
                 </div>
               </button>
@@ -794,7 +793,7 @@ export function HomeView({
       )}
 
       {/* Band 4: Clean Underlined Swiss Research Index */}
-      <section id="research-index" aria-label="Technical research index">
+      <section id="research-index" aria-label="Technical research index" className="cv-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#0A0A0C]/18 dark:border-white/[0.18]">
           <div className="flex items-baseline gap-3 pb-3">
             <h2 className="font-display text-2xl sm:text-[28px] font-extrabold tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F7F7F9]">

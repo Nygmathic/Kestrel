@@ -18,7 +18,7 @@
   --kestrel-accent: #0052FF;
   --kestrel-signal: #E12D1B;
   --kestrel-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  --kestrel-code-size: 13px;
+  --kestrel-code-size: 14px;
   --kestrel-link-light: #0052FF;
   --kestrel-link-dark: #3B82F6;
   --kestrel-link-decoration: none;
@@ -26,24 +26,24 @@
 
 html.dark {
   --kestrel-bg: #071122;
-  --kestrel-surface: #0D1B33;
+  --kestrel-surface: #0C1930;
   --kestrel-surface-alt: #132645;
-  --kestrel-ink: #F3F6FC;
-  --kestrel-prose: #D4DFEE;
-  --kestrel-muted: #93A6C6;
+  --kestrel-ink: #F5F7FB;
+  --kestrel-prose: #DCE4F0;
+  --kestrel-muted: #98ABC9;
   --kestrel-accent: #3B82F6;
   --kestrel-signal: #FF5A47;
 }
 
 @layer base {
   html {
+    font-size: 17px;
     font-family: var(--font-sans);
     font-optical-sizing: auto;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
     background-color: var(--kestrel-bg);
     color: var(--kestrel-ink);
     overflow-x: clip;
@@ -110,6 +110,32 @@ html[data-code-line-nos="false"] .kestrel-code-lineno {
   font-variant-numeric: tabular-nums;
 }
 
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
+@keyframes kestrelPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kestrel-page-enter {
+  animation: kestrelPageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kestrel-page-enter {
+    animation: none;
+  }
+}
+
 .kestrel-futuristic-bg {
   background-color: var(--kestrel-bg);
 }
@@ -136,17 +162,133 @@ html.dark .kestrel-futuristic-bg {
   clear: both;
 }
 
-.kestrel-article-prose ul,
-.kestrel-article-prose ol {
-  margin-left: 0;
+.kestrel-article-prose > div > p,
+.kestrel-article-prose > div > blockquote,
+.kestrel-article-prose .kestrel-md-list li,
+.kestrel-article-prose > div > aside p,
+.kestrel-article-prose > div > aside li,
+.kestrel-reading-prose p,
+.kestrel-reading-prose li {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.kestrel-article-prose h1,
+.kestrel-article-prose h2,
+.kestrel-article-prose h3,
+.kestrel-article-prose h4,
+.kestrel-article-prose pre,
+.kestrel-article-prose code,
+.kestrel-article-prose table,
+.kestrel-article-prose figcaption,
+.kestrel-article-prose summary {
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+.kestrel-md-list {
+  display: block;
+  clear: both;
+  margin: 1rem 0 1.25rem;
+  padding-left: 1.6rem;
+  list-style-position: outside;
+}
+
+.kestrel-md-ul {
+  list-style-type: disc;
+}
+
+.kestrel-md-ol {
+  list-style-type: decimal;
+  padding-left: 1.9rem;
+}
+
+.kestrel-md-list ul,
+.kestrel-md-list ol {
+  display: block;
+  margin: 0.45rem 0 0.25rem;
   padding-left: 1.45rem;
   list-style-position: outside;
 }
 
-.kestrel-article-prose li > ul,
-.kestrel-article-prose li > ol {
+.kestrel-md-list ol {
+  padding-left: 1.75rem;
+}
+
+.kestrel-md-list ul {
+  list-style-type: circle;
+}
+
+.kestrel-md-list ul ul {
+  list-style-type: square;
+}
+
+.kestrel-md-ol ol {
+  list-style-type: lower-alpha;
+}
+
+.kestrel-md-ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.kestrel-md-ul ol,
+.kestrel-md-list ul ol {
+  list-style-type: decimal;
+}
+
+.kestrel-md-ul ol ol {
+  list-style-type: lower-alpha;
+}
+
+.kestrel-md-list ol ul {
+  list-style-type: circle;
+}
+
+.kestrel-md-list ol ul ul {
+  list-style-type: square;
+}
+
+.kestrel-md-list li {
+  display: list-item;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-left: 0.25rem;
+  line-height: 1.72;
+}
+
+.kestrel-md-list > li + li {
+  margin-top: 0.5rem;
+}
+
+.kestrel-md-list li li {
+  padding-left: 0.2rem;
+  line-height: 1.66;
+}
+
+.kestrel-md-list li li + li {
   margin-top: 0.35rem;
-  padding-left: 1.3rem;
+}
+
+.kestrel-md-list li::marker {
+  color: var(--kestrel-accent);
+}
+
+.kestrel-md-ol > li::marker,
+.kestrel-md-list ol > li::marker {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kestrel-md-list li > p {
+  margin-bottom: 0.45rem;
+}
+
+.kestrel-md-list li > p:last-child {
+  margin-bottom: 0;
 }
 
 .kestrel-article-prose picture {

@@ -1,10 +1,22 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, Mail, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Mail,
+  X,
+} from 'lucide-react';
 import {
   LAST_SUBSCRIBED_STORAGE_KEY,
   loadSavedWebhookUrl,
   saveMemberSession,
   submitToSheetsWebhook,
+  validateRealEmailInput,
 } from '../utils/sheetsWebhook';
 
 interface SubscribeModalProps {
@@ -24,8 +36,6 @@ const DESK_OPTIONS = [
   'Workflows',
 ];
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function focusNoScroll(el: HTMLElement | null) {
   if (!el) return;
   const sx = window.scrollX;
@@ -36,7 +46,7 @@ function focusNoScroll(el: HTMLElement | null) {
     el.focus();
   }
   if (Math.abs(window.scrollY - sy) > 1 || Math.abs(window.scrollX - sx) > 1) {
-    window.scrollTo(sx, sy);
+    window.scrollTo({ left: sx, top: sy, behavior: 'instant' as ScrollBehavior });
   }
 }
 
@@ -48,17 +58,23 @@ export function SubscribeModal({
 }: SubscribeModalProps) {
   const [email, setEmail] = useState(initialEmail);
   const [name, setName] = useState('');
-  const [desk, setDesk] = useState('All Desks');
   const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [desk, setDesk] = useState('All Desks');
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [generatedToken, setGeneratedToken] = useState<string | null>(null);
+  const [copiedToken, setCopiedToken] = useState(false);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg(null);
     setSuccessMsg(null);
+    setGeneratedToken(null);
+    setCopiedToken(false);
     if (initialEmail) {
       setEmail(initialEmail);
     }
@@ -83,19 +99,20 @@ export function SubscribeModal({
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
+    setGeneratedToken(null);
+    setCopiedToken(false);
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!EMAIL_PATTERN.test(normalizedEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+    const emailErr = validateRealEmailInput(normalizedEmail);
+    if (emailErr) {
+      setErrorMsg(emailErr);
       focusNoScroll(emailInputRef.current);
       return;
     }
 
-    const customPasscode = passcode.trim();
-    if (customPasscode && customPasscode.length < 4) {
-      setErrorMsg(
-        'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).'
-      );
+    const cleanPass = passcode.trim();
+    if (cleanPass && cleanPass.length < 4) {
+      setErrorMsg('Passcode / token must be at least 4 characters (or leave blank to generate one).');
       return;
     }
 
@@ -107,53 +124,57 @@ export function SubscribeModal({
       return;
     }
 
+    const cleanName = name.trim();
     const payload = {
       email: normalizedEmail,
-      name: name.trim(),
+      name: cleanName,
       desk,
-      passcode: customPasscode,
       subscribedAt: new Date().toISOString(),
       source: sourceRouteLabel,
+      passcode: cleanPass || undefined,
     };
 
     setIsSubmitting(true);
     try {
       const res = await submitToSheetsWebhook(webhookUrl, payload);
+      const resolvedName = res.name || cleanName;
       try {
         sessionStorage.setItem(
           LAST_SUBSCRIBED_STORAGE_KEY,
-          JSON.stringify({ email: normalizedEmail, name: payload.name })
+          JSON.stringify({ email: normalizedEmail, name: resolvedName })
         );
         if (res.token) {
           saveMemberSession({
             token: res.token,
-            name: res.name || payload.name || '',
+            name: resolvedName,
             emailHint: res.emailHint || normalizedEmail,
             expiresAt: res.expiresAt,
-            memberCode: res.memberCode,
           });
         }
         window.dispatchEvent(
           new CustomEvent('tj:subscribed', {
             detail: {
               email: normalizedEmail,
-              name: res.name || payload.name,
-              token: res.token,
-              memberCode: res.memberCode,
-              emailHint: res.emailHint,
-              expiresAt: res.expiresAt,
+              name: resolvedName,
+              token: res.token || '',
+              generatedToken: res.generatedToken || '',
+              emailHint: res.emailHint || normalizedEmail,
+              expiresAt: res.expiresAt || '',
             },
           })
         );
       } catch {
-        // Ignore storage/event failures
+        // Ignore storage/event errors
       }
       setEmail('');
       setName('');
       setPasscode('');
+      if (res.generatedToken) {
+        setGeneratedToken(res.generatedToken);
+      }
       setSuccessMsg(
         res.message ||
-          `Subscribed ${normalizedEmail}. Thank you for joining the Field Dispatch.`
+          `Subscribed ${normalizedEmail}! Your subscriber comment token is now active.`
       );
     } catch (err) {
       setErrorMsg(
@@ -161,6 +182,17 @@ export function SubscribeModal({
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCopyToken = async () => {
+    if (!generatedToken) return;
+    try {
+      await navigator.clipboard.writeText(generatedToken);
+      setCopiedToken(true);
+      window.setTimeout(() => setCopiedToken(false), 2000);
+    } catch {
+      // Ignore clipboard failures
     }
   };
 
@@ -184,13 +216,13 @@ export function SubscribeModal({
                 className="inline-block w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981]"
               />
               <Mail className="w-3.5 h-3.5" />
-              <span>Field Dispatch</span>
+              <span>Field Dispatch Newsletter</span>
             </div>
             <h2
               id="subscribe-modal-title"
               className="font-display text-lg sm:text-xl font-extrabold tracking-[-0.025em] text-[#0A0A0C] dark:text-[#F7F7F9]"
             >
-              Subscribe for monographs &amp; member discussion
+              Subscribe &amp; unlock comment token
             </h2>
           </div>
           <button
@@ -205,6 +237,10 @@ export function SubscribeModal({
 
         <div className="p-5 sm:p-6 space-y-4">
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3" noValidate>
+            <p className="text-xs leading-relaxed text-[#4B4D56] dark:text-[#989AA4]">
+              Comments are public to read. Subscribing saves your email and immediately unlocks your 30-day subscriber comment token.
+            </p>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
@@ -220,7 +256,8 @@ export function SubscribeModal({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="engineer@company.com"
+                  placeholder="you@domain.com"
+                  autoComplete="email"
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                 />
               </div>
@@ -235,11 +272,42 @@ export function SubscribeModal({
                 <input
                   id="modal-newsletter-name"
                   type="text"
+                  maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Chen"
+                  autoComplete="name"
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                 />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="modal-newsletter-passcode"
+                  className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
+                >
+                  Passcode / Token (Optional)
+                </label>
+                <div className="relative">
+                  <input
+                    id="modal-newsletter-passcode"
+                    type={showPasscode ? 'text' : 'password'}
+                    maxLength={128}
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    placeholder="Min 4 chars (or auto)"
+                    autoComplete="new-password"
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode((p) => !p)}
+                    aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-white cursor-pointer"
+                  >
+                    {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
@@ -262,37 +330,19 @@ export function SubscribeModal({
                   ))}
                 </select>
               </div>
-
-              <div>
-                <label
-                  htmlFor="modal-newsletter-passcode"
-                  className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
-                >
-                  Custom Unlock Token
-                </label>
-                <input
-                  id="modal-newsletter-passcode"
-                  type="text"
-                  maxLength={64}
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="4+ chars (or auto)"
-                  autoComplete="new-password"
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
-                />
-              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="text-xs font-mono text-[#4B4D56] dark:text-[#989AA4]">
-                Unsubscribe anytime · Instant unlock
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#4B4D56] dark:text-[#989AA4]">
+                <KeyRound className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
+                <span>Instant comment token · No spam</span>
               </span>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>{isSubmitting ? 'Subscribing...' : 'Subscribe to Dispatch'}</span>
+                <span>{isSubmitting ? 'Subscribing...' : 'Subscribe & Get Token'}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
             </div>
@@ -311,19 +361,36 @@ export function SubscribeModal({
           {successMsg && (
             <div
               role="status"
-              className="p-3.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] flex items-start justify-between gap-3"
+              className="p-3.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] space-y-2.5"
             >
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{successMsg}</span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{successMsg}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-2.5 py-1 rounded-lg bg-[#047857] text-white dark:bg-[#10B981] dark:text-[#052E16] text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  Done
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-2.5 py-1 rounded-lg bg-[#047857] text-white dark:bg-[#10B981] dark:text-[#052E16] text-[11px] font-semibold shrink-0 cursor-pointer"
-              >
-                Done
-              </button>
+              {generatedToken && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#047857]/20 dark:border-[#10B981]/25">
+                  <span className="font-mono font-bold tracking-wide text-[#0A0A0C] dark:text-white">
+                    {generatedToken}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyToken()}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#047857]/30 bg-white dark:bg-[#071122] text-[#047857] dark:text-[#34D399] font-semibold cursor-pointer"
+                  >
+                    {copiedToken ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

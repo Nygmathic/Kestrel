@@ -1,0 +1,5 @@
+{
+  "summary":  "Google Apps Script manifest (appsscript.json) scoped strictly to Google Sheets (no MailApp or userinfo.email permissions required).",
+  "updatedAt":  "2026-12-18T08:28:02.590876579Z",
+  "userFacing":  true
+}

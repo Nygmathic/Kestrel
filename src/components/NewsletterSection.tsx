@@ -1,5 +1,5 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
+import { FormEvent, Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,7 +8,10 @@ import {
   Copy,
   Database,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileSpreadsheet,
+  KeyRound,
   Link2,
   LogOut,
   Mail,
@@ -19,13 +22,6 @@ import {
   Webhook,
   X,
 } from 'lucide-react';
-import {
-  clearCachedAccessToken,
-  getAccessToken,
-  googleSignIn,
-  initAuth,
-  logout,
-} from '../utils/googleAuth';
 import {
   appendSubscriberToSheet,
   createSubscriberSpreadsheet,
@@ -44,17 +40,23 @@ import {
   APPS_SCRIPT_SNIPPET,
   diagnoseWebhookUrlError,
   getEnvWebhookUrl,
+  isGoogleAppsScriptUrl,
   isGoogleFormUrl,
   LAST_SUBSCRIBED_STORAGE_KEY,
   loadSavedWebhookUrl,
   normalizeAppsScriptUrl,
   parseGoogleFormConfig,
+  pingAppsScriptHealth,
   saveMemberSession,
   saveWebhookUrl,
   serializeGoogleFormConfig,
   submitToSheetsWebhook,
+  validateRealEmailInput,
 } from '../utils/sheetsWebhook';
-import { GoogleSignInButton } from './GoogleSignInButton';
+
+const GoogleSignInButton = lazy(() =>
+  import('./GoogleSignInButton').then((m) => ({ default: m.GoogleSignInButton }))
+);
 
 interface NewsletterSectionProps {
   sourceRouteLabel: string;
@@ -93,8 +95,6 @@ const DESK_OPTIONS = [
   'Workflows',
 ];
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function NewsletterSection({
   sourceRouteLabel,
   embedded = false,
@@ -102,8 +102,9 @@ export function NewsletterSection({
 }: NewsletterSectionProps) {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
-  const [desk, setDesk] = useState('All Desks');
   const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [desk, setDesk] = useState('All Desks');
 
   // Sheets Plugin / Google Form / Apps Script Endpoint State (zero-login subscriber path)
   const envWebhookUrl = getEnvWebhookUrl();
@@ -138,9 +139,12 @@ export function NewsletterSection({
   const [pendingMutation, setPendingMutation] = useState<PendingMutation | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [generatedToken, setGeneratedToken] = useState<string | null>(null);
+  const [copiedToken, setCopiedToken] = useState(false);
 
   const syncSubscribers = useCallback(async (cfg: LinkedSheetConfig) => {
-    const token = await getAccessToken();
+    const authMod = await import('../utils/googleAuth');
+    const token = await authMod.getAccessToken();
     if (!token) {
       setNeedsAuth(true);
       return;
@@ -152,7 +156,7 @@ export function NewsletterSection({
       setHasHeaderRow(result.hasHeaderRow);
     } catch (err) {
       if (err instanceof SheetsAuthError) {
-        clearCachedAccessToken();
+        authMod.clearCachedAccessToken();
         setNeedsAuth(true);
       }
       setErrorMsg(err instanceof Error ? err.message : 'Unable to read Google Sheet.');
@@ -162,18 +166,27 @@ export function NewsletterSection({
   }, []);
 
   useEffect(() => {
-    const unsubscribe = initAuth(
-      (signedInUser) => {
-        setUser(signedInUser);
-        setNeedsAuth(false);
-      },
-      (signedInUser) => {
-        setUser(signedInUser);
-        setNeedsAuth(true);
-      }
-    );
-    return () => unsubscribe();
-  }, []);
+    if (!authorMode && !showAuthorPanel) return;
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    void import('../utils/googleAuth').then(({ initAuth }) => {
+      if (!active) return;
+      unsubscribe = initAuth(
+        (signedInUser) => {
+          setUser(signedInUser);
+          setNeedsAuth(false);
+        },
+        (signedInUser) => {
+          setUser(signedInUser);
+          setNeedsAuth(true);
+        }
+      );
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [authorMode, showAuthorPanel]);
 
   useEffect(() => {
     if (authorMode && !needsAuth && sheetConfig) {
@@ -254,18 +267,27 @@ export function NewsletterSection({
     setSuccessMsg(null);
     setIsLoadingSheet(true);
     try {
-      await submitToSheetsWebhook(webhookUrl, {
-        email: 'test-subscriber@example.com',
-        name: 'Test Entry',
-        desk: 'All Desks',
-        subscribedAt: new Date().toISOString(),
-        source: `${sourceRouteLabel} (test)`,
-      });
-      setSuccessMsg(
-        'Sent a test row ("test-subscriber@example.com") to your Google Sheet. Open your Sheet to verify it arrived!'
-      );
+      if (isGoogleAppsScriptUrl(webhookUrl)) {
+        const health = await pingAppsScriptHealth(webhookUrl);
+        setSuccessMsg(
+          health.mode === 'comments-v3'
+            ? 'Apps Script Web App is live (comments-v3 subscriber comment token active).'
+            : `Apps Script responded (${health.mode || 'legacy'}). Paste the updated Code.gs and deploy a New version to enable subscriber comment tokens.`
+        );
+      } else {
+        await submitToSheetsWebhook(webhookUrl, {
+          email: 'test-subscriber@techjournal.dev',
+          name: 'Test Entry',
+          desk: 'All Desks',
+          subscribedAt: new Date().toISOString(),
+          source: `${sourceRouteLabel} (test)`,
+        });
+        setSuccessMsg(
+          'Sent a test row ("test-subscriber@techjournal.dev") to your Google Sheet. Open your Sheet to verify it arrived!'
+        );
+      }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Test submission failed.');
+      setErrorMsg(err instanceof Error ? err.message : 'Endpoint test failed.');
     } finally {
       setIsLoadingSheet(false);
     }
@@ -286,6 +308,7 @@ export function NewsletterSection({
     setSuccessMsg(null);
     setIsLoggingIn(true);
     try {
+      const { googleSignIn } = await import('../utils/googleAuth');
       const result = await googleSignIn();
       setUser(result.user);
       setNeedsAuth(false);
@@ -306,6 +329,7 @@ export function NewsletterSection({
   };
 
   const handleSignOut = async () => {
+    const { logout } = await import('../utils/googleAuth');
     await logout();
     setUser(null);
     setNeedsAuth(true);
@@ -324,7 +348,8 @@ export function NewsletterSection({
       setErrorMsg('Enter a valid Google Sheets URL or Spreadsheet ID.');
       return;
     }
-    const token = await getAccessToken();
+    const authMod = await import('../utils/googleAuth');
+    const token = await authMod.getAccessToken();
     if (!token) {
       setNeedsAuth(true);
       setErrorMsg('Sign in with Google Sheets first to verify and connect a spreadsheet.');
@@ -340,7 +365,7 @@ export function NewsletterSection({
       setSuccessMsg(`Connected to "${meta.spreadsheetTitle}" (${meta.sheetTitle}).`);
     } catch (err) {
       if (err instanceof SheetsAuthError) {
-        clearCachedAccessToken();
+        authMod.clearCachedAccessToken();
         setNeedsAuth(true);
       }
       setErrorMsg(err instanceof Error ? err.message : 'Could not access that spreadsheet.');
@@ -371,35 +396,47 @@ export function NewsletterSection({
     setErrorMsg(null);
   };
 
+  const handleCopyGeneratedToken = async () => {
+    if (!generatedToken) return;
+    try {
+      await navigator.clipboard.writeText(generatedToken);
+      setCopiedToken(true);
+      window.setTimeout(() => setCopiedToken(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
   const handleSubscribeSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
+    setGeneratedToken(null);
+    setCopiedToken(false);
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!EMAIL_PATTERN.test(normalizedEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+    const emailErr = validateRealEmailInput(normalizedEmail);
+    if (emailErr) {
+      setErrorMsg(emailErr);
       return;
     }
 
-    const customPasscode = passcode.trim();
-    if (customPasscode && customPasscode.length < 4) {
-      setErrorMsg(
-        'Custom unlock token must be at least 4 characters (or leave blank to auto-generate one).'
-      );
+    const cleanPass = passcode.trim();
+    if (cleanPass && cleanPass.length < 4) {
+      setErrorMsg('Passcode / comment token must be at least 4 characters (or leave blank to generate one).');
       return;
     }
 
+    const trimmedName = name.trim();
     const payload = {
       email: normalizedEmail,
-      name: name.trim(),
+      name: trimmedName,
       desk,
-      passcode: customPasscode,
       subscribedAt: new Date().toISOString(),
       source: sourceRouteLabel,
+      passcode: cleanPass || undefined,
     };
 
-    // Preferred path for public readers: Sheets Plugin / Google Apps Script Webhook (zero login)
     if (webhookUrl) {
       setIsLoadingSheet(true);
       try {
@@ -407,38 +444,40 @@ export function NewsletterSection({
         try {
           sessionStorage.setItem(
             LAST_SUBSCRIBED_STORAGE_KEY,
-            JSON.stringify({ email: normalizedEmail, name: payload.name })
+            JSON.stringify({ email: normalizedEmail, name: res.name || trimmedName })
           );
           if (res.token) {
             saveMemberSession({
               token: res.token,
-              name: res.name || payload.name || '',
+              name: res.name || trimmedName,
               emailHint: res.emailHint || normalizedEmail,
               expiresAt: res.expiresAt,
-              memberCode: res.memberCode,
             });
           }
           window.dispatchEvent(
             new CustomEvent('tj:subscribed', {
               detail: {
                 email: normalizedEmail,
-                name: res.name || payload.name,
-                token: res.token,
-                memberCode: res.memberCode,
-                emailHint: res.emailHint,
-                expiresAt: res.expiresAt,
+                name: res.name || trimmedName,
+                token: res.token || '',
+                generatedToken: res.generatedToken || '',
+                emailHint: res.emailHint || normalizedEmail,
+                expiresAt: res.expiresAt || '',
               },
             })
           );
         } catch {
-          // Ignore storage/event failures
+          // Ignore storage/event errors
         }
         setEmail('');
         setName('');
         setPasscode('');
+        if (res.generatedToken) {
+          setGeneratedToken(res.generatedToken);
+        }
         setSuccessMsg(
           res.message ||
-            `Subscribed ${normalizedEmail}. Thank you for joining the Field Dispatch.`
+            `Subscribed ${normalizedEmail}! Your subscriber comment token is active.`
         );
       } catch (err) {
         setErrorMsg(
@@ -451,36 +490,39 @@ export function NewsletterSection({
     }
 
     // Fallback for signed-in Author testing via direct Google Sheets OAuth
-    const token = await getAccessToken();
-    if (token && sheetConfig) {
-      setIsLoadingSheet(true);
-      try {
-        const current = await readSubscribersFromSheet(sheetConfig, token);
-        setSubscribers(current.subscribers);
-        setHasHeaderRow(current.hasHeaderRow);
+    if (authorMode && sheetConfig) {
+      const authMod = await import('../utils/googleAuth');
+      const token = await authMod.getAccessToken();
+      if (token) {
+        setIsLoadingSheet(true);
+        try {
+          const current = await readSubscribersFromSheet(sheetConfig, token);
+          setSubscribers(current.subscribers);
+          setHasHeaderRow(current.hasHeaderRow);
 
-        const alreadyExists = current.subscribers.some(
-          (sub) => sub.email.trim().toLowerCase() === normalizedEmail
-        );
-        if (alreadyExists) {
-          setSuccessMsg(`${normalizedEmail} is already subscribed.`);
-          return;
-        }
+          const alreadyExists = current.subscribers.some(
+            (sub) => sub.email.trim().toLowerCase() === normalizedEmail
+          );
+          if (alreadyExists) {
+            setSuccessMsg(`${normalizedEmail} is already subscribed.`);
+            return;
+          }
 
-        setPendingMutation({
-          kind: 'subscribe',
-          ...payload,
-        });
-      } catch (err) {
-        if (err instanceof SheetsAuthError) {
-          clearCachedAccessToken();
-          setNeedsAuth(true);
+          setPendingMutation({
+            kind: 'subscribe',
+            ...payload,
+          });
+        } catch (err) {
+          if (err instanceof SheetsAuthError) {
+            authMod.clearCachedAccessToken();
+            setNeedsAuth(true);
+          }
+          setErrorMsg(err instanceof Error ? err.message : 'Unable to save subscription.');
+        } finally {
+          setIsLoadingSheet(false);
         }
-        setErrorMsg(err instanceof Error ? err.message : 'Unable to save subscription.');
-      } finally {
-        setIsLoadingSheet(false);
+        return;
       }
-      return;
     }
 
     if (authorMode) {
@@ -495,9 +537,11 @@ export function NewsletterSection({
     }
   };
 
+
   const executeConfirmedMutation = async () => {
     if (!pendingMutation) return;
-    const token = await getAccessToken();
+    const authMod = await import('../utils/googleAuth');
+    const token = await authMod.getAccessToken();
     if (!token) {
       setNeedsAuth(true);
       setPendingMutation(null);
@@ -551,7 +595,7 @@ export function NewsletterSection({
       setPendingMutation(null);
     } catch (err) {
       if (err instanceof SheetsAuthError) {
-        clearCachedAccessToken();
+        authMod.clearCachedAccessToken();
         setNeedsAuth(true);
         setPendingMutation(null);
       }
@@ -567,25 +611,21 @@ export function NewsletterSection({
       aria-labelledby="newsletter-heading"
       className={
         embedded
-          ? 'scroll-mt-20 print:hidden kestrel-no-print'
-          : 'max-w-[1160px] mx-auto px-5 sm:px-8 pt-6 pb-2 scroll-mt-20 print:hidden kestrel-no-print'
+          ? 'cv-auto scroll-mt-20 print:hidden kestrel-no-print'
+          : 'cv-auto max-w-[1160px] mx-auto px-5 sm:px-8 pt-6 pb-2 scroll-mt-20 print:hidden kestrel-no-print'
       }
     >
-      <div className="rounded-2xl border border-[#0052FF]/35 dark:border-[#3B82F6]/40 border-t-[3px] border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#EEF3FF] dark:bg-[#0D1B33] shadow-[0_8px_24px_rgba(0,82,255,0.06)] dark:shadow-[0_12px_32px_rgba(3,9,20,0.5)] overflow-hidden">
+      <div className="rounded-xl border border-[#0052FF]/35 dark:border-[#3B82F6]/40 border-t-[3px] border-t-[#0052FF] dark:border-t-[#3B82F6] bg-[#F2F5FC] dark:bg-[#0C1930] overflow-hidden">
         <div className="p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Editorial Pitch — Public Facing, Zero Config Exposed */}
           <div className="lg:col-span-5 space-y-3.5">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0052FF] dark:text-[#60A5FA]">
-              <span
-                aria-hidden="true"
-                className="inline-block w-2 h-2 rounded-full bg-[#047857] dark:bg-[#10B981]"
-              />
               <Mail className="w-3.5 h-3.5" />
               <span>Field Dispatch Newsletter</span>
             </div>
             <h2
               id="newsletter-heading"
-              className="font-display text-2xl sm:text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F7F7F9]"
+              className="font-display text-2xl sm:text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F7FB]"
             >
               Get new systems monographs &amp; hardware benchmarks.
             </h2>
@@ -617,14 +657,14 @@ export function NewsletterSection({
 
           {/* Right Public Subscriber Form */}
           <div className="lg:col-span-7 space-y-4">
-            <form onSubmit={(e) => void handleSubscribeSubmit(e)} className="space-y-3">
+            <form onSubmit={(e) => void handleSubscribeSubmit(e)} className="space-y-3" noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div className="sm:col-span-6">
                   <label
                     htmlFor="newsletter-email"
                     className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
                   >
-                    Email Address *
+                    Real Email Address *
                   </label>
                   <input
                     id="newsletter-email"
@@ -632,7 +672,8 @@ export function NewsletterSection({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="engineer@company.com"
+                    placeholder="you@domain.com"
+                    autoComplete="email"
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   />
                 </div>
@@ -647,14 +688,45 @@ export function NewsletterSection({
                   <input
                     id="newsletter-name"
                     type="text"
+                    maxLength={80}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Chen"
+                    autoComplete="name"
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
                   />
                 </div>
 
-                <div className="sm:col-span-5">
+                <div className="sm:col-span-6">
+                  <label
+                    htmlFor="newsletter-passcode"
+                    className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
+                  >
+                    Passcode / Token (Optional)
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="newsletter-passcode"
+                      type={showPasscode ? 'text' : 'password'}
+                      maxLength={128}
+                      value={passcode}
+                      onChange={(e) => setPasscode(e.target.value)}
+                      placeholder="Min 4 chars, or auto token"
+                      autoComplete="new-password"
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasscode((p) => !p)}
+                      aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-white cursor-pointer"
+                    >
+                      {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-6">
                   <label
                     htmlFor="newsletter-desk"
                     className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
@@ -674,30 +746,12 @@ export function NewsletterSection({
                     ))}
                   </select>
                 </div>
-
-                <div className="sm:col-span-7">
-                  <label
-                    htmlFor="newsletter-passcode"
-                    className="block text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#4B4D56] dark:text-[#989AA4] mb-1.5"
-                  >
-                    Custom Unlock Token (Optional)
-                  </label>
-                  <input
-                    id="newsletter-passcode"
-                    type="text"
-                    maxLength={64}
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="4+ chars (or auto-generated)"
-                    autoComplete="new-password"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#0A0A0C]/22 dark:border-white/[0.20] bg-white dark:bg-[#071122] text-[#0A0A0C] dark:text-[#F7F7F9] placeholder:text-[#8E9099] focus:outline-none focus:ring-2 focus:ring-[#047857] dark:focus:ring-[#10B981]"
-                  />
-                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-xs font-mono text-[#4B4D56] dark:text-[#989AA4]">
-                  Unsubscribe anytime · No tracking pixels
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#4B4D56] dark:text-[#989AA4]">
+                  <KeyRound className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
+                  <span>Instant passcode or token &middot; Unsubscribe anytime</span>
                 </span>
 
                 <button
@@ -705,7 +759,7 @@ export function NewsletterSection({
                   disabled={isLoadingSheet || isMutating}
                   className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>{isLoadingSheet ? 'Subscribing...' : 'Subscribe to Dispatch'}</span>
+                  <span>{isLoadingSheet ? 'Subscribing...' : 'Subscribe & Get Token'}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </button>
               </div>
@@ -724,10 +778,27 @@ export function NewsletterSection({
             {successMsg && (
               <div
                 role="status"
-                className="p-3.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] flex items-start gap-2.5"
+                className="p-3.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] dark:bg-[#30D158]/10 text-xs text-[#006B47] dark:text-[#30D158] space-y-2.5"
               >
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{successMsg}</span>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{successMsg}</span>
+                </div>
+                {generatedToken && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#047857]/20 dark:border-[#10B981]/25">
+                    <span className="font-mono font-bold tracking-wide text-[#0A0A0C] dark:text-white">
+                      {generatedToken}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyGeneratedToken()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#047857]/30 bg-white dark:bg-[#071122] text-[#047857] dark:text-[#34D399] font-semibold cursor-pointer"
+                    >
+                      {copiedToken ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -830,7 +901,7 @@ export function NewsletterSection({
                   <div className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
                     Easiest Method (Avoids Apps Script Errors Completely): Google Form &rarr; Google Sheet
                   </div>
-                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1.5 list-decimal pl-4">
+                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1.5 list-decimal list-outside pl-6">
                     <li>Open your private Google Sheet and click <strong>Tools &rarr; Create a new form</strong> (Google automatically links form responses to a new tab in your Sheet).</li>
                     <li>Add 3 <strong>Short answer</strong> questions: <strong>Email</strong>, <strong>Name</strong>, and <strong>Focus Track</strong>. In <strong>Settings &rarr; Responses</strong>, set <em>Collect email addresses</em> to <strong>Do not collect</strong>, turn <strong>Limit to 1 response</strong> <em>OFF</em>, and click <strong>Publish</strong> with Responders set to <strong>Anyone with the link</strong>.</li>
                     <li>In the Form editor, click <strong>⋮ &rarr; Get pre-filled link</strong>, enter <code className="font-mono">sub@example.com</code>, <code className="font-mono">Alex</code>, <code className="font-mono">All Desks</code>, click <strong>Get link</strong>, and paste that URL above (or send it in chat / set <code className="font-mono">VITE_NEWSLETTER_WEBHOOK_URL</code>).</li>
@@ -886,7 +957,7 @@ export function NewsletterSection({
                   <div className="text-xs font-semibold text-[#0041CC] dark:text-[#60A5FA]">
                     Fastest Plugin Method (No Apps Script, No Google Forms): SheetDB or SheetMonkey
                   </div>
-                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1 list-decimal pl-4">
+                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1.5 list-decimal list-outside pl-6">
                     <li>Create a Google Sheet with row 1 column headers: <code className="font-mono">Email</code>, <code className="font-mono">Name</code>, <code className="font-mono">Focus Track</code>, <code className="font-mono">Subscribed At</code>, <code className="font-mono">Source</code>.</li>
                     <li>Connect that Sheet at <a href="https://sheetdb.io" target="_blank" rel="noopener noreferrer" className="underline font-medium">sheetdb.io</a> (or <a href="https://sheetmonkey.io" target="_blank" rel="noopener noreferrer" className="underline font-medium">sheetmonkey.io</a>) and copy the API / Form endpoint URL it gives you.</li>
                     <li>Paste that URL into the box above, click <strong>Save Endpoint</strong>, and click <strong>Send Test Row</strong>.</li>
@@ -905,7 +976,7 @@ export function NewsletterSection({
                 <div className="p-4 rounded-2xl border border-black/[0.12] dark:border-white/[0.14] bg-[#F4F4F6] dark:bg-[#0D1B33] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]">
-                      Google Apps Script Snippet (Newsletter + Subscriber-Gated Comments)
+                      Google Apps Script Snippet (Newsletter &amp; Subscriber Comment Tokens)
                     </span>
                     <button
                       type="button"
@@ -916,10 +987,10 @@ export function NewsletterSection({
                       <span>{copiedScript ? 'Copied Script' : 'Copy Apps Script'}</span>
                     </button>
                   </div>
-                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1 list-decimal pl-4">
+                  <ol className="text-xs text-[#2C2D33] dark:text-[#D4D4D8] space-y-1.5 list-decimal list-outside pl-6">
                     <li>Open <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" className="underline">script.google.com</a> (or <strong>Extensions &rarr; Apps Script</strong> in an Incognito window with 1 Google account).</li>
                     <li>Paste the script below (if using standalone script.google.com, put your Sheet ID inside <code className="font-mono">SHEET_ID</code>).</li>
-                    <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong>, set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then paste the <code className="font-mono">/exec</code> URL above.</li>
+                    <li>Click <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</strong> (keep <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>) and accept the Google Sheets permission (no MailApp permission needed).</li>
                   </ol>
                   <pre className="p-3 rounded-xl border border-black/[0.10] dark:border-white/[0.12] bg-white dark:bg-[#071122] font-mono text-[11px] leading-relaxed overflow-x-auto text-[#0A0A0C] dark:text-[#D4D4D8]">
                     {APPS_SCRIPT_SNIPPET}
@@ -930,11 +1001,13 @@ export function NewsletterSection({
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {needsAuth ? (
-                    <GoogleSignInButton
-                      onClick={() => void handleGoogleLogin()}
-                      disabled={isLoggingIn}
-                      label={isLoggingIn ? 'Connecting...' : 'Sign in with Google'}
-                    />
+                    <Suspense fallback={<div className="h-10 w-44 rounded border border-black/15 animate-pulse" />}>
+                      <GoogleSignInButton
+                        onClick={() => void handleGoogleLogin()}
+                        disabled={isLoggingIn}
+                        label={isLoggingIn ? 'Connecting...' : 'Sign in with Google'}
+                      />
+                    </Suspense>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#00875A]/30 bg-[#ECFDF5] text-[#006B47] dark:border-[#30D158]/35 dark:bg-[#30D158]/10 dark:text-[#30D158] text-xs font-mono font-medium">

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, Info, AlertTriangle, Lightbulb } from 'lucide-react';
 import { BenchmarkRow } from '../types/blog';
 import { extractArticleSlugFromHref } from '../utils/gardenGraph';
-import { MarkdownBlock, parseHugoMarkdown } from '../utils/hugoMarkdown';
+import { MarkdownBlock, MarkdownListBlock, parseHugoMarkdown } from '../utils/hugoMarkdown';
 import { resolveMediaAsset, resolveMediaFallback } from '../utils/mediaAssets';
 import { ResilientImage } from './ResilientImage';
 
@@ -253,6 +253,33 @@ function CodeBlock({ lang, filename, code }: { lang: string; filename?: string; 
   );
 }
 
+function renderListBlock(
+  listBlock: MarkdownListBlock,
+  key: React.Key,
+  onNavigateArticle?: (slug: string) => void,
+  depth = 0
+): React.ReactNode {
+  const Tag = listBlock.ordered ? 'ol' : 'ul';
+  const startAttr = listBlock.ordered && listBlock.start && listBlock.start !== 1 ? listBlock.start : undefined;
+  const className =
+    depth === 0
+      ? `kestrel-md-list ${listBlock.ordered ? 'kestrel-md-ol' : 'kestrel-md-ul'}`
+      : undefined;
+
+  return (
+    <Tag key={key} start={startAttr} className={className}>
+      {listBlock.items.map((item, itemIdx) => (
+        <li key={itemIdx}>
+          {renderInline(item.text, onNavigateArticle)}
+          {item.children?.map((child, childIdx) =>
+            renderListBlock(child, `${itemIdx}-${childIdx}`, onNavigateArticle, depth + 1)
+          )}
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
 function CalloutBlock({
   kind,
   title,
@@ -271,6 +298,7 @@ function CalloutBlock({
     kind === 'warning'
       ? 'text-[#E12D1B] dark:text-[#FF5A47]'
       : 'text-[#0052FF] dark:text-[#3B82F6]';
+  const innerBlocks = parseHugoMarkdown(body);
 
   return (
     <aside className="my-8 p-5 rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 print-avoid-break">
@@ -278,9 +306,24 @@ function CalloutBlock({
         <Icon className="w-4 h-4 shrink-0" />
         <span>{label}</span>
       </div>
-      <p className="text-sm leading-relaxed text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#0A0A0C]">
-        {renderInline(body, onNavigateArticle)}
-      </p>
+      <div className="space-y-3 text-[15.5px] leading-[1.68] text-[#2C2D33] dark:text-[#D4D4D8] print:text-[#0A0A0C]">
+        {innerBlocks.map((inner, innerIdx) => {
+          if (inner.type === 'list') {
+            return renderListBlock(inner, innerIdx, onNavigateArticle);
+          }
+          if (inner.type === 'paragraph') {
+            return <p key={innerIdx}>{renderInline(inner.text, onNavigateArticle)}</p>;
+          }
+          if (inner.type === 'quote') {
+            return (
+              <blockquote key={innerIdx} className="pl-3.5 border-l-2 border-black/[0.16] dark:border-white/[0.2] italic">
+                {renderInline(inner.text, onNavigateArticle)}
+              </blockquote>
+            );
+          }
+          return null;
+        })}
+      </div>
     </aside>
   );
 }
@@ -361,7 +404,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
   const blocks: MarkdownBlock[] = parseHugoMarkdown(markdown);
 
   return (
-    <div className="min-w-0 max-w-full overflow-x-clip break-words space-y-5 font-sans text-[16px] leading-[1.72] text-[#2C2D33] dark:text-[#D4D4D8]">
+    <div className="min-w-0 max-w-full overflow-x-clip break-words space-y-5 font-sans text-[17.5px] sm:text-[18.5px] leading-[1.76] text-[#2C2D33] dark:text-[#D4D4D8]">
       {blocks.map((block, idx) => {
         if (block.type === 'heading') {
           if (block.level === 2) {
@@ -369,7 +412,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
               <h2
                 key={idx}
                 id={block.id}
-                className="scroll-mt-24 mt-12 first:mt-0 pt-2 pb-2.5 font-display text-[22px] sm:text-[26px] font-bold leading-[1.16] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] border-b border-black/[0.12] dark:border-white/[0.14]"
+                className="scroll-mt-24 mt-12 first:mt-0 pt-2 pb-2.5 font-display text-[24px] sm:text-[28px] font-bold leading-[1.18] tracking-[-0.03em] text-[#0A0A0C] dark:text-[#F5F5F7] border-b border-black/[0.12] dark:border-white/[0.14]"
               >
                 <a
                   href={`#${block.id}`}
@@ -384,7 +427,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
             <h3
               key={idx}
               id={block.id}
-              className="scroll-mt-24 mt-8 font-display text-[19px] font-semibold leading-[1.28] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
+              className="scroll-mt-24 mt-8 font-display text-[20px] sm:text-[21px] font-semibold leading-[1.28] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               {block.text}
             </h3>
@@ -427,7 +470,7 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
           return (
             <blockquote
               key={idx}
-              className="my-9 py-6 px-2 border-y border-black/[0.12] dark:border-white/[0.14] font-display text-[19px] sm:text-[21px] font-semibold leading-[1.42] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
+              className="my-9 py-6 px-2 border-y border-black/[0.12] dark:border-white/[0.14] font-display text-[20px] sm:text-[22px] font-semibold leading-[1.44] tracking-[-0.02em] text-[#0A0A0C] dark:text-[#F5F5F7]"
             >
               “{renderInline(block.text, onNavigateArticle)}”
             </blockquote>
@@ -435,42 +478,13 @@ export function MarkdownRenderer({ markdown, onNavigateArticle }: MarkdownRender
         }
 
         if (block.type === 'list') {
-          const Tag = block.ordered ? 'ol' : 'ul';
-          return (
-            <Tag
-              key={idx}
-              className={`pl-6 space-y-2 ${block.ordered ? 'list-decimal' : 'list-disc'} list-outside marker:text-[#0052FF] dark:marker:text-[#3B82F6] marker:font-mono marker:font-semibold`}
-            >
-              {block.items.map((item, itemIdx) => {
-                const sub = block.sublists?.[itemIdx];
-                const SubTag = sub?.ordered ? 'ol' : 'ul';
-                return (
-                  <li key={itemIdx} className="pl-1.5 leading-[1.72]">
-                    <div>{renderInline(item, onNavigateArticle)}</div>
-                    {sub && sub.items.length > 0 && (
-                      <SubTag
-                        className={`mt-2 pl-5 space-y-1.5 ${
-                          sub.ordered ? 'list-decimal' : 'list-[circle]'
-                        } list-outside marker:text-[#0052FF] dark:marker:text-[#3B82F6]`}
-                      >
-                        {sub.items.map((subItem, subIdx) => (
-                          <li key={subIdx} className="pl-1 leading-[1.68]">
-                            {renderInline(subItem, onNavigateArticle)}
-                          </li>
-                        ))}
-                      </SubTag>
-                    )}
-                  </li>
-                );
-              })}
-            </Tag>
-          );
+          return renderListBlock(block, idx, onNavigateArticle);
         }
 
         if (block.type === 'table') {
           return (
             <div key={idx} className="my-8 overflow-x-auto rounded-[3px] border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6]/60 dark:bg-[#0D1B33] print:bg-[#F4F4F6] print:border-black/20 print-avoid-break">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="w-full text-left border-collapse text-[15px]">
                 <thead>
                   <tr className="border-b border-black/[0.12] dark:border-white/[0.14] print:border-black/20 bg-white/70 dark:bg-white/[0.03]">
                     {block.headers.map((header, hIdx) => (

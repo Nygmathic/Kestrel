@@ -1061,12 +1061,13 @@ export function ComposerView({
               <label className="block text-[#6E6E73] dark:text-[#86868B] mb-1.5">Code Size</label>
               <select
                 value={appearance.codeSizePx}
-                onChange={(e) => updateAppearance({ codeSizePx: Number(e.target.value) as 12 | 13 | 14 })}
+                onChange={(e) => updateAppearance({ codeSizePx: Number(e.target.value) as 12 | 13 | 14 | 15 })}
                 className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#071122] text-[#1D1D1F] dark:text-[#F5F5F7]"
               >
                 <option value={12}>12px</option>
-                <option value={13}>13px (Default)</option>
-                <option value={14}>14px</option>
+                <option value={13}>13px</option>
+                <option value={14}>14px (Default)</option>
+                <option value={15}>15px</option>
               </select>
             </div>
 

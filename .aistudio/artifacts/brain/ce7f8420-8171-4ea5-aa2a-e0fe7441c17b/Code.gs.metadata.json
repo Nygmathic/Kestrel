@@ -1,0 +1,5 @@
+{
+  "summary":  "Google Apps Script Web App backend (Code.gs) supporting newsletter signup with optional Passcode or auto-generated TJ-XXXX-XXXX Comment Token, email+passcode/token unlock, self-service reset, comments, replies, and emoji reactions using Google Sheets permission only.",
+  "updatedAt":  "2026-12-18T08:28:02.233835756Z",
+  "userFacing":  true
+}

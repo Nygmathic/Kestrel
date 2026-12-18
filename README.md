@@ -41,12 +41,12 @@ hugo --gc --minify
    - **Build output directory**: `public`
    - **Environment variables**: `HUGO_VERSION` = `0.170.1` (also pinned in `.hugo-version`)
 
-## Subscriber-Gated Comments (Google Sheets + Apps Script — No MailApp Required)
+## Subscriber Comment Tokens & Newsletter (Google Sheets + Apps Script)
 
-Articles include a subscriber-only comment section backed by your Google Sheet and Apps Script Web App (`google-apps-script/Code.gs`) without requiring `MailApp` or email-sending permissions:
+Articles display public comments to all readers while **restricting posting and replying to active newsletter subscribers** via token authentication backed by your Google Sheet and Apps Script Web App (`google-apps-script/Code.gs`):
 
 1. Open your Google Apps Script project (`Extensions` -> `Apps Script` on your subscriber Sheet, or `script.google.com`).
-2. Paste `google-apps-script/Code.gs` and click **Save** (only requires Google Sheets access).
+2. Paste `google-apps-script/Code.gs` and `google-apps-script/appsscript.json`, then click **Save**.
 3. Click **Deploy** -> **Manage deployments** -> edit your active Web App deployment -> select **New version** -> **Deploy** (keep **Execute as: Me** and **Who has access: Anyone**).
-4. New subscribers immediately receive a Member Passcode and unlock commenting automatically; existing subscribers choose a passcode on first sign-in. Comment moderation lives in the `Comments` sheet tab (`Approved` = `TRUE`/`FALSE`).
-
+4. Authorize **Google Sheets permission only** (no `MailApp` or email-sending permission is required).
+5. Readers subscribe via Field Dispatch (with an optional name) to save their email to the `Subscribers` sheet and receive an instant 30-day comment token, or enter their subscribed email in the article discussion box to unlock commenting. Comment moderation lives in the `Comments` sheet tab (`Approved` = `TRUE`/`FALSE`).

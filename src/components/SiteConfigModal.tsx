@@ -3,6 +3,7 @@ import { Check, Copy, Download, FileEdit, Terminal, X } from 'lucide-react';
 import { HUGO_YAML_CONFIG } from '../data/posts';
 import { Post } from '../types/blog';
 import { loadAppearancePrefs } from '../utils/appearance';
+import { APPS_SCRIPT_MANIFEST, APPS_SCRIPT_SNIPPET } from '../utils/sheetsWebhook';
 
 interface SiteConfigModalProps {
   isOpen: boolean;
@@ -17,7 +18,7 @@ export function SiteConfigModal({
   posts,
   onOpenComposer,
 }: SiteConfigModalProps) {
-  const [tab, setTab] = useState<'cli' | 'yaml' | 'rss'>('cli');
+  const [tab, setTab] = useState<'cli' | 'script' | 'yaml' | 'rss'>('cli');
   const [copied, setCopied] = useState(false);
 
   const cliCommands = `unzip techjournal-hugo-site.zip
@@ -60,7 +61,26 @@ ${items}
 
   if (!isOpen) return null;
 
-  const activeContent = tab === 'cli' ? cliCommands : tab === 'yaml' ? HUGO_YAML_CONFIG : rssXml;
+  const activeContent =
+    tab === 'cli'
+      ? cliCommands
+      : tab === 'script'
+      ? APPS_SCRIPT_SNIPPET
+      : tab === 'yaml'
+      ? HUGO_YAML_CONFIG
+      : rssXml;
+
+  const downloadTextFile = (filename: string, contents: string, mimeType: string) => {
+    const blob = new Blob([contents], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const handleCopy = async () => {
     try {
@@ -109,6 +129,17 @@ ${items}
               }`}
             >
               Run Locally
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('script')}
+              className={`px-3.5 py-1 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
+                tab === 'script'
+                  ? 'bg-[#0052FF] text-white dark:bg-[#3B82F6] dark:text-white'
+                  : 'text-[#5C5E66] hover:text-[#0041CC] dark:text-[#8E9099] dark:hover:text-[#F5F5F7]'
+              }`}
+            >
+              Apps Script
             </button>
             <button
               type="button"
@@ -206,6 +237,41 @@ ${items}
                 <span>Download Hugo Project (.zip)</span>
               </button>
             </div>
+          </div>
+        ) : tab === 'script' ? (
+          <div className="p-6 space-y-5">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#0A0A0C] dark:text-[#F5F5F7] mb-1.5">
+                Download Google Apps Script Files
+              </h2>
+              <p className="text-sm text-[#2C2D33] dark:text-[#D4D4D8]">
+                Download both files below: paste <code className="font-mono text-xs px-1.5 py-0.5 rounded-[3px] border border-black/[0.08] dark:border-white/[0.12] bg-[#F4F4F6] dark:bg-[#071122]">appsscript.json</code> into your Apps Script manifest (Project Settings &rarr; Show &ldquo;appsscript.json&rdquo; manifest file) and <code className="font-mono text-xs px-1.5 py-0.5 rounded-[3px] border border-black/[0.08] dark:border-white/[0.12] bg-[#F4F4F6] dark:bg-[#071122]">Code.gs</code> into the script editor, then deploy a <strong>New version</strong> as <strong>Me</strong> (Google Sheets permission only).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => downloadTextFile('Code.gs', APPS_SCRIPT_SNIPPET, 'text/javascript;charset=utf-8')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Code.gs</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => downloadTextFile('appsscript.json', APPS_SCRIPT_MANIFEST, 'application/json;charset=utf-8')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-xl border border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/60 dark:border-white/[0.18] dark:bg-[#132645] dark:text-[#F3F6FC] dark:hover:bg-[#1A3158] dark:hover:border-white transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download appsscript.json</span>
+              </button>
+            </div>
+
+            <pre className="p-4 max-h-[300px] overflow-auto rounded-xl border border-black/[0.10] dark:border-white/[0.14] font-mono text-xs leading-5 text-[#0A0A0C] dark:text-[#D4DFEE] bg-[#F4F4F6] dark:bg-[#071122]">
+              {APPS_SCRIPT_MANIFEST}
+            </pre>
           </div>
         ) : (
           <pre className="p-5 max-h-[460px] overflow-auto font-mono text-xs leading-6 text-[#0A0A0C] dark:text-[#D4DFEE] bg-[#F4F4F6] dark:bg-[#071122]">

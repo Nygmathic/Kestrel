@@ -161,6 +161,18 @@ export function generateHugoBundleMarkdown(post: Post): string {
   return `${generateYamlFrontmatter(post)}\n\n${post.body.trim()}\n`;
 }
 
+export interface MarkdownListItem {
+  text: string;
+  children?: MarkdownListBlock[];
+}
+
+export interface MarkdownListBlock {
+  type: 'list';
+  ordered: boolean;
+  start?: number;
+  items: MarkdownListItem[];
+}
+
 export type MarkdownBlock =
   | { type: 'heading'; level: 2 | 3; id: string; text: string }
   | { type: 'paragraph'; text: string }
@@ -174,17 +186,60 @@ export type MarkdownBlock =
       rows: BenchmarkRow[];
     }
   | { type: 'quote'; text: string }
-  | {
-      type: 'list';
-      ordered: boolean;
-      items: string[];
-      sublists?: Record<number, { ordered: boolean; items: string[] }>;
-    }
+  | MarkdownListBlock
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'image'; alt: string; url: string };
 
+const UL_MARKER_RE = /^[-*+]\s+/;
+const OL_MARKER_RE = /^(\d+)[.)]\s+/;
+
+function expandLeadingIndent(line: string): number {
+  let cols = 0;
+  for (let idx = 0; idx < line.length; idx++) {
+    const ch = line[idx];
+    if (ch === ' ') {
+      cols += 1;
+    } else if (ch === '\t') {
+      cols += 4 - (cols % 4);
+    } else {
+      break;
+    }
+  }
+  return cols;
+}
+
+function matchListMarker(trimmed: string): { ordered: boolean; start?: number; content: string } | null {
+  if (UL_MARKER_RE.test(trimmed)) {
+    return {
+      ordered: false,
+      content: trimmed.replace(UL_MARKER_RE, ''),
+    };
+  }
+  const olMatch = trimmed.match(OL_MARKER_RE);
+  if (olMatch) {
+    const startNum = parseInt(olMatch[1], 10);
+    return {
+      ordered: true,
+      start: Number.isNaN(startNum) ? 1 : startNum,
+      content: trimmed.slice(olMatch[0].length),
+    };
+  }
+  return null;
+}
+
+function isBlockInterrupt(trimmed: string): boolean {
+  return (
+    trimmed.startsWith('```') ||
+    trimmed.startsWith('##') ||
+    trimmed.startsWith('|') ||
+    trimmed.startsWith('>') ||
+    trimmed.startsWith('{{<') ||
+    /^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)
+  );
+}
+
 export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
-  const lines = markdown.split('\n');
+  const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
   const blocks: MarkdownBlock[] = [];
   let i = 0;
 
@@ -268,7 +323,7 @@ export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
         type: 'callout',
         kind,
         title,
-        body: innerLines.join(' ').trim(),
+        body: innerLines.join('\n').trim(),
       });
       continue;
     }
@@ -333,48 +388,134 @@ export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
       continue;
     }
 
-    // Unordered or ordered list (supports nested sub-lists and wrapped lines)
-    if (trimmed.match(/^[-*]\s+/) || trimmed.match(/^\d+\.\s+/)) {
-      const ordered = Boolean(trimmed.match(/^\d+\.\s+/));
-      const baseIndent = line.search(/\S|$/);
-      const items: string[] = [];
-      const sublists: Record<number, { ordered: boolean; items: string[] }> = {};
+    // Unordered or ordered list (recursive tree: supports -, *, +, 1., 1), start numbers, tabs, nested lists, wrapped lines)
+    const startMarker = matchListMarker(trimmed);
+    if (startMarker) {
+      const baseIndent = expandLeadingIndent(line);
+      const rootBlock: MarkdownListBlock = {
+        type: 'list',
+        ordered: startMarker.ordered,
+        start: startMarker.ordered && startMarker.start && startMarker.start !== 1 ? startMarker.start : undefined,
+        items: [{ text: startMarker.content }],
+      };
+      const stack: Array<{ indent: number; block: MarkdownListBlock }> = [
+        { indent: baseIndent, block: rootBlock },
+      ];
+      i++;
 
       while (i < lines.length) {
         const curLine = lines[i];
         const curTrim = curLine.trim();
-        if (!curTrim) break;
-        const curIndent = curLine.search(/\S|$/);
-        const isUl = /^[-*]\s+/.test(curTrim);
-        const isOl = /^\d+\.\s+/.test(curTrim);
 
-        if ((isUl || isOl) && curIndent > baseIndent && items.length > 0) {
-          const parentIdx = items.length - 1;
-          if (!sublists[parentIdx]) {
-            sublists[parentIdx] = { ordered: isOl, items: [] };
+        if (!curTrim) {
+          let nextIdx = i + 1;
+          while (nextIdx < lines.length && !lines[nextIdx].trim()) {
+            nextIdx++;
           }
-          sublists[parentIdx].items.push(curTrim.replace(/^([-*]|\d+\.)\s+/, ''));
+          if (nextIdx >= lines.length) break;
+
+          const nextLine = lines[nextIdx];
+          const nextTrim = nextLine.trim();
+          if (isBlockInterrupt(nextTrim)) break;
+
+          const nextIndent = expandLeadingIndent(nextLine);
+          const nextMarker = matchListMarker(nextTrim);
+          const top = stack[stack.length - 1];
+
+          if (nextMarker) {
+            if (nextIndent > top.indent) {
+              i = nextIdx;
+              continue;
+            }
+            // Check if nextMarker matches the list type at the target indent level
+            let matchLevel = -1;
+            for (let s = stack.length - 1; s >= 0; s--) {
+              if (nextIndent >= stack[s].indent) {
+                matchLevel = s;
+                break;
+              }
+            }
+            if (matchLevel >= 0 && stack[matchLevel].block.ordered === nextMarker.ordered) {
+              i = nextIdx;
+              continue;
+            }
+            break;
+          }
+
+          if (nextIndent >= top.indent + 2 && top.block.items.length > 0) {
+            i = nextIdx;
+            continue;
+          }
+
+          break;
+        }
+
+        if (isBlockInterrupt(curTrim)) {
+          break;
+        }
+
+        const curIndent = expandLeadingIndent(curLine);
+        const curMarker = matchListMarker(curTrim);
+
+        if (curMarker) {
+          let top = stack[stack.length - 1];
+
+          if (curIndent > top.indent) {
+            const parentItem = top.block.items[top.block.items.length - 1];
+            const childBlock: MarkdownListBlock = {
+              type: 'list',
+              ordered: curMarker.ordered,
+              start: curMarker.ordered && curMarker.start && curMarker.start !== 1 ? curMarker.start : undefined,
+              items: [{ text: curMarker.content }],
+            };
+            if (!parentItem.children) {
+              parentItem.children = [];
+            }
+            parentItem.children.push(childBlock);
+            stack.push({ indent: curIndent, block: childBlock });
+            i++;
+            continue;
+          }
+
+          while (stack.length > 1 && curIndent < stack[stack.length - 1].indent) {
+            stack.pop();
+          }
+          top = stack[stack.length - 1];
+
+          if (top.block.ordered !== curMarker.ordered) {
+            if (stack.length > 1) {
+              // Sibling list switches type (e.g. nested ul followed by nested ol at same indent)
+              stack.pop();
+              const parentFrame = stack[stack.length - 1];
+              const parentItem = parentFrame.block.items[parentFrame.block.items.length - 1];
+              const siblingBlock: MarkdownListBlock = {
+                type: 'list',
+                ordered: curMarker.ordered,
+                start: curMarker.ordered && curMarker.start && curMarker.start !== 1 ? curMarker.start : undefined,
+                items: [{ text: curMarker.content }],
+              };
+              if (!parentItem.children) {
+                parentItem.children = [];
+              }
+              parentItem.children.push(siblingBlock);
+              stack.push({ indent: curIndent, block: siblingBlock });
+              i++;
+              continue;
+            }
+            // Top-level list type switched: let outer loop start a fresh list block
+            break;
+          }
+
+          top.block.items.push({ text: curMarker.content });
           i++;
           continue;
         }
 
-        if (ordered ? isOl : isUl) {
-          items.push(curTrim.replace(/^([-*]|\d+\.)\s+/, ''));
-          i++;
-          continue;
-        }
-
-        // Wrapped continuation line belonging to previous item
-        if (
-          curIndent >= baseIndent + 2 &&
-          items.length > 0 &&
-          !curTrim.startsWith('```') &&
-          !curTrim.startsWith('##') &&
-          !curTrim.startsWith('|') &&
-          !curTrim.startsWith('>') &&
-          !curTrim.startsWith('{{<')
-        ) {
-          items[items.length - 1] = `${items[items.length - 1]} ${curTrim}`;
+        // Wrapped continuation line attaches to the active deepest list item
+        const top = stack[stack.length - 1];
+        if (curIndent >= top.indent + 2 && top.block.items.length > 0) {
+          const activeItem = top.block.items[top.block.items.length - 1];
+          activeItem.text = `${activeItem.text} ${curTrim}`;
           i++;
           continue;
         }
@@ -382,12 +523,7 @@ export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
         break;
       }
 
-      blocks.push({
-        type: 'list',
-        ordered,
-        items,
-        sublists: Object.keys(sublists).length > 0 ? sublists : undefined,
-      });
+      blocks.push(rootBlock);
       continue;
     }
 
@@ -396,14 +532,8 @@ export function parseHugoMarkdown(markdown: string): MarkdownBlock[] {
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
-      !lines[i].trim().startsWith('```') &&
-      !lines[i].trim().startsWith('##') &&
-      !lines[i].trim().startsWith('>') &&
-      !lines[i].trim().startsWith('|') &&
-      !lines[i].trim().startsWith('{{<') &&
-      !lines[i].trim().match(/^!\[[^\]]*\]\([^)]+\)$/) &&
-      !lines[i].trim().match(/^[-*]\s+/) &&
-      !lines[i].trim().match(/^\d+\.\s+/)
+      !isBlockInterrupt(lines[i].trim()) &&
+      !matchListMarker(lines[i].trim())
     ) {
       paraLines.push(lines[i].trim());
       i++;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FileCode2 } from 'lucide-react';
 import { resolveMediaAsset } from '../utils/mediaAssets';
 
-export type ImageVariant = 'hero' | 'card' | 'thumb' | 'prose';
+export type ImageVariant = 'hero' | 'card' | 'thumb' | 'prose' | 'portrait';
 
 interface ResilientImageProps {
   src?: string;
@@ -34,6 +34,11 @@ const SLOT_DIMENSIONS: Record<ImageVariant, { width: number; height: number; def
     width: 760,
     height: 475,
     defaultSizes: '(max-width: 768px) 100vw, 680px',
+  },
+  portrait: {
+    width: 320,
+    height: 320,
+    defaultSizes: '(max-width: 768px) 96px, 176px',
   },
 };
 
@@ -69,6 +74,9 @@ export function ResilientImage({
     const webpCandidates: string[] = [];
     if (variant === 'thumb') {
       if (asset.thumb) webpCandidates.push(`${asset.thumb} 320w`);
+    } else if (variant === 'portrait') {
+      if (asset.thumb) webpCandidates.push(`${asset.thumb} 320w`);
+      if (asset.card) webpCandidates.push(`${asset.card} 640w`);
     } else if (variant === 'hero') {
       if (asset.card) webpCandidates.push(`${asset.card} 760w`);
       if (asset.hero) webpCandidates.push(`${asset.hero} 1120w`);
@@ -99,7 +107,7 @@ export function ResilientImage({
           height={dims.height}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
-          decoding="async"
+          decoding={priority ? 'sync' : 'async'}
           onError={() => setFailed(true)}
           className={className}
         />

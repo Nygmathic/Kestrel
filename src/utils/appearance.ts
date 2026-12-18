@@ -4,7 +4,7 @@ export type LinkUnderlineMode = 'hover' | 'always';
 
 export interface SiteAppearancePrefs {
   codeFont: CodeFontId;
-  codeSizePx: 12 | 13 | 14;
+  codeSizePx: 12 | 13 | 14 | 15;
   showLineNumbers: boolean;
   linkColor: LinkColorId;
   linkUnderline: LinkUnderlineMode;
@@ -12,7 +12,7 @@ export interface SiteAppearancePrefs {
 
 export const DEFAULT_APPEARANCE_PREFS: SiteAppearancePrefs = {
   codeFont: 'jetbrains',
-  codeSizePx: 13,
+  codeSizePx: 14,
   showLineNumbers: true,
   linkColor: 'blue',
   linkUnderline: 'hover',
@@ -70,7 +70,10 @@ export function loadAppearancePrefs(): SiteAppearancePrefs {
       codeFont: CODE_FONT_OPTIONS.some((o) => o.id === parsed.codeFont)
         ? parsed.codeFont
         : DEFAULT_APPEARANCE_PREFS.codeFont,
-      codeSizePx: parsed.codeSizePx === 12 || parsed.codeSizePx === 14 ? parsed.codeSizePx : 13,
+      codeSizePx:
+        parsed.codeSizePx === 12 || parsed.codeSizePx === 13 || parsed.codeSizePx === 15
+          ? parsed.codeSizePx
+          : 14,
       showLineNumbers:
         typeof parsed.showLineNumbers === 'boolean' ? parsed.showLineNumbers : true,
       linkColor: LINK_COLOR_OPTIONS.some((o) => o.id === parsed.linkColor)

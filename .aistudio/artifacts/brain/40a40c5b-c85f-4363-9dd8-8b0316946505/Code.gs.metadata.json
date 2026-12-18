@@ -1,0 +1,5 @@
+{
+  "summary": "Updated Google Apps Script backend supporting optional subscriber Passcode or auto-generated TJ-XXXX-XXXX Comment Token, email+passcode/token verification, and self-service passcode/token reset (Google Sheets permission only, zero MailApp required).",
+  "updatedAt": "2026-12-17T17:10:00.736149294Z",
+  "userFacing": true
+}

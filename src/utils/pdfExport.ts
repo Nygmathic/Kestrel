@@ -431,20 +431,39 @@ export async function downloadArticlePdf(
       }
 
       case 'list': {
-        block.items.forEach((item, idx) => {
-          ensureSpace(18);
-          if (block.ordered) {
-            doc.setFont('courier', 'bold');
-            doc.setFontSize(9.5);
-            doc.setTextColor(0, 113, 227);
-            doc.text(`${idx + 1}.`, marginX + 4, y);
-          } else {
-            doc.setFillColor(0, 113, 227);
-            doc.circle(marginX + 7, y - 3.2, 1.7, 'F');
-          }
-          renderRichText(item, marginX + 20, maxWidth - 20, 10, 15, [58, 60, 66]);
-          y += 3.5;
-        });
+        const renderPdfList = (list: typeof block, depth: number) => {
+          const startNum = list.ordered && list.start && list.start > 0 ? list.start : 1;
+          const indentOffset = depth * 18;
+          list.items.forEach((item, idx) => {
+            ensureSpace(18);
+            if (list.ordered) {
+              doc.setFont('courier', 'bold');
+              doc.setFontSize(9.5);
+              doc.setTextColor(0, 113, 227);
+              doc.text(`${startNum + idx}.`, marginX + 4 + indentOffset, y);
+            } else {
+              doc.setFillColor(0, 113, 227);
+              if (depth === 0) {
+                doc.circle(marginX + 7 + indentOffset, y - 3.2, 1.7, 'F');
+              } else {
+                doc.circle(marginX + 7 + indentOffset, y - 3.2, 1.5, 'S');
+              }
+            }
+            renderRichText(
+              item.text,
+              marginX + 20 + indentOffset,
+              maxWidth - 20 - indentOffset,
+              10,
+              15,
+              [58, 60, 66]
+            );
+            y += 3.5;
+            if (item.children && item.children.length > 0) {
+              item.children.forEach((child) => renderPdfList(child, depth + 1));
+            }
+          });
+        };
+        renderPdfList(block, 0);
         y += 6;
         break;
       }

@@ -1,27 +1,27 @@
 ---
 title: "Privacy Policy"
 date: 2026-12-01T08:00:00Z
-summary: "techjournal is an independent publication engineered with zero behavioral tracking. Your reading preferences and bookmarked reading list remain strictly inside your own browser."
+summary: "Veridus Media, the publisher of techjournal, takes the privacy of readers and others seriously and is committed to the proper use of information."
 ---
 
-## 1. Information We Do Not Collect
+techjournal is published by Veridus Media. Veridus Media takes the privacy of our readers and others seriously, and we are committed to collecting, handling, and using information only for proper and legitimate purposes.
 
-techjournal does not require user accounts, newsletter sign-in walls, or tracking pixels to read any field guide or download any PDF. We do not deploy third-party ad networks, cross-site fingerprinting scripts, or behavioral analytics beacons.
+## What We Collect
 
-## 2. Browser-Local Storage
+You don't need an account to read techjournal. We do not sell your information, and we do not use it to track you across other websites or to build profiles of our readers.
 
-To preserve your comfort settings without a remote account server, techjournal uses standard browser storage solely on your device for:
+Your display preferences and saved reading list are kept on your own device. They are not sent to us, and you can remove them at any time by clearing your site data.
 
-- **Theme preference** (light mineral mode or obsidian dark mode).
-- **Bookmarked Reading List** (the list of guides you save to read later stays strictly local to your browser).
-- **Display preferences** if adjusted in reader settings.
+Like most websites, techjournal may temporarily process basic technical information when you visit, such as your IP address and the pages you request. We use it only for security, reliability, and troubleshooting.
 
-None of these entries leave your browser or transmit to external servers. Clearing site data in your browser removes them immediately.
+## Links to Other Websites
 
-## 3. External Links & Independence
+Our articles may link to websites we don't control. We are not responsible for their privacy practices, so please review their policies.
 
-techjournal operates as an independent publication and does not embed third-party ad networks or cross-site tracking scripts. When visiting external websites referenced in articles, please review their respective privacy policies.
+## Contact Us
 
-## 4. Server Access Logs & Contact
+Questions about this policy? Email [info@techjournal.dev](mailto:info@techjournal.dev), or [editorial@techjournal.dev](mailto:editorial@techjournal.dev) for editorial matters.
 
-When techjournal is served over HTTPS, standard web server infrastructure may temporarily process request IP addresses and user-agent headers strictly for transport security and uptime diagnostics. For general communication and privacy inquiries, write to [info@techjournal.com](mailto:info@techjournal.com) (or [editorial@techjournal.dev](mailto:editorial@techjournal.dev) for editorial matters).
+## Changes to This Policy
+
+If we change how we handle information, we will update this page and its date.

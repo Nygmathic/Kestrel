@@ -1,19 +1,22 @@
 import { Post } from '../types/blog';
 
 export const AUTHOR_PROFILE = {
-  name: 'techjournal',
+  name: 'Lex Leader',
   publisher: 'techjournal',
-  role: 'Engineering Systems, Practical AI Reliability & Hardware Field Guides',
+  role: 'Main Writer & Systems Geek',
+  tagline: 'Lifelong Computer Guy · Linux, Silicon & Local AI Bench',
   location: 'London · New York · Engineering Desk',
   email: 'editorial@techjournal.dev',
-  communicationEmail: 'info@techjournal.com',
+  communicationEmail: 'info@techjournal.dev',
   github: 'github.com/techjournal-dev/techjournal',
-  portrait: '/images/post_homelab_mini_rack_1795792145767.jpg',
-  bio: 'techjournal is an independent technology and systems engineering publication focused on practical problem-solving in the AI era.',
+  deskRig: 'Pop!_OS 26.04 LTS · Custom SFF Workstation · 10GbE Homelab',
+  bio: 'Lex Leader is the main writer on techjournal—a longtime computer guy and systems geek who loves tinkering with Linux, testing hardware at his desk, and sharing fixes that actually work.',
+  longBio:
+    'Lex Leader is the main writer here at techjournal—a longtime computer guy who has loved taking apart PCs, tinkering with Linux, and figuring out what makes them tick since his first beige tower. He loves digging into Linux tips, hardware teardowns, privacy tweaks, and local AI setups right from his own desk, testing everything himself before he shares it so you know it actually works.',
 };
 
 export const HUGO_YAML_CONFIG = `baseURL: "https://techjournal.dev/"
-languageCode: "en-us"
+locale: "en-us"
 title: "techjournal"
 buildFuture: true
 enableRobotsTXT: true
@@ -28,8 +31,8 @@ taxonomies:
   series: "series"
 
 imaging:
-  resampleFilter: "CatmullRom"
-  anchor: "Smart"
+  resampleFilter: "Linear"
+  anchor: "Center"
   jpeg:
     quality: 78
   webp:
@@ -59,9 +62,10 @@ outputs:
     - "RSS"
 
 params:
-  author: "techjournal Editorial Desk"
+  author: "Lex Leader"
+  authorRole: "Main Writer & Systems Geek"
   publisher: "techjournal"
-  contactEmail: "info@techjournal.com"
+  contactEmail: "info@techjournal.dev"
   tagline: "Independent Technical Publication"
   description: "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
   codeCopyButtons: true

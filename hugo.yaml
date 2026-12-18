@@ -1,5 +1,5 @@
 baseURL: "https://techjournal.dev/"
-languageCode: "en-us"
+locale: "en-us"
 title: "techjournal"
 buildFuture: true
 enableRobotsTXT: true
@@ -14,8 +14,8 @@ taxonomies:
   series: "series"
 
 imaging:
-  resampleFilter: "CatmullRom"
-  anchor: "Smart"
+  resampleFilter: "Linear"
+  anchor: "Center"
   jpeg:
     quality: 78
   webp:
@@ -45,9 +45,10 @@ outputs:
     - "RSS"
 
 params:
-  author: "techjournal Editorial Desk"
+  author: "Lex Leader"
+  authorRole: "Main Writer & Systems Geek"
   publisher: "techjournal"
-  contactEmail: "info@techjournal.com"
+  contactEmail: "info@techjournal.dev"
   tagline: "Independent Technical Publication"
   description: "Deep-dive engineering guides, local AI architecture, security hardening, Linux isolation, and silicon benchmarks from techjournal."
   codeCopyButtons: true

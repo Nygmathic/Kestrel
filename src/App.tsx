@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { NewsletterSection } from './components/NewsletterSection';
 import { INITIAL_POSTS } from './data/posts';
 import { Post, RouteView, TopicFilter } from './types/blog';
 import { applyAppearanceCssVars, loadAppearancePrefs } from './utils/appearance';
@@ -14,6 +13,9 @@ const BookmarksView = lazy(() => import('./components/BookmarksView').then((m) =
 const ComposerView = lazy(() => import('./components/ComposerView').then((m) => ({ default: m.ComposerView })));
 const LabGearView = lazy(() => import('./components/LabGearView').then((m) => ({ default: m.LabGearView })));
 const LegalView = lazy(() => import('./components/LegalView').then((m) => ({ default: m.LegalView })));
+const NewsletterSection = lazy(() =>
+  import('./components/NewsletterSection').then((m) => ({ default: m.NewsletterSection }))
+);
 const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
 const SeriesView = lazy(() => import('./components/SeriesView').then((m) => ({ default: m.SeriesView })));
 const SiteConfigModal = lazy(() => import('./components/SiteConfigModal').then((m) => ({ default: m.SiteConfigModal })));
@@ -212,6 +214,7 @@ export default function App() {
         }
       }
       setRoute(next);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -247,7 +250,7 @@ export default function App() {
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const openSubscribeModal = () => {
@@ -323,143 +326,188 @@ export default function App() {
         />
       )}
 
-      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
-        {route.type === 'home' && (
-          <HomeView
-            posts={publishedPosts}
-            selectedTopic={selectedTopic}
-            bookmarkedSlugs={bookmarkedSlugs}
-            onToggleBookmark={handleToggleBookmark}
-            onResetTopic={() => setSelectedTopic('All')}
-            onOpenArticle={handleOpenArticle}
-            onSelectTopic={(topic) => setSelectedTopic(topic)}
-            onNavigate={navigate}
-            onJumpToNewsletter={openSubscribeModal}
-            newsletterSlot={
-              <NewsletterSection embedded sourceRouteLabel="#/" authorMode={authorMode} />
-            }
-          />
-        )}
-
-        {route.type === 'section' && (
-          <HomeView
-            posts={publishedPosts}
-            selectedTopic="All"
-            sectionOverride={route.section}
-            bookmarkedSlugs={bookmarkedSlugs}
-            onToggleBookmark={handleToggleBookmark}
-            onResetTopic={() => navigate({ type: 'home' })}
-            onOpenArticle={handleOpenArticle}
-            onSelectTopic={(topic) => {
-              setSelectedTopic(topic);
-              navigate({ type: 'home' });
-            }}
-            onNavigate={navigate}
-          />
-        )}
-
-        <Suspense fallback={<div className="py-16 text-center text-xs font-mono text-[#5C5E66] dark:text-[#93A6C6]">Loading...</div>}>
-          {route.type === 'bookmarks' && (
-            <BookmarksView
-              posts={publishedPosts}
-              bookmarkedSlugs={bookmarkedSlugs}
-              onToggleBookmark={handleToggleBookmark}
-              onClearBookmarks={() => setBookmarkedSlugs([])}
-              onOpenArticle={handleOpenArticle}
-              onBrowseAll={() => navigate({ type: 'home' })}
-            />
+      {route.type === 'home' || route.type === 'section' ? (
+        <>
+          <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+            <div key={routeToHash(route)} className="kestrel-page-enter">
+              {route.type === 'home' ? (
+                <HomeView
+                  posts={publishedPosts}
+                  selectedTopic={selectedTopic}
+                  bookmarkedSlugs={bookmarkedSlugs}
+                  onToggleBookmark={handleToggleBookmark}
+                  onResetTopic={() => setSelectedTopic('All')}
+                  onOpenArticle={handleOpenArticle}
+                  onSelectTopic={(topic) => setSelectedTopic(topic)}
+                  onNavigate={navigate}
+                  onJumpToNewsletter={openSubscribeModal}
+                  newsletterSlot={
+                    <Suspense
+                      fallback={
+                        <div
+                          aria-hidden="true"
+                          className="min-h-[260px] rounded-xl border border-[#0052FF]/20 border-t-[3px] border-t-[#0052FF]/40 bg-[#F2F5FC] dark:bg-[#0C1930] animate-pulse"
+                        />
+                      }
+                    >
+                      <NewsletterSection embedded sourceRouteLabel="#/" authorMode={authorMode} />
+                    </Suspense>
+                  }
+                />
+              ) : (
+                <HomeView
+                  posts={publishedPosts}
+                  selectedTopic="All"
+                  sectionOverride={route.section}
+                  bookmarkedSlugs={bookmarkedSlugs}
+                  onToggleBookmark={handleToggleBookmark}
+                  onResetTopic={() => navigate({ type: 'home' })}
+                  onOpenArticle={handleOpenArticle}
+                  onSelectTopic={(topic) => {
+                    setSelectedTopic(topic);
+                    navigate({ type: 'home' });
+                  }}
+                  onNavigate={navigate}
+                />
+              )}
+            </div>
+          </main>
+          {route.type === 'section' && (
+            <Suspense fallback={null}>
+              <NewsletterSection sourceRouteLabel={routeToHash(route)} authorMode={authorMode} />
+            </Suspense>
           )}
-
-          {route.type === 'article' &&
-            (activeArticle ? (
-              <ArticleView
-                post={activeArticle}
-                allPosts={publishedPosts}
-                focusMode={focusMode}
-                authorMode={authorMode}
-                isBookmarked={bookmarkedSlugs.includes(activeArticle.slug)}
-                onToggleBookmark={handleToggleBookmark}
-                onToggleFocusMode={() => setFocusMode((f) => !f)}
-                onBack={() => navigate({ type: 'home' })}
-                onOpenArticle={handleOpenArticle}
-                onOpenBench={() => navigate({ type: 'lab-gear' })}
-                onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
-                onDeletePost={handleDeleteCustomPost}
-                onJumpToNewsletter={openSubscribeModal}
-              />
-            ) : (
-              <div className="py-24 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
-                <h1 className="font-display text-2xl font-semibold mb-2 text-[#0A0A0C] dark:text-[#F5F5F7]">
-                  Study not found
-                </h1>
-                <p className="text-sm text-[#5C5E66] dark:text-[#8E9099] mb-6">
-                  No published study exists at that address.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate({ type: 'home' })}
-                  className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
-                >
-                  Return to Index
-                </button>
+        </>
+      ) : (
+        <Suspense
+          fallback={
+            <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+              <div
+                aria-busy="true"
+                aria-label="Loading page content"
+                className="min-h-[68vh] space-y-8 animate-pulse"
+              >
+                <div className="space-y-4 max-w-3xl pb-8 border-b border-black/[0.08] dark:border-white/[0.10]">
+                  <div className="h-3 w-36 rounded bg-black/[0.08] dark:bg-white/[0.10]" />
+                  <div className="h-10 sm:h-12 w-full rounded-lg bg-black/[0.08] dark:bg-white/[0.10]" />
+                  <div className="h-10 sm:h-12 w-3/4 rounded-lg bg-black/[0.07] dark:bg-white/[0.09]" />
+                  <div className="h-5 w-5/6 rounded bg-black/[0.06] dark:bg-white/[0.08] mt-2" />
+                </div>
+                <div className="aspect-[16/9] max-w-4xl rounded-lg bg-black/[0.06] dark:bg-white/[0.08]" />
+                <div className="space-y-3 max-w-2xl">
+                  <div className="h-4 w-full rounded bg-black/[0.06] dark:bg-white/[0.08]" />
+                  <div className="h-4 w-11/12 rounded bg-black/[0.06] dark:bg-white/[0.08]" />
+                  <div className="h-4 w-4/5 rounded bg-black/[0.06] dark:bg-white/[0.08]" />
+                </div>
               </div>
-            ))}
+            </main>
+          }
+        >
+          <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+            <div key={routeToHash(route)} className="kestrel-page-enter">
+              {route.type === 'bookmarks' && (
+                <BookmarksView
+                  posts={publishedPosts}
+                  bookmarkedSlugs={bookmarkedSlugs}
+                  onToggleBookmark={handleToggleBookmark}
+                  onClearBookmarks={() => setBookmarkedSlugs([])}
+                  onOpenArticle={handleOpenArticle}
+                  onBrowseAll={() => navigate({ type: 'home' })}
+                />
+              )}
 
-          {route.type === 'series' && (
-            <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
-          )}
+              {route.type === 'article' &&
+                (activeArticle ? (
+                  <ArticleView
+                    post={activeArticle}
+                    allPosts={publishedPosts}
+                    focusMode={focusMode}
+                    authorMode={authorMode}
+                    isBookmarked={bookmarkedSlugs.includes(activeArticle.slug)}
+                    onToggleBookmark={handleToggleBookmark}
+                    onToggleFocusMode={() => setFocusMode((f) => !f)}
+                    onBack={() => navigate({ type: 'home' })}
+                    onOpenArticle={handleOpenArticle}
+                    onOpenBench={() => navigate({ type: 'lab-gear' })}
+                    onEditPost={(slug) => navigate({ type: 'compose', editSlug: slug })}
+                    onDeletePost={handleDeleteCustomPost}
+                    onJumpToNewsletter={openSubscribeModal}
+                  />
+                ) : (
+                  <div className="py-24 text-center rounded-2xl border border-black/[0.12] dark:border-white/[0.16] bg-[#F4F4F6] dark:bg-[#0D1B33]">
+                    <h1 className="font-display text-2xl font-semibold mb-2 text-[#0A0A0C] dark:text-[#F5F5F7]">
+                      Study not found
+                    </h1>
+                    <p className="text-sm text-[#5C5E66] dark:text-[#8E9099] mb-6">
+                      No published study exists at that address.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ type: 'home' })}
+                      className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#0052FF] hover:bg-[#0041CC] text-white dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] dark:text-white transition-colors cursor-pointer"
+                    >
+                      Return to Index
+                    </button>
+                  </div>
+                ))}
 
-          {route.type === 'lab-gear' && (
-            <LabGearView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
-          )}
+              {route.type === 'series' && (
+                <SeriesView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+              )}
 
-          {route.type === 'archive' && (
-            <ArchiveView
-              posts={allPosts}
-              bookmarkedSlugs={bookmarkedSlugs}
-              onToggleBookmark={handleToggleBookmark}
-              onOpenArticle={handleOpenArticle}
-              onEditDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
-            />
-          )}
+              {route.type === 'lab-gear' && (
+                <LabGearView posts={publishedPosts} onOpenArticle={handleOpenArticle} />
+              )}
 
-          {route.type === 'about' && <AboutView />}
+              {route.type === 'archive' && (
+                <ArchiveView
+                  posts={allPosts}
+                  bookmarkedSlugs={bookmarkedSlugs}
+                  onToggleBookmark={handleToggleBookmark}
+                  onOpenArticle={handleOpenArticle}
+                  onEditDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+                />
+              )}
 
-          {route.type === 'privacy' && (
-            <LegalView mode="privacy" onSwitchMode={(m) => navigate({ type: m })} />
-          )}
+              {route.type === 'about' && <AboutView />}
 
-          {route.type === 'terms' && (
-            <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
-          )}
+              {route.type === 'privacy' && (
+                <LegalView mode="privacy" onSwitchMode={(m) => navigate({ type: m })} />
+              )}
 
-          {route.type === 'sitemap' && (
-            <SitemapView
-              posts={publishedPosts}
-              onNavigate={navigate}
-              onOpenArticle={handleOpenArticle}
-            />
-          )}
+              {route.type === 'terms' && (
+                <LegalView mode="terms" onSwitchMode={(m) => navigate({ type: m })} />
+              )}
 
-          {route.type === 'compose' && (
-            <ComposerView
-              existingPost={editingPost}
-              drafts={draftPosts}
-              allPosts={allPosts}
-              onSelectDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
-              onSave={handleSaveCustomPost}
-              onCancel={() =>
-                editingPost && !editingPost.draft
-                  ? navigate({ type: 'article', slug: editingPost.slug })
-                  : navigate({ type: 'home' })
-              }
-            />
+              {route.type === 'sitemap' && (
+                <SitemapView
+                  posts={publishedPosts}
+                  onNavigate={navigate}
+                  onOpenArticle={handleOpenArticle}
+                />
+              )}
+
+              {route.type === 'compose' && (
+                <ComposerView
+                  existingPost={editingPost}
+                  drafts={draftPosts}
+                  allPosts={allPosts}
+                  onSelectDraft={(slug) => navigate({ type: 'compose', editSlug: slug })}
+                  onSave={handleSaveCustomPost}
+                  onCancel={() =>
+                    editingPost && !editingPost.draft
+                      ? navigate({ type: 'article', slug: editingPost.slug })
+                      : navigate({ type: 'home' })
+                  }
+                />
+              )}
+            </div>
+          </main>
+
+          {!isFocusReading && route.type !== 'compose' && (
+            <NewsletterSection sourceRouteLabel={routeToHash(route)} authorMode={authorMode} />
           )}
         </Suspense>
-      </main>
-
-      {!isFocusReading && route.type !== 'home' && route.type !== 'compose' && (
-        <NewsletterSection sourceRouteLabel={routeToHash(route)} authorMode={authorMode} />
       )}
 
       {!isFocusReading && (

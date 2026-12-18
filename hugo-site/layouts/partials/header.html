@@ -13,15 +13,15 @@
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
-      <a href="{{ "/" | relURL }}" class="{{ if $isLatest }}is-active{{ end }}">Latest</a>
-      <button type="button" id="tj-topics-btn" class="nav-drop-btn {{ if $isTopics }}is-active{{ end }}" aria-expanded="false" aria-controls="tj-topics-curtain">
+      <a href="{{ "/" | relURL }}" class="nav-latest {{ if $isLatest }}is-active{{ end }}">Latest</a>
+      <button type="button" id="tj-topics-btn" class="nav-drop-btn nav-topics {{ if $isTopics }}is-active{{ end }}" aria-expanded="false" aria-controls="tj-topics-curtain">
         <span>Topics</span>
         <svg id="tj-topics-chevron" class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
       </button>
-      <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
-      <a href="{{ "/posts/" | relURL }}" class="{{ if $isArchive }}is-active{{ end }}">Archive</a>
-      <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if $isAI }}is-active{{ end }}">AI Systems</a>
-      <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if $isEng }}is-active{{ end }}">Engineering</a>
+      <a href="{{ "/series/" | relURL }}" class="nav-series {{ if $isSeries }}is-active{{ end }}">Series</a>
+      <a href="{{ "/posts/" | relURL }}" class="nav-archive {{ if $isArchive }}is-active{{ end }}">Archive</a>
+      <a href="{{ "/categories/ai-systems/" | relURL }}" class="nav-ai {{ if $isAI }}is-active{{ end }}">AI Systems</a>
+      <a href="{{ "/categories/engineering/" | relURL }}" class="nav-engineering {{ if $isEng }}is-active{{ end }}">Engineering</a>
     </nav>
 
     <div class="header-actions">
@@ -52,36 +52,36 @@
   <div id="tj-topics-curtain" class="topics-curtain" hidden>
     <div class="container curtain-inner">
       <div class="curtain-grid">
-        <a href="{{ "/categories/ai-systems/" | relURL }}" class="curtain-item {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">
+        <a href="{{ "/categories/ai-systems/" | relURL }}" class="curtain-item desk-ai-systems {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>AI Systems</span><span aria-hidden="true">&nearr;</span></div>
           <p>Local inference math, quantization limits, and production reliability.</p>
         </a>
-        <a href="{{ "/categories/engineering/" | relURL }}" class="curtain-item {{ if in $rel "/categories/engineering" }}is-active{{ end }}">
+        <a href="{{ "/categories/engineering/" | relURL }}" class="curtain-item desk-engineering {{ if in $rel "/categories/engineering" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>Engineering</span><span aria-hidden="true">&nearr;</span></div>
           <p>Deterministic verification gates, observability, and local-first code.</p>
         </a>
-        <a href="{{ "/categories/linux/" | relURL }}" class="curtain-item {{ if in $rel "/categories/linux" }}is-active{{ end }}">
+        <a href="{{ "/categories/linux/" | relURL }}" class="curtain-item desk-linux {{ if in $rel "/categories/linux" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>Linux</span><span aria-hidden="true">&nearr;</span></div>
           <p>Kernel namespaces, sandboxing, Wayland compositors, and workstation craft.</p>
         </a>
-        <a href="{{ "/categories/silicon/" | relURL }}" class="curtain-item {{ if in $rel "/categories/silicon" }}is-active{{ end }}">
+        <a href="{{ "/categories/silicon/" | relURL }}" class="curtain-item desk-silicon {{ if in $rel "/categories/silicon" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>Silicon</span><span aria-hidden="true">&nearr;</span></div>
           <p>Memory bandwidth physics, prefill bottlenecks, and workstation sizing.</p>
         </a>
-        <a href="{{ "/categories/security/" | relURL }}" class="curtain-item {{ if in $rel "/categories/security" }}is-active{{ end }}">
+        <a href="{{ "/categories/security/" | relURL }}" class="curtain-item desk-security {{ if in $rel "/categories/security" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>Security</span><span aria-hidden="true">&nearr;</span></div>
           <p>Cryptographic provenance, passkey identity, and phishing defense.</p>
         </a>
-        <a href="{{ "/categories/workflows/" | relURL }}" class="curtain-item {{ if in $rel "/categories/workflows" }}is-active{{ end }}">
+        <a href="{{ "/categories/workflows/" | relURL }}" class="curtain-item desk-workflows {{ if in $rel "/categories/workflows" }}is-active{{ end }}">
           <div class="curtain-item-head"><span>Workflows</span><span aria-hidden="true">&nearr;</span></div>
           <p>Durable local-first knowledge tools designed for human judgment.</p>
         </a>
       </div>
       <div class="curtain-foot">
         <div class="curtain-foot-links">
-          <a href="{{ "/posts/" | relURL }}">Full Archive &rarr;</a>
-          <a href="{{ "/sitemap/" | relURL }}">Publication Sitemap &rarr;</a>
-          <a href="{{ "/bookmarks/" | relURL }}">Saved Reading List &rarr;</a>
+          <a href="{{ "/posts/" | relURL }}" class="foot-amber">Full Archive &rarr;</a>
+          <a href="{{ "/sitemap/" | relURL }}" class="foot-sky">Publication Sitemap &rarr;</a>
+          <a href="{{ "/bookmarks/" | relURL }}" class="foot-emerald">Saved Reading List &rarr;</a>
         </div>
         <span>ESC to dismiss</span>
       </div>
@@ -91,22 +91,22 @@
   <div id="tj-mobile-drawer" class="mobile-drawer" hidden>
     <div class="container mobile-drawer-inner">
       <nav class="mobile-primary-links" aria-label="Mobile navigation">
-        <a href="{{ "/" | relURL }}" class="{{ if $isLatest }}is-active{{ end }}">Latest</a>
-        <a href="{{ "/posts/" | relURL }}" class="{{ if $isArchive }}is-active{{ end }}">Archive</a>
-        <a href="{{ "/series/" | relURL }}" class="{{ if $isSeries }}is-active{{ end }}">Series</a>
-        <a href="{{ "/bookmarks/" | relURL }}" class="{{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
-        <a href="{{ "/sitemap/" | relURL }}" class="{{ if $isSitemap }}is-active{{ end }}">Sitemap</a>
-        <a href="{{ "/about/" | relURL }}" class="{{ if in $rel "/about" }}is-active{{ end }}">About</a>
+        <a href="{{ "/" | relURL }}" class="m-latest {{ if $isLatest }}is-active{{ end }}">Latest</a>
+        <a href="{{ "/posts/" | relURL }}" class="m-archive {{ if $isArchive }}is-active{{ end }}">Archive</a>
+        <a href="{{ "/series/" | relURL }}" class="m-series {{ if $isSeries }}is-active{{ end }}">Series</a>
+        <a href="{{ "/bookmarks/" | relURL }}" class="m-bookmarks {{ if in $rel "/bookmarks" }}is-active{{ end }}">Reading List</a>
+        <a href="{{ "/sitemap/" | relURL }}" class="m-sitemap {{ if $isSitemap }}is-active{{ end }}">Sitemap</a>
+        <a href="{{ "/about/" | relURL }}" class="m-about {{ if in $rel "/about" }}is-active{{ end }}">About</a>
       </nav>
       <div class="mobile-desks">
         <div class="mobile-desks-label">Editorial Desks</div>
         <div class="mobile-desks-grid">
-          <a href="{{ "/categories/ai-systems/" | relURL }}" class="{{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">AI Systems</a>
-          <a href="{{ "/categories/engineering/" | relURL }}" class="{{ if in $rel "/categories/engineering" }}is-active{{ end }}">Engineering</a>
-          <a href="{{ "/categories/linux/" | relURL }}" class="{{ if in $rel "/categories/linux" }}is-active{{ end }}">Linux</a>
-          <a href="{{ "/categories/silicon/" | relURL }}" class="{{ if in $rel "/categories/silicon" }}is-active{{ end }}">Silicon</a>
-          <a href="{{ "/categories/security/" | relURL }}" class="{{ if in $rel "/categories/security" }}is-active{{ end }}">Security</a>
-          <a href="{{ "/categories/workflows/" | relURL }}" class="{{ if in $rel "/categories/workflows" }}is-active{{ end }}">Workflows</a>
+          <a href="{{ "/categories/ai-systems/" | relURL }}" class="desk-ai-systems {{ if in $rel "/categories/ai-systems" }}is-active{{ end }}">AI Systems</a>
+          <a href="{{ "/categories/engineering/" | relURL }}" class="desk-engineering {{ if in $rel "/categories/engineering" }}is-active{{ end }}">Engineering</a>
+          <a href="{{ "/categories/linux/" | relURL }}" class="desk-linux {{ if in $rel "/categories/linux" }}is-active{{ end }}">Linux</a>
+          <a href="{{ "/categories/silicon/" | relURL }}" class="desk-silicon {{ if in $rel "/categories/silicon" }}is-active{{ end }}">Silicon</a>
+          <a href="{{ "/categories/security/" | relURL }}" class="desk-security {{ if in $rel "/categories/security" }}is-active{{ end }}">Security</a>
+          <a href="{{ "/categories/workflows/" | relURL }}" class="desk-workflows {{ if in $rel "/categories/workflows" }}is-active{{ end }}">Workflows</a>
         </div>
       </div>
       <button type="button" class="mobile-subscribe-btn" onclick="window.tjScrollToNewsletter && window.tjScrollToNewsletter()">

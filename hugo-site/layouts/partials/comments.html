@@ -11,100 +11,73 @@
 
   <div class="comments-gate-card">
     <div id="tj-comments-upgrade-note" class="comments-upgrade-note" hidden>
-      <strong>Apps Script update needed:</strong> Paste the updated zero-MailApp <code>google-apps-script/Code.gs</code> into Apps Script and deploy a <strong>New version</strong> to enable instant Member Passcode commenting, reactions, and account controls.
+      <strong>Apps Script update needed:</strong> Paste the updated <code>google-apps-script/Code.gs</code> into Apps Script and deploy a <strong>New version</strong> (Google Sheets permission only) to enable token-authenticated subscriber commenting.
     </div>
 
-    <!-- Unverified Subscriber Gate -->
+    <!-- Subscriber Token Gate -->
     <div id="tj-comments-auth-box">
       <div class="comments-gate-top">
         <span class="comments-kicker">Subscribers Only</span>
-        <span class="comments-subnote">Sign in with your subscribed email and Unlock Token (existing subscribers can enter a new 4+ character token to activate).</span>
+        <span class="comments-subnote">Comments are public to read. Unlock with your subscribed email &amp; passcode (or paste your <code>TJ-...</code> comment token).</span>
       </div>
 
       <form id="tj-member-login-form" class="comments-inline-form" novalidate>
         <div class="comments-field comments-field-grow">
-          <label for="tj-member-email">Subscribed Email</label>
-          <input id="tj-member-email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
+          <label for="tj-member-email">Subscribed Email (optional if pasting token)</label>
+          <input id="tj-member-email" type="email" placeholder="you@domain.com" autocomplete="email" />
         </div>
         <div class="comments-field comments-field-passcode">
-          <label for="tj-member-passcode">Unlock Token</label>
-          <input id="tj-member-passcode" type="text" required minlength="4" maxlength="64" placeholder="TJ-XXXX or custom" autocomplete="current-password" />
+          <label for="tj-member-passcode">Passcode / Comment Token</label>
+          <div class="tj-pwd-wrap">
+            <input id="tj-member-passcode" type="password" placeholder="Passcode or TJ-XXXX-XXXX" autocomplete="current-password" />
+            <button type="button" class="tj-pwd-toggle" aria-label="Show passcode" title="Show passcode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
         </div>
         <button type="submit" id="tj-member-login-btn" class="comments-primary-btn">
-          Unlock Commenting
+          Unlock with Passcode / Token
         </button>
       </form>
 
       <div class="comments-helper-row">
-        <span>Forgot token or new reader?</span>
+        <span>Forgot passcode or need a new token?</span>
         <div class="comments-account-actions">
-          <button type="button" id="tj-reset-open-btn" class="comments-link-btn">Reset Forgot Token</button>
-          <button type="button" id="tj-comments-scroll-sub" class="comments-link-btn">Subscribe to Field Dispatch</button>
+          <button type="button" id="tj-reset-toggle" class="comments-link-btn">Reset Passcode / Token</button>
+          <button type="button" id="tj-comments-scroll-sub" class="comments-link-btn">Subscribe to Newsletter</button>
         </div>
-      </div>
-
-      <!-- Forgot Token / Reset Comment Account -->
-      <div id="tj-reset-account-panel" class="comments-account-panel" hidden>
-        <div class="comments-account-panel-title">Reset Comment Account &amp; Unlock Token</div>
-        <p class="comments-account-panel-desc">Enter your subscribed email and pick a new 4+ character unlock token. Old sessions will be invalidated and you will be unlocked immediately.</p>
-        <form id="tj-reset-account-form" class="comments-inline-form" novalidate>
-          <div class="comments-field comments-field-grow">
-            <label for="tj-reset-email">Subscribed Email</label>
-            <input id="tj-reset-email" type="email" required placeholder="engineer@company.com" autocomplete="email" />
-          </div>
-          <div class="comments-field comments-field-passcode">
-            <label for="tj-reset-passcode">New Unlock Token</label>
-            <input id="tj-reset-passcode" type="text" required minlength="4" maxlength="64" placeholder="New 4+ char token" autocomplete="new-password" />
-          </div>
-          <button type="submit" id="tj-reset-submit-btn" class="comments-primary-btn">Reset &amp; Unlock</button>
-          <button type="button" id="tj-reset-cancel-btn" class="comments-link-btn">Cancel</button>
-        </form>
       </div>
     </div>
 
-    <!-- Verified Subscriber Composer -->
+    <!-- Subscriber Composer -->
     <div id="tj-comments-composer-box" hidden>
       <div class="comments-member-bar">
         <div class="comments-member-id">
           <span id="tj-member-avatar" class="comment-avatar" aria-hidden="true" style="width:28px;height:28px;font-size:0.68rem;">M</span>
-          <span class="comments-member-tag">Verified Member</span>
+          <span class="comments-member-tag">Subscriber Token</span>
           <span id="tj-member-identity">Subscriber</span>
-          <span id="tj-member-passcode-note" class="comments-passcode-note" hidden></span>
         </div>
         <div class="comments-account-actions">
-          <button type="button" id="tj-change-token-toggle" class="comments-link-btn">Change Token</button>
-          <button type="button" id="tj-remove-account-toggle" class="comments-link-btn is-danger">Remove Email</button>
+          <button type="button" id="tj-reset-signed-toggle" class="comments-link-btn">Reset Passcode / Token</button>
+          <button type="button" id="tj-remove-account-toggle" class="comments-link-btn is-danger">Remove Subscription</button>
           <button type="button" id="tj-member-signout-btn" class="comments-link-btn">Sign Out</button>
         </div>
       </div>
 
-      <!-- Change Unlock Token Drawer -->
-      <div id="tj-change-token-panel" class="comments-account-panel" hidden>
-        <div class="comments-account-panel-title">Change Comment Unlock Token</div>
-        <form id="tj-change-token-form" class="comments-inline-form" novalidate>
-          <div class="comments-field comments-field-grow">
-            <label for="tj-new-token-input">New Unlock Token (4+ characters)</label>
-            <input id="tj-new-token-input" type="text" required minlength="4" maxlength="64" placeholder="Enter new 4+ char token" autocomplete="new-password" />
-          </div>
-          <button type="submit" id="tj-change-token-submit" class="comments-primary-btn">Save New Token</button>
-          <button type="button" id="tj-change-token-cancel" class="comments-link-btn">Cancel</button>
-        </form>
-      </div>
-
-      <!-- Remove Email Account Confirmation -->
+      <!-- Remove Subscription Confirmation -->
       <div id="tj-remove-account-panel" class="comments-account-panel is-danger" hidden>
-        <div class="comments-account-panel-title">Remove Email Account</div>
-        <p class="comments-account-panel-desc">This permanently removes your email address from the Field Dispatch subscriber list and deletes your comment unlock credentials (existing published comments remain anonymized).</p>
-        <div class="comments-account-actions">
-          <button type="button" id="tj-remove-account-confirm" class="comments-danger-btn">Confirm Remove Email</button>
+        <div class="comments-account-panel-title">Remove Newsletter Subscription &amp; Comment Token</div>
+        <p class="comments-account-panel-desc">This removes your email from the Field Dispatch subscriber list and revokes your comment token (existing published comments remain anonymized).</p>
+        <form id="tj-remove-account-form" class="comments-account-actions" novalidate>
+          <button type="submit" id="tj-remove-account-confirm" class="comments-danger-btn">Confirm Remove</button>
           <button type="button" id="tj-remove-account-cancel" class="comments-link-btn">Cancel</button>
-        </div>
+        </form>
       </div>
 
       <form id="tj-comment-post-form" class="comments-compose-form" novalidate>
         <div class="comments-field">
-          <label for="tj-comment-author">Display Name</label>
-          <input id="tj-comment-author" type="text" maxlength="80" placeholder="Your name or handle" />
+          <label for="tj-comment-author">Display Name *</label>
+          <input id="tj-comment-author" type="text" required minlength="2" maxlength="80" placeholder="Your name or handle" />
         </div>
         <div class="comments-field">
           <label for="tj-comment-body">Technical Note or Comment</label>
@@ -119,10 +92,35 @@
       </form>
     </div>
 
+    <!-- Self-Service Reset Passcode / Token Panel -->
+    <div id="tj-reset-panel" class="comments-account-panel" hidden>
+      <div class="comments-account-panel-title">Reset Passcode / Comment Token</div>
+      <p class="comments-account-panel-desc">Verified newsletter subscribers can set a new passcode or leave it blank to generate a fresh <code>TJ-XXXX-XXXX</code> token. Old tokens are revoked immediately.</p>
+      <form id="tj-reset-form" class="comments-inline-form" novalidate>
+        <div class="comments-field comments-field-grow">
+          <label for="tj-reset-email">Subscribed Email *</label>
+          <input id="tj-reset-email" type="email" required placeholder="you@domain.com" autocomplete="email" />
+        </div>
+        <div class="comments-field comments-field-passcode">
+          <label for="tj-reset-passcode">New Passcode (Optional)</label>
+          <div class="tj-pwd-wrap">
+            <input id="tj-reset-passcode" type="password" minlength="4" maxlength="128" placeholder="Blank = generate token" autocomplete="new-password" />
+            <button type="button" class="tj-pwd-toggle" aria-label="Show new passcode" title="Show new passcode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+        <div class="comments-account-actions">
+          <button type="submit" id="tj-reset-submit-btn" class="comments-primary-btn">Reset &amp; Unlock</button>
+          <button type="button" id="tj-reset-cancel-btn" class="comments-link-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+
     <div id="tj-comments-feedback" class="comments-feedback" hidden></div>
     <div id="tj-comments-subscribe-cta" class="comments-sub-cta" hidden>
       <button type="button" id="tj-comments-go-sub" class="comments-secondary-btn">
-        Join Field Dispatch
+        Subscribe to Newsletter
       </button>
     </div>
   </div>
@@ -143,9 +141,37 @@
   var LAST_SUB_KEY = 'tj_last_subscribed_v1';
   var CLIENT_ID_KEY = 'tj_comment_client_id_v1';
   var MAX_COMMENT_WORDS = 300;
-  var CORE_EMOJIS = ['👍', '👎'];
   var EXTRA_EMOJIS = ['🔥', '💡', '👏', '🚀', '❤️', '🧠', '⚡'];
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var BLOCKED_DOMAINS = {
+    'example.com': 1, 'example.org': 1, 'example.net': 1, 'test.com': 1,
+    'mailinator.com': 1, 'guerrillamail.com': 1, 'guerrillamail.info': 1,
+    '10minutemail.com': 1, 'yopmail.com': 1, 'temp-mail.org': 1,
+    'tempmail.com': 1, 'tempmailo.com': 1, 'trashmail.com': 1,
+    'trashmail.net': 1, 'throwawaymail.com': 1, 'sharklasers.com': 1,
+    'getnada.com': 1, 'dispostable.com': 1, 'fakeinbox.com': 1, 'maildrop.cc': 1
+  };
+
+  function validateRealEmail(raw) {
+    var email = String(raw || '').trim().toLowerCase();
+    if (!email || !emailPattern.test(email) || email.length > 254) {
+      return 'Enter a valid email address (for example, name@domain.com).';
+    }
+    var parts = email.split('@');
+    var domain = parts[1] || '';
+    if (parts[0].length > 64 || domain.indexOf('.') === -1 || BLOCKED_DOMAINS[domain]) {
+      return 'Please use a real personal or work email address (temporary/example domains are not allowed).';
+    }
+    return '';
+  }
+
+  function validateDisplayName(raw) {
+    var clean = String(raw || '').replace(/[\r\n\t]+/g, ' ').trim();
+    if (clean.length < 2) return 'Enter your display name (at least 2 characters).';
+    if (clean.length > 80) return 'Display name must be 80 characters or fewer.';
+    if (/@/.test(clean)) return 'Display name cannot look like an email address.';
+    return '';
+  }
 
   function countWords(text) {
     var trimmed = String(text || '').trim();
@@ -173,33 +199,27 @@
   var loginForm = document.getElementById('tj-member-login-form');
   var postForm = document.getElementById('tj-comment-post-form');
   var memberEmailInput = document.getElementById('tj-member-email');
-  var memberPasscodeInput = document.getElementById('tj-member-passcode');
+  var memberPassInput = document.getElementById('tj-member-passcode');
   var loginBtn = document.getElementById('tj-member-login-btn');
-  var scrollSubBtn = document.getElementById('tj-comments-scroll-sub');
-  var goSubWrap = document.getElementById('tj-comments-subscribe-cta');
-  var goSubBtn = document.getElementById('tj-comments-go-sub');
-
-  var resetOpenBtn = document.getElementById('tj-reset-open-btn');
-  var resetPanel = document.getElementById('tj-reset-account-panel');
-  var resetForm = document.getElementById('tj-reset-account-form');
+  var resetToggleBtn = document.getElementById('tj-reset-toggle');
+  var resetSignedToggleBtn = document.getElementById('tj-reset-signed-toggle');
+  var resetPanel = document.getElementById('tj-reset-panel');
+  var resetForm = document.getElementById('tj-reset-form');
   var resetEmailInput = document.getElementById('tj-reset-email');
   var resetPassInput = document.getElementById('tj-reset-passcode');
   var resetSubmitBtn = document.getElementById('tj-reset-submit-btn');
   var resetCancelBtn = document.getElementById('tj-reset-cancel-btn');
+  var scrollSubBtn = document.getElementById('tj-comments-scroll-sub');
+  var goSubWrap = document.getElementById('tj-comments-subscribe-cta');
+  var goSubBtn = document.getElementById('tj-comments-go-sub');
 
   var memberAvatarEl = document.getElementById('tj-member-avatar');
   var memberIdEl = document.getElementById('tj-member-identity');
-  var passcodeNoteEl = document.getElementById('tj-member-passcode-note');
   var signOutBtn = document.getElementById('tj-member-signout-btn');
-  var changeTokenToggle = document.getElementById('tj-change-token-toggle');
-  var changeTokenPanel = document.getElementById('tj-change-token-panel');
-  var changeTokenForm = document.getElementById('tj-change-token-form');
-  var newTokenInput = document.getElementById('tj-new-token-input');
-  var changeTokenSubmit = document.getElementById('tj-change-token-submit');
-  var changeTokenCancel = document.getElementById('tj-change-token-cancel');
 
   var removeToggle = document.getElementById('tj-remove-account-toggle');
   var removePanel = document.getElementById('tj-remove-account-panel');
+  var removeForm = document.getElementById('tj-remove-account-form');
   var removeConfirmBtn = document.getElementById('tj-remove-account-confirm');
   var removeCancelBtn = document.getElementById('tj-remove-account-cancel');
 
@@ -233,11 +253,16 @@
   function saveSession(session) {
     try {
       if (!session) localStorage.removeItem(SESSION_KEY);
-      else localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.setItem(SESSION_KEY, JSON.stringify({
+        token: session.token,
+        name: session.name || '',
+        emailHint: session.emailHint || '',
+        expiresAt: session.expiresAt || ''
+      }));
     } catch (e) {}
   }
 
-  function setFeedback(isError, msg, showSubscribeShortcut) {
+  function setFeedback(isError, msg, showSubscribeShortcut, generatedToken) {
     if (!feedbackEl) return;
     if (!msg) {
       feedbackEl.hidden = true;
@@ -246,7 +271,42 @@
     }
     feedbackEl.className = 'comments-feedback ' + (isError ? 'is-error' : 'is-success');
     feedbackEl.setAttribute('role', isError ? 'alert' : 'status');
-    feedbackEl.textContent = msg;
+    feedbackEl.textContent = '';
+
+    var msgSpan = document.createElement('span');
+    msgSpan.textContent = msg;
+    feedbackEl.appendChild(msgSpan);
+
+    if (!isError && generatedToken) {
+      var box = document.createElement('div');
+      box.className = 'tj-token-box';
+      var lbl = document.createElement('span');
+      lbl.className = 'tj-token-label';
+      lbl.textContent = 'Save Your Comment Token';
+      var row = document.createElement('div');
+      row.className = 'tj-token-row';
+      var codeEl = document.createElement('code');
+      codeEl.className = 'tj-token-code';
+      codeEl.textContent = generatedToken;
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'tj-token-copy';
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(generatedToken).then(function () {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 2000);
+          }).catch(function () {});
+        }
+      });
+      row.appendChild(codeEl);
+      row.appendChild(copyBtn);
+      box.appendChild(lbl);
+      box.appendChild(row);
+      feedbackEl.appendChild(box);
+    }
+
     feedbackEl.hidden = false;
     if (goSubWrap) goSubWrap.hidden = !showSubscribeShortcut;
   }
@@ -269,13 +329,7 @@
   }
 
   var AVATAR_PALETTE = [
-    '#0052ff',
-    '#4338ca',
-    '#0f766e',
-    '#047857',
-    '#6d28d9',
-    '#1d4ed8',
-    '#334155'
+    '#0052ff', '#4338ca', '#0f766e', '#047857', '#6d28d9', '#1d4ed8', '#334155'
   ];
 
   function getAuthorInitials(name) {
@@ -301,7 +355,6 @@
     var session = loadSession();
     if (session) {
       if (authBox) authBox.hidden = true;
-      if (resetPanel) resetPanel.hidden = true;
       if (composerBox) composerBox.hidden = false;
       if (memberAvatarEl) {
         var avatarSeed = session.name || session.emailHint || 'Member';
@@ -311,21 +364,12 @@
       if (memberIdEl) {
         memberIdEl.textContent = (session.name ? session.name + ' ' : '') + (session.emailHint ? '(' + session.emailHint + ')' : '');
       }
-      if (passcodeNoteEl) {
-        if (session.memberCode) {
-          passcodeNoteEl.textContent = 'Token: ' + session.memberCode;
-          passcodeNoteEl.hidden = false;
-        } else {
-          passcodeNoteEl.hidden = true;
-        }
-      }
       if (authorInput && !authorInput.value && session.name) {
         authorInput.value = session.name;
       }
     } else {
       if (authBox) authBox.hidden = false;
       if (composerBox) composerBox.hidden = true;
-      if (changeTokenPanel) changeTokenPanel.hidden = true;
       if (removePanel) removePanel.hidden = true;
     }
   }
@@ -499,9 +543,11 @@
     var session = loadSession();
 
     if (!session || !session.token) {
+      var storedEmail = (memberEmailInput && memberEmailInput.value) || '';
+
       var unlockSub = document.createElement('p');
       unlockSub.className = 'comment-inline-unlock-sub';
-      unlockSub.textContent = 'Unlock with your subscribed email and Unlock Token to reply right here.';
+      unlockSub.textContent = 'Enter your subscribed email and passcode (or paste your comment token) to unlock and reply.';
       wrap.appendChild(unlockSub);
 
       var unlockForm = document.createElement('form');
@@ -511,27 +557,34 @@
       var emWrap = document.createElement('div');
       emWrap.className = 'comments-field comments-field-grow';
       var emLabel = document.createElement('label');
-      emLabel.textContent = 'Subscribed Email';
+      emLabel.textContent = 'Subscribed Email (optional if pasting token)';
       var emInput = document.createElement('input');
       emInput.type = 'email';
-      emInput.required = true;
-      emInput.placeholder = 'engineer@company.com';
-      emInput.value = (memberEmailInput && memberEmailInput.value) || '';
+      emInput.placeholder = 'you@domain.com';
+      emInput.value = storedEmail;
       emWrap.appendChild(emLabel);
       emWrap.appendChild(emInput);
 
       var passWrap = document.createElement('div');
       passWrap.className = 'comments-field comments-field-passcode';
       var passLabel = document.createElement('label');
-      passLabel.textContent = 'Unlock Token';
+      passLabel.textContent = 'Passcode / Token';
+      var pwdBox = document.createElement('div');
+      pwdBox.className = 'tj-pwd-wrap';
       var passInput = document.createElement('input');
-      passInput.type = 'text';
-      passInput.required = true;
-      passInput.minLength = 4;
-      passInput.maxLength = 64;
-      passInput.placeholder = 'TJ-XXXX or custom';
+      passInput.type = 'password';
+      passInput.placeholder = 'Passcode or TJ-...';
+      passInput.autocomplete = 'current-password';
+      var pwdToggle = document.createElement('button');
+      pwdToggle.type = 'button';
+      pwdToggle.className = 'tj-pwd-toggle';
+      pwdToggle.setAttribute('aria-label', 'Show passcode');
+      pwdToggle.setAttribute('title', 'Show passcode');
+      pwdToggle.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      pwdBox.appendChild(passInput);
+      pwdBox.appendChild(pwdToggle);
       passWrap.appendChild(passLabel);
-      passWrap.appendChild(passInput);
+      passWrap.appendChild(pwdBox);
 
       var unlockBtn = document.createElement('button');
       unlockBtn.type = 'submit';
@@ -545,46 +598,46 @@
 
       var unlockErrBox = document.createElement('div');
       unlockErrBox.className = 'comment-inline-feedback';
-      if (inlineReplyError) {
-        unlockErrBox.textContent = inlineReplyError;
-      } else {
-        unlockErrBox.hidden = true;
-      }
+      if (inlineReplyError) unlockErrBox.textContent = inlineReplyError;
+      else unlockErrBox.hidden = true;
       wrap.appendChild(unlockErrBox);
 
       unlockForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
         inlineReplyError = null;
+        unlockErrBox.hidden = true;
         var em = (emInput.value || '').trim().toLowerCase();
-        var pass = (passInput.value || '').trim();
-        if (!emailPattern.test(em)) {
-          unlockErrBox.textContent = 'Please enter your subscribed email address.';
+        var passVal = (passInput.value || '').trim();
+        if (em) {
+          var emErr = validateRealEmail(em);
+          if (emErr) {
+            unlockErrBox.textContent = emErr;
+            unlockErrBox.hidden = false;
+            focusNoScroll(emInput);
+            return;
+          }
+        } else if (!passVal) {
+          unlockErrBox.textContent = 'Enter your subscribed email and passcode (or paste your comment token).';
           unlockErrBox.hidden = false;
           focusNoScroll(emInput);
           return;
         }
-        if (pass.length < 4) {
-          unlockErrBox.textContent = 'Enter your 4+ character Unlock Token.';
-          unlockErrBox.hidden = false;
-          focusNoScroll(passInput);
-          return;
-        }
         unlockBtn.disabled = true;
-        unlockBtn.textContent = 'Checking...';
-        postAction({ action: 'member_login', email: em, passcode: pass })
+        unlockBtn.textContent = 'Unlocking...';
+        postAction({ action: 'request_token', email: em, passcode: passVal })
           .then(function (res) {
             if (!res || !res.ok || !res.token) {
-              unlockErrBox.textContent = (res && res.message) || 'Could not verify membership.';
+              unlockErrBox.textContent = (res && res.message) || 'Could not unlock commenting.';
               unlockErrBox.hidden = false;
               return;
             }
-            if (memberEmailInput) memberEmailInput.value = em;
+            if (em && memberEmailInput) memberEmailInput.value = em;
+            if (em && resetEmailInput && !resetEmailInput.value) resetEmailInput.value = em;
             saveSession({
               token: res.token,
               name: res.name || '',
-              emailHint: res.emailHint || em,
-              expiresAt: res.expiresAt || '',
-              memberCode: res.createdPasscode ? pass : ''
+              emailHint: res.emailHint || em || 'Subscriber',
+              expiresAt: res.expiresAt || ''
             });
             syncSessionUi();
             renderComments();
@@ -593,7 +646,7 @@
             focusNoScroll(nextTextarea);
           })
           .catch(function (err) {
-            unlockErrBox.textContent = (err && err.message) || 'Unable to verify membership right now.';
+            unlockErrBox.textContent = (err && err.message) || 'Unable to verify subscription right now.';
             unlockErrBox.hidden = false;
           })
           .finally(function () {
@@ -606,16 +659,37 @@
       helperLinks.className = 'comments-helper-row';
       helperLinks.style.marginTop = '2px';
       var helperHint = document.createElement('span');
-      helperHint.textContent = 'New reader or forgot token?';
+      helperHint.textContent = 'Forgot passcode or need an account?';
+      var actionsSpan = document.createElement('div');
+      actionsSpan.className = 'comments-account-actions';
+
+      var resetInlineBtn = document.createElement('button');
+      resetInlineBtn.type = 'button';
+      resetInlineBtn.className = 'comments-link-btn';
+      resetInlineBtn.textContent = 'Reset Passcode / Token';
+      resetInlineBtn.addEventListener('click', function () {
+        if (resetPanel) {
+          resetPanel.hidden = false;
+          if (resetEmailInput && emInput && emInput.value) {
+            resetEmailInput.value = emInput.value.trim().toLowerCase();
+          }
+          resetPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          focusNoScroll(resetEmailInput && !resetEmailInput.value ? resetEmailInput : resetPassInput);
+        }
+      });
+
       var subBtn = document.createElement('button');
       subBtn.type = 'button';
       subBtn.className = 'comments-link-btn';
-      subBtn.textContent = 'Subscribe to Field Dispatch';
+      subBtn.textContent = 'Subscribe to Newsletter';
       subBtn.addEventListener('click', function () {
         jumpToNewsletterWithPrefill(emInput && emInput.value ? emInput.value : '');
       });
+
+      actionsSpan.appendChild(resetInlineBtn);
+      actionsSpan.appendChild(subBtn);
       helperLinks.appendChild(helperHint);
-      helperLinks.appendChild(subBtn);
+      helperLinks.appendChild(actionsSpan);
       wrap.appendChild(helperLinks);
 
       return wrap;
@@ -629,8 +703,10 @@
     nameRow.className = 'comment-inline-name-row';
     var nameInput = document.createElement('input');
     nameInput.type = 'text';
+    nameInput.required = true;
+    nameInput.minLength = 2;
     nameInput.maxLength = 80;
-    nameInput.placeholder = 'Your display name';
+    nameInput.placeholder = 'Your display name *';
     nameInput.value = (authorInput && authorInput.value) || session.name || '';
     nameRow.appendChild(nameInput);
 
@@ -704,8 +780,15 @@
         renderComments();
         return;
       }
-      var body = (textarea.value || '').trim();
       var author = (nameInput.value || '').trim();
+      var nameErr = validateDisplayName(author);
+      if (nameErr) {
+        errBox.textContent = nameErr;
+        errBox.hidden = false;
+        focusNoScroll(nameInput);
+        return;
+      }
+      var body = (textarea.value || '').trim();
       if (body.length < 2) {
         errBox.textContent = 'Write a reply before submitting.';
         errBox.hidden = false;
@@ -732,7 +815,7 @@
       })
         .then(function (res) {
           if (!res || !res.ok) {
-            if (res && (res.code === 'UNAUTHORIZED' || res.code === 'NOT_SUBSCRIBED')) {
+            if (res && (res.code === 'UNAUTHORIZED' || res.code === 'NOT_SUBSCRIBED' || res.code === 'SUSPENDED')) {
               saveSession(null);
               syncSessionUi();
             }
@@ -875,14 +958,7 @@
       repliesWrap.className = depth < 3 ? 'comment-replies' : 'comment-replies-flat';
       kids.forEach(function (child) {
         repliesWrap.appendChild(
-          renderCommentNode(
-            child,
-            authorLabel,
-            '',
-            childrenMap,
-            byId,
-            depth + 1
-          )
+          renderCommentNode(child, authorLabel, '', childrenMap, byId, depth + 1)
         );
       });
       node.appendChild(repliesWrap);
@@ -908,7 +984,7 @@
     if (!commentsList.length) {
       var empty = document.createElement('p');
       empty.className = 'comments-empty';
-      empty.textContent = 'No member notes yet on this monograph. Subscribers can unlock commenting above.';
+      empty.textContent = 'No member notes yet on this monograph. Newsletter subscribers can unlock with their email above to start the discussion.';
       frag.appendChild(empty);
     } else {
       var byId = {};
@@ -993,65 +1069,74 @@
       e.preventDefault();
       setFeedback(false, '');
       var em = (memberEmailInput && memberEmailInput.value ? memberEmailInput.value : '').trim().toLowerCase();
-      var pass = (memberPasscodeInput && memberPasscodeInput.value ? memberPasscodeInput.value : '').trim();
+      var passVal = (memberPassInput && memberPassInput.value ? memberPassInput.value : '').trim();
 
-      if (!emailPattern.test(em)) {
-        setFeedback(true, 'Please enter your subscribed email address.');
+      if (em) {
+        var emErr = validateRealEmail(em);
+        if (emErr) {
+          setFeedback(true, emErr);
+          focusNoScroll(memberEmailInput);
+          return;
+        }
+      } else if (!passVal) {
+        setFeedback(true, 'Enter your subscribed email and passcode (or paste your comment token).');
         focusNoScroll(memberEmailInput);
-        return;
-      }
-      if (pass.length < 4) {
-        setFeedback(true, 'Enter your Unlock Token (or choose a new 4+ character token if this is your first comment).');
-        focusNoScroll(memberPasscodeInput);
         return;
       }
 
       if (loginBtn) {
         loginBtn.disabled = true;
-        loginBtn.textContent = 'Checking...';
+        loginBtn.textContent = 'Unlocking...';
       }
 
-      postAction({ action: 'member_login', email: em, passcode: pass })
+      postAction({ action: 'request_token', email: em, passcode: passVal })
         .then(function (res) {
           if (!res || !res.ok || !res.token) {
             var notSub = res && res.code === 'NOT_SUBSCRIBED';
-            setFeedback(true, (res && res.message) || 'Could not verify membership.', notSub);
+            setFeedback(true, (res && res.message) || 'Could not unlock commenting.', notSub);
+            if (res && (res.code === 'PASSCODE_REQUIRED' || res.code === 'INVALID_PASSCODE') && memberPassInput) {
+              focusNoScroll(memberPassInput);
+            }
             return;
           }
+          if (memberPassInput) memberPassInput.value = '';
+          if (em && resetEmailInput && !resetEmailInput.value) resetEmailInput.value = em;
           saveSession({
             token: res.token,
             name: res.name || '',
-            emailHint: res.emailHint || em,
-            expiresAt: res.expiresAt || '',
-            memberCode: res.createdPasscode ? pass : ''
+            emailHint: res.emailHint || em || 'Subscriber',
+            expiresAt: res.expiresAt || ''
           });
-          if (memberPasscodeInput) memberPasscodeInput.value = '';
           syncSessionUi();
           if (activeInlineReplyId) renderComments();
-          setFeedback(false, res.message || 'Membership verified. You can now post comments.');
+          setFeedback(false, res.message || 'Comment token unlocked! You can now post comments and replies.', false, res.generatedToken || '');
           if (!activeInlineReplyId && bodyInput) focusNoScroll(bodyInput);
         })
         .catch(function (err) {
-          setFeedback(true, err && err.message ? err.message : 'Unable to verify membership right now.');
+          setFeedback(true, err && err.message ? err.message : 'Unable to reach Google Apps Script right now.');
         })
         .finally(function () {
           if (loginBtn) {
             loginBtn.disabled = false;
-            loginBtn.textContent = 'Unlock Commenting';
+            loginBtn.textContent = 'Unlock with Passcode / Token';
           }
         });
     });
   }
 
-  if (resetOpenBtn && resetPanel) {
-    resetOpenBtn.addEventListener('click', function () {
-      var show = resetPanel.hidden;
-      resetPanel.hidden = !show;
-      if (show && resetEmailInput && !resetEmailInput.value && memberEmailInput && memberEmailInput.value) {
-        resetEmailInput.value = memberEmailInput.value;
+  function openResetPanel() {
+    if (!resetPanel) return;
+    resetPanel.hidden = !resetPanel.hidden;
+    if (!resetPanel.hidden) {
+      if (resetEmailInput && !resetEmailInput.value && memberEmailInput && memberEmailInput.value) {
+        resetEmailInput.value = memberEmailInput.value.trim().toLowerCase();
       }
-    });
+      if (removePanel) removePanel.hidden = true;
+      focusNoScroll(resetEmailInput && !resetEmailInput.value ? resetEmailInput : resetPassInput);
+    }
   }
+  if (resetToggleBtn) resetToggleBtn.addEventListener('click', openResetPanel);
+  if (resetSignedToggleBtn) resetSignedToggleBtn.addEventListener('click', openResetPanel);
   if (resetCancelBtn && resetPanel) {
     resetCancelBtn.addEventListener('click', function () {
       resetPanel.hidden = true;
@@ -1061,15 +1146,16 @@
     resetForm.addEventListener('submit', function (e) {
       e.preventDefault();
       setFeedback(false, '');
-      var rem = (resetEmailInput && resetEmailInput.value ? resetEmailInput.value : '').trim().toLowerCase();
-      var rpass = (resetPassInput && resetPassInput.value ? resetPassInput.value : '').trim();
-      if (!emailPattern.test(rem)) {
-        setFeedback(true, 'Enter your subscribed email address.');
+      var rEmail = ((resetEmailInput && resetEmailInput.value) || (memberEmailInput && memberEmailInput.value) || '').trim().toLowerCase();
+      var rEmailErr = validateRealEmail(rEmail);
+      if (rEmailErr) {
+        setFeedback(true, rEmailErr);
         focusNoScroll(resetEmailInput);
         return;
       }
-      if (rpass.length < 4) {
-        setFeedback(true, 'Choose a new unlock token of at least 4 characters.');
+      var rPass = (resetPassInput && resetPassInput.value ? resetPassInput.value : '').trim();
+      if (rPass && (rPass.length < 4 || rPass.length > 128)) {
+        setFeedback(true, 'New passcode / token must be at least 4 characters (or leave blank to generate a token).');
         focusNoScroll(resetPassInput);
         return;
       }
@@ -1077,27 +1163,30 @@
         resetSubmitBtn.disabled = true;
         resetSubmitBtn.textContent = 'Resetting...';
       }
-      postAction({ action: 'reset_account', email: rem, newPasscode: rpass })
+      postAction({ action: 'reset_token', email: rEmail, newPasscode: rPass })
         .then(function (res) {
           if (!res || !res.ok || !res.token) {
-            setFeedback(true, (res && res.message) || 'Could not reset comment account.', res && res.code === 'NOT_SUBSCRIBED');
+            var notSub = res && res.code === 'NOT_SUBSCRIBED';
+            setFeedback(true, (res && res.message) || 'Could not reset passcode or token.', notSub);
             return;
           }
+          if (memberEmailInput) memberEmailInput.value = rEmail;
+          if (memberPassInput) memberPassInput.value = '';
+          if (resetPassInput) resetPassInput.value = '';
+          if (resetPanel) resetPanel.hidden = true;
           saveSession({
             token: res.token,
             name: res.name || '',
-            emailHint: res.emailHint || rem,
-            expiresAt: res.expiresAt || '',
-            memberCode: res.memberCode || rpass
+            emailHint: res.emailHint || rEmail,
+            expiresAt: res.expiresAt || ''
           });
-          if (resetPassInput) resetPassInput.value = '';
-          if (resetPanel) resetPanel.hidden = true;
           syncSessionUi();
           if (activeInlineReplyId) renderComments();
-          setFeedback(false, res.message || 'Account reset & unlocked.');
+          setFeedback(false, res.message || 'Passcode / token updated and unlocked.', false, res.generatedToken || '');
+          if (!activeInlineReplyId && bodyInput) focusNoScroll(bodyInput);
         })
         .catch(function (err) {
-          setFeedback(true, err && err.message ? err.message : 'Unable to reset account right now.');
+          setFeedback(true, err && err.message ? err.message : 'Unable to reach Google Apps Script right now.');
         })
         .finally(function () {
           if (resetSubmitBtn) {
@@ -1108,67 +1197,10 @@
     });
   }
 
-  if (changeTokenToggle && changeTokenPanel) {
-    changeTokenToggle.addEventListener('click', function () {
-      if (removePanel) removePanel.hidden = true;
-      changeTokenPanel.hidden = !changeTokenPanel.hidden;
-      if (!changeTokenPanel.hidden && newTokenInput) focusNoScroll(newTokenInput);
-    });
-  }
-  if (changeTokenCancel && changeTokenPanel) {
-    changeTokenCancel.addEventListener('click', function () {
-      changeTokenPanel.hidden = true;
-    });
-  }
-  if (changeTokenForm) {
-    changeTokenForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      setFeedback(false, '');
-      var session = loadSession();
-      if (!session || !session.token) return;
-      var newTok = (newTokenInput && newTokenInput.value ? newTokenInput.value : '').trim();
-      if (newTok.length < 4) {
-        setFeedback(true, 'New unlock token must be at least 4 characters.');
-        focusNoScroll(newTokenInput);
-        return;
-      }
-      if (changeTokenSubmit) {
-        changeTokenSubmit.disabled = true;
-        changeTokenSubmit.textContent = 'Saving...';
-      }
-      postAction({ action: 'change_passcode', token: session.token, newPasscode: newTok })
-        .then(function (res) {
-          if (!res || !res.ok) {
-            if (res && res.code === 'UNAUTHORIZED') {
-              saveSession(null);
-              syncSessionUi();
-            }
-            setFeedback(true, (res && res.message) || 'Could not update unlock token.');
-            return;
-          }
-          session.memberCode = res.memberCode || newTok;
-          saveSession(session);
-          if (newTokenInput) newTokenInput.value = '';
-          if (changeTokenPanel) changeTokenPanel.hidden = true;
-          syncSessionUi();
-          setFeedback(false, res.message || 'Unlock token updated.');
-        })
-        .catch(function (err) {
-          setFeedback(true, err && err.message ? err.message : 'Failed to update unlock token.');
-        })
-        .finally(function () {
-          if (changeTokenSubmit) {
-            changeTokenSubmit.disabled = false;
-            changeTokenSubmit.textContent = 'Save New Token';
-          }
-        });
-    });
-  }
-
   if (removeToggle && removePanel) {
     removeToggle.addEventListener('click', function () {
-      if (changeTokenPanel) changeTokenPanel.hidden = true;
       removePanel.hidden = !removePanel.hidden;
+      if (!removePanel.hidden && resetPanel) resetPanel.hidden = true;
     });
   }
   if (removeCancelBtn && removePanel) {
@@ -1176,34 +1208,39 @@
       removePanel.hidden = true;
     });
   }
-  if (removeConfirmBtn) {
-    removeConfirmBtn.addEventListener('click', function () {
+  if (removeForm) {
+    removeForm.addEventListener('submit', function (e) {
+      e.preventDefault();
       var session = loadSession();
       if (!session || !session.token) return;
-      removeConfirmBtn.disabled = true;
-      removeConfirmBtn.textContent = 'Removing...';
+      if (removeConfirmBtn) {
+        removeConfirmBtn.disabled = true;
+        removeConfirmBtn.textContent = 'Removing...';
+      }
       postAction({ action: 'remove_account', token: session.token })
         .then(function (res) {
           if (!res || !res.ok) {
-            setFeedback(true, (res && res.message) || 'Could not remove email account.');
+            setFeedback(true, (res && res.message) || 'Could not remove your subscription.');
             return;
           }
           saveSession(null);
-          try { sessionStorage.removeItem(LAST_SUB_KEY); } catch (e) {}
+          try { sessionStorage.removeItem(LAST_SUB_KEY); } catch (err) {}
           if (memberEmailInput) memberEmailInput.value = '';
           if (authorInput) authorInput.value = '';
           activeInlineReplyId = null;
           inlineReplyError = null;
           syncSessionUi();
           renderComments();
-          setFeedback(false, res.message || 'Your email account has been removed.');
+          setFeedback(false, res.message || 'Your newsletter subscription and comment token have been removed.');
         })
         .catch(function (err) {
-          setFeedback(true, err && err.message ? err.message : 'Failed to remove email account.');
+          setFeedback(true, err && err.message ? err.message : 'Failed to remove subscription.');
         })
         .finally(function () {
-          removeConfirmBtn.disabled = false;
-          removeConfirmBtn.textContent = 'Confirm Remove Email';
+          if (removeConfirmBtn) {
+            removeConfirmBtn.disabled = false;
+            removeConfirmBtn.textContent = 'Confirm Remove';
+          }
         });
     });
   }
@@ -1215,11 +1252,17 @@
       var session = loadSession();
       if (!session || !session.token) {
         syncSessionUi();
-        setFeedback(true, 'Please sign in with your subscribed email and Unlock Token.');
+        setFeedback(true, 'Unlock commenting with your subscribed email first.');
+        return;
+      }
+      var author = (authorInput && authorInput.value ? authorInput.value : '').trim();
+      var nameErr = validateDisplayName(author);
+      if (nameErr) {
+        setFeedback(true, nameErr);
+        focusNoScroll(authorInput);
         return;
       }
       var body = (bodyInput && bodyInput.value ? bodyInput.value : '').trim();
-      var author = (authorInput && authorInput.value ? authorInput.value : '').trim();
       if (body.length < 2) {
         setFeedback(true, 'Write a comment before submitting.');
         focusNoScroll(bodyInput);
@@ -1244,7 +1287,7 @@
       })
         .then(function (res) {
           if (!res || !res.ok) {
-            if (res && (res.code === 'UNAUTHORIZED' || res.code === 'NOT_SUBSCRIBED')) {
+            if (res && (res.code === 'UNAUTHORIZED' || res.code === 'NOT_SUBSCRIBED' || res.code === 'SUSPENDED')) {
               saveSession(null);
               syncSessionUi();
               if (activeInlineReplyId) renderComments();
@@ -1296,7 +1339,7 @@
       saveSession(null);
       syncSessionUi();
       if (activeInlineReplyId) renderComments();
-      setFeedback(false, 'Signed out of member session.');
+      setFeedback(false, 'Signed out of subscriber comment token session.');
       if (s && s.token) {
         postAction({ action: 'sign_out', token: s.token }).catch(function () {});
       }
@@ -1308,35 +1351,31 @@
 
   try {
     var recentSub = JSON.parse(sessionStorage.getItem(LAST_SUB_KEY) || 'null');
-    if (recentSub && recentSub.email && memberEmailInput && !memberEmailInput.value) {
-      memberEmailInput.value = recentSub.email;
+    if (recentSub && recentSub.email) {
+      if (memberEmailInput && !memberEmailInput.value) memberEmailInput.value = recentSub.email;
+      if (resetEmailInput && !resetEmailInput.value) resetEmailInput.value = recentSub.email;
     }
   } catch (e) {}
 
   window.addEventListener('tj:subscribed', function (ev) {
     var detail = ev && ev.detail;
     if (!detail) return;
-    if (detail.email && memberEmailInput) {
-      memberEmailInput.value = detail.email;
+    if (detail.email) {
+      if (memberEmailInput) memberEmailInput.value = detail.email;
+      if (resetEmailInput) resetEmailInput.value = detail.email;
     }
     if (detail.token) {
       saveSession({
         token: detail.token,
         name: detail.name || '',
         emailHint: detail.emailHint || detail.email || '',
-        expiresAt: detail.expiresAt || '',
-        memberCode: detail.memberCode || ''
+        expiresAt: detail.expiresAt || ''
       });
       syncSessionUi();
       if (activeInlineReplyId) renderComments();
-      setFeedback(
-        false,
-        detail.memberCode
-          ? 'Subscribed & unlocked! Save your Unlock Token (' + detail.memberCode + ') for signing in on other devices.'
-          : 'Subscribed & unlocked! You can post comments below.'
-      );
+      setFeedback(false, 'Subscribed! Your subscriber comment token is active.', false, detail.generatedToken || '');
     } else if (detail.email) {
-      setFeedback(false, 'Already subscribed! Enter your email and Unlock Token above to unlock commenting.');
+      setFeedback(false, 'Unlock commenting below with your subscribed email and passcode or token.');
     }
   });
 

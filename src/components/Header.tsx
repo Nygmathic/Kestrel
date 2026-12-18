@@ -13,30 +13,68 @@ interface HeaderProps {
   onSubscribeClick: () => void;
 }
 
-const DESK_DIRECTORY: { section: NavSection; blurb: string }[] = [
+const DESK_DIRECTORY: {
+  section: NavSection;
+  blurb: string;
+  accentText: string;
+  accentBorder: string;
+  hoverText: string;
+  activeBg: string;
+  mobileTile: string;
+}[] = [
   {
     section: 'AI Systems',
     blurb: 'Local inference math, quantization limits, and production reliability.',
+    accentText: 'text-[#38BDF8]',
+    accentBorder: 'border-t-2 border-t-[#38BDF8]',
+    hoverText: 'group-hover:text-[#38BDF8]',
+    activeBg: 'bg-[#38BDF8]/[0.14]',
+    mobileTile: 'border-[#38BDF8]/40 text-[#E0F2FE] hover:bg-[#38BDF8]/20',
   },
   {
     section: 'Engineering',
     blurb: 'Deterministic verification gates, observability, and local-first code.',
+    accentText: 'text-[#A78BFA]',
+    accentBorder: 'border-t-2 border-t-[#A78BFA]',
+    hoverText: 'group-hover:text-[#A78BFA]',
+    activeBg: 'bg-[#A78BFA]/[0.14]',
+    mobileTile: 'border-[#A78BFA]/40 text-[#EDE9FE] hover:bg-[#A78BFA]/20',
   },
   {
     section: 'Linux',
     blurb: 'Kernel namespaces, sandboxing, Wayland compositors, and workstation craft.',
+    accentText: 'text-[#34D399]',
+    accentBorder: 'border-t-2 border-t-[#34D399]',
+    hoverText: 'group-hover:text-[#34D399]',
+    activeBg: 'bg-[#34D399]/[0.14]',
+    mobileTile: 'border-[#34D399]/40 text-[#D1FAE5] hover:bg-[#34D399]/20',
   },
   {
     section: 'Silicon',
     blurb: 'Memory bandwidth physics, prefill bottlenecks, and workstation sizing.',
+    accentText: 'text-[#FBBF24]',
+    accentBorder: 'border-t-2 border-t-[#FBBF24]',
+    hoverText: 'group-hover:text-[#FBBF24]',
+    activeBg: 'bg-[#FBBF24]/[0.14]',
+    mobileTile: 'border-[#FBBF24]/40 text-[#FEF3C7] hover:bg-[#FBBF24]/20',
   },
   {
     section: 'Security',
     blurb: 'Cryptographic provenance, passkey identity, and phishing defense.',
+    accentText: 'text-[#FB7185]',
+    accentBorder: 'border-t-2 border-t-[#FB7185]',
+    hoverText: 'group-hover:text-[#FB7185]',
+    activeBg: 'bg-[#FB7185]/[0.14]',
+    mobileTile: 'border-[#FB7185]/40 text-[#FFE4E6] hover:bg-[#FB7185]/20',
   },
   {
     section: 'Workflows',
     blurb: 'Durable local-first knowledge tools designed for human judgment.',
+    accentText: 'text-[#2DD4BF]',
+    accentBorder: 'border-t-2 border-t-[#2DD4BF]',
+    hoverText: 'group-hover:text-[#2DD4BF]',
+    activeBg: 'bg-[#2DD4BF]/[0.14]',
+    mobileTile: 'border-[#2DD4BF]/40 text-[#CCFBF1] hover:bg-[#2DD4BF]/20',
   },
 ];
 
@@ -91,40 +129,40 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-[#0A0A0C]/16 dark:border-white/[0.16] bg-white/97 dark:bg-[#071122]/97 backdrop-blur-md print:hidden kestrel-no-print"
+      className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-[#0F1D3A] dark:bg-[#060D1E] text-[#F8FAFC] shadow-[0_6px_22px_rgba(11,23,48,0.22)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] print:hidden kestrel-no-print"
     >
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3 sm:gap-6">
-        {/* Zone 1: Brand */}
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-[60px] flex items-center justify-between gap-3 sm:gap-6">
+        {/* Zone 1: High-Contrast Editorial Masthead */}
         <button
           type="button"
           onClick={() => go({ type: 'home' })}
-          className="inline-flex items-baseline gap-0.5 whitespace-nowrap shrink-0 min-h-[40px] items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] rounded-lg cursor-pointer"
+          className="inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 min-h-[40px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] rounded-lg cursor-pointer"
         >
-          <span className="font-display text-[15px] sm:text-[16px] leading-none font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#0A0A0C] dark:text-[#F5F5F7] group-hover:text-[#0052FF] dark:group-hover:text-[#3B82F6] transition-colors duration-150">
+          <span className="font-display text-[15px] sm:text-[17px] leading-none font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-white group-hover:text-[#FBBF24] transition-colors duration-150">
             techjournal
           </span>
           <span
             aria-hidden="true"
-            className="font-display text-[16px] sm:text-[17px] leading-none font-extrabold text-[#0052FF] dark:text-[#3B82F6]"
+            className="font-display text-[17px] sm:text-[19px] leading-none font-extrabold text-[#FBBF24]"
           >
             /
           </span>
         </button>
 
-        {/* Zone 2: Clean Single-Line Content Navigation Links */}
+        {/* Zone 2: Chromatic Single-Line Navigation Links */}
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 h-full">
           <button
             type="button"
             onClick={() => go({ type: 'home' })}
-            className={`relative h-full inline-flex items-center text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] cursor-pointer ${
               isLatestActive
-                ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#FBBF24]'
+                : 'font-semibold text-[#FEF3C7] hover:text-[#FBBF24]'
             }`}
           >
             <span>Latest</span>
             {isLatestActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#FBBF24]" />
             )}
           </button>
 
@@ -133,10 +171,10 @@ export function Header({
             onClick={() => setTopicsOpen((prev) => !prev)}
             aria-expanded={topicsOpen}
             aria-controls="topics-curtain"
-            className={`relative h-full inline-flex items-center gap-1 text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center gap-1 text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] cursor-pointer ${
               isTopicsActive
-                ? 'font-semibold text-[#0052FF] dark:text-[#3B82F6]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#34D399]'
+                : 'font-semibold text-[#D1FAE5] hover:text-[#34D399]'
             }`}
           >
             <span>Topics</span>
@@ -146,93 +184,93 @@ export function Header({
               }`}
             />
             {isTopicsActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#34D399]" />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => go({ type: 'series' })}
-            className={`relative h-full inline-flex items-center text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] cursor-pointer ${
               isSeriesActive
-                ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#C4B5FD]'
+                : 'font-semibold text-[#EDE9FE] hover:text-[#C4B5FD]'
             }`}
           >
             <span>Series</span>
             {isSeriesActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#A78BFA]" />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => go({ type: 'section', section: 'AI Systems' })}
-            className={`relative h-full inline-flex items-center text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] cursor-pointer ${
               isAISystemsActive
-                ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#38BDF8]'
+                : 'font-semibold text-[#E0F2FE] hover:text-[#38BDF8]'
             }`}
           >
             <span>AI Systems</span>
             {isAISystemsActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#38BDF8]" />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => go({ type: 'archive' })}
-            className={`relative h-full inline-flex items-center text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBA74] cursor-pointer ${
               isArchiveActive
-                ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#FDBA74]'
+                : 'font-semibold text-[#FFEDD5] hover:text-[#FDBA74]'
             }`}
           >
             <span>Archive</span>
             {isArchiveActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#FB923C]" />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => go({ type: 'lab-gear' })}
-            className={`relative h-full inline-flex items-center text-[13px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`relative h-full inline-flex items-center text-[14px] tracking-[-0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDA4AF] cursor-pointer ${
               isBenchActive
-                ? 'font-semibold text-[#0A0A0C] dark:text-[#F5F5F7]'
-                : 'font-medium text-[#5C5E66] dark:text-[#8E9099] hover:text-[#0A0A0C] dark:hover:text-[#F5F5F7]'
+                ? 'font-bold text-[#FB7185]'
+                : 'font-semibold text-[#FFE4E6] hover:text-[#FB7185]'
             }`}
           >
             <span>Test Bench</span>
             {isBenchActive && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0052FF] dark:bg-[#3B82F6]" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-[-2px] h-[3px] bg-[#FB7185]" />
             )}
           </button>
         </nav>
 
-        {/* Zone 3: Crisp Swiss Utility Controls */}
+        {/* Zone 3: Crisp High-Contrast Utility Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => go({ type: 'bookmarks' })}
             aria-label="Open saved reading list"
             title="Reading List"
-            className={`inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-xl border text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] px-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] cursor-pointer ${
               route.type === 'bookmarks'
-                ? 'border-[#0052FF] bg-[#E6EEFF] text-[#0041CC] dark:border-[#3B82F6] dark:text-[#60A5FA] dark:bg-[#0D1B33]'
-                : 'border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:border-white/[0.14]'
+                ? 'border-[#FBBF24] bg-[#FBBF24]/18 text-[#FBBF24]'
+                : 'border-white/[0.14] text-[#DCE7FB] hover:text-[#FBBF24] hover:bg-white/[0.10] hover:border-[#FBBF24]/45'
             }`}
           >
             <Bookmark
               className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
                 bookmarkCount > 0 || route.type === 'bookmarks'
-                  ? 'fill-current text-[#0052FF] dark:text-[#3B82F6]'
+                  ? 'fill-current text-[#FBBF24]'
                   : ''
               }`}
             />
             {bookmarkCount > 0 && (
-              <span className="font-mono text-[11px] tabular-nums">{bookmarkCount}</span>
+              <span className="font-mono text-[11px] tabular-nums text-[#FDE68A]">{bookmarkCount}</span>
             )}
           </button>
 
@@ -241,7 +279,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-transparent text-[#5C5E66] hover:text-[#0041CC] hover:bg-[#F4F7FF] hover:border-[#0052FF]/25 dark:text-[#8E9099] dark:hover:text-[#F5F5F7] dark:hover:bg-[#132645] dark:hover:border-white/[0.14] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
+            className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-white/[0.14] text-[#DCE7FB] hover:text-[#FBBF24] hover:bg-white/[0.10] hover:border-[#FBBF24]/45 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Moon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
           </button>
@@ -254,11 +292,11 @@ export function Header({
               onOpenSearch();
             }}
             aria-label="Search articles"
-            className="inline-flex items-center justify-center gap-2 min-w-[40px] min-h-[40px] px-2.5 sm:px-3 text-xs font-medium rounded-xl border border-[#0052FF]/25 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] hover:border-[#0052FF]/50 dark:border-white/[0.16] dark:bg-[#0D1B33] dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:border-[#3B82F6] dark:hover:text-white whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-w-[40px] min-h-[40px] px-2.5 sm:px-3 text-xs font-semibold rounded-xl border border-white/[0.22] bg-white/[0.10] text-white hover:bg-white/[0.18] hover:border-[#38BDF8] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] cursor-pointer"
           >
-            <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#0052FF] dark:text-[#93A6C6]" />
+            <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#FBBF24]" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden md:inline-block px-1.5 py-0.5 border border-[#0052FF]/20 dark:border-white/[0.16] rounded-md bg-white dark:bg-[#071122] font-mono text-[10px] leading-none text-[#0041CC] dark:text-[#93A6C6]">
+            <kbd className="hidden md:inline-block px-1.5 py-0.5 border border-white/[0.20] rounded-md bg-[#071122]/80 font-mono text-[10px] leading-none text-[#FDE68A]">
               ⌘K
             </kbd>
           </button>
@@ -270,7 +308,7 @@ export function Header({
               setMobileOpen(false);
               onSubscribeClick();
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-bold rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857] dark:focus-visible:ring-[#10B981] cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-bold rounded-xl bg-[#10B981] hover:bg-[#34D399] text-[#04251B] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] cursor-pointer"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Subscribe</span>
@@ -282,21 +320,21 @@ export function Header({
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
-            className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-[#0052FF]/30 bg-[#F4F7FF] text-[#0041CC] hover:bg-[#E6EEFF] dark:border-white/[0.16] dark:bg-transparent dark:text-[#F3F6FC] dark:hover:bg-[#132645] dark:hover:text-white transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 rounded-xl border border-white/[0.25] bg-white/[0.10] text-white hover:border-[#FBBF24] hover:text-[#FBBF24] transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Desktop Swiss Architectural Topics Grid Curtain */}
+      {/* Desktop Color-Coded Topics Grid Curtain */}
       {topicsOpen && (
         <div
           id="topics-curtain"
-          className="hidden lg:block border-t border-[#0A0A0C]/20 dark:border-white/[0.16] border-b-2 border-b-[#0052FF] dark:border-b-[#3B82F6] bg-[#0B182E] dark:bg-[#10203B] text-[#F3F6FC] shadow-[0_14px_32px_rgba(7,17,34,0.28)] dark:shadow-[0_18px_40px_rgba(3,9,20,0.75)]"
+          className="hidden lg:block border-t border-white/[0.12] border-b-2 border-b-[#F59E0B] bg-[#09142B] text-[#F3F6FC] shadow-[0_18px_40px_rgba(3,9,20,0.55)]"
         >
           <div className="max-w-[1160px] mx-auto px-5 sm:px-8 py-7">
-            <div className="grid grid-cols-3 border border-white/[0.18] divide-x divide-y divide-white/[0.14] rounded-2xl overflow-hidden">
+            <div className="grid grid-cols-3 gap-3.5">
               {DESK_DIRECTORY.map((desk, dIdx) => {
                 const isSelected = route.type === 'section' && route.section === desk.section;
                 return (
@@ -304,28 +342,26 @@ export function Header({
                     key={desk.section}
                     type="button"
                     onClick={() => go({ type: 'section', section: desk.section })}
-                    className={`group text-left p-5 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-white/[0.08]' : 'hover:bg-white/[0.06]'
+                    className={`group text-left p-5 rounded-xl border border-white/[0.12] ${desk.accentBorder} transition-colors cursor-pointer ${
+                      isSelected ? desk.activeBg : 'bg-white/[0.03] hover:bg-white/[0.07]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-semibold text-[#60A5FA] tabular-nums">
+                        <span className={`font-mono text-[10px] font-bold tabular-nums ${desk.accentText}`}>
                           {String(dIdx + 1).padStart(2, '0')}
                         </span>
                         <span
                           className={`font-display text-[15px] font-bold transition-colors ${
-                            isSelected
-                              ? 'text-[#60A5FA]'
-                              : 'text-[#F5F5F7] group-hover:text-[#60A5FA]'
+                            isSelected ? desk.accentText : `text-white ${desk.hoverText}`
                           }`}
                         >
                           {desk.section}
                         </span>
                       </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#9CA3AF] opacity-0 group-hover:opacity-100 group-hover:text-[#60A5FA] transition-opacity" />
+                      <ArrowUpRight className={`w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ${desk.accentText}`} />
                     </div>
-                    <p className="text-xs leading-relaxed text-[#A1A1AA]">
+                    <p className="text-xs leading-relaxed text-[#CBD5E1]">
                       {desk.blurb}
                     </p>
                   </button>
@@ -333,68 +369,66 @@ export function Header({
               })}
             </div>
 
-            <div className="mt-5 flex items-center justify-between text-xs text-[#A1A1AA]">
+            <div className="mt-5 flex items-center justify-between text-xs text-[#CBD5E1]">
               <div className="flex items-center gap-6">
                 <button
                   type="button"
                   onClick={() => go({ type: 'archive' })}
-                  className="font-semibold text-[#F5F5F7] hover:text-[#60A5FA] transition-colors cursor-pointer"
+                  className="font-semibold text-[#FDBA74] hover:text-white transition-colors cursor-pointer"
                 >
                   Complete Archive &rarr;
                 </button>
                 <button
                   type="button"
                   onClick={() => go({ type: 'lab-gear' })}
-                  className="font-semibold text-[#F5F5F7] hover:text-[#60A5FA] transition-colors cursor-pointer"
+                  className="font-semibold text-[#FDA4AF] hover:text-white transition-colors cursor-pointer"
                 >
                   Test Bench Hardware &rarr;
                 </button>
                 <button
                   type="button"
                   onClick={() => go({ type: 'sitemap' })}
-                  className="font-semibold text-[#F5F5F7] hover:text-[#60A5FA] transition-colors cursor-pointer"
+                  className="font-semibold text-[#38BDF8] hover:text-white transition-colors cursor-pointer"
                 >
                   Publication Sitemap &rarr;
                 </button>
                 <button
                   type="button"
                   onClick={() => go({ type: 'bookmarks' })}
-                  className="font-semibold text-[#F5F5F7] hover:text-[#60A5FA] transition-colors cursor-pointer"
+                  className="font-semibold text-[#FDE68A] hover:text-white transition-colors cursor-pointer"
                 >
                   Reading List ({bookmarkCount}) &rarr;
                 </button>
               </div>
-              <span className="font-mono text-[11px] text-[#8E9099]">ESC TO DISMISS</span>
+              <span className="font-mono text-[11px] text-[#94A3B8]">ESC TO DISMISS</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Mobile Clean Drawer */}
+      {/* Mobile Matching Navy Drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden border-t border-black/[0.12] dark:border-white/[0.16] bg-white/98 dark:bg-[#071122]/98 backdrop-blur-xl max-h-[82vh] overflow-y-auto"
+          className="lg:hidden border-t border-white/[0.14] bg-[#0B1730] dark:bg-[#050C1B] max-h-[82vh] overflow-y-auto"
         >
           <div className="px-4 sm:px-6 py-5 space-y-6">
-            <div className="flex flex-col divide-y divide-black/[0.10] dark:divide-white/[0.12]">
+            <div className="flex flex-col divide-y divide-white/[0.10]">
               {[
-                { label: 'Latest', view: { type: 'home' } as RouteView, active: isLatestActive },
-                { label: 'Archive', view: { type: 'archive' } as RouteView, active: isArchiveActive },
-                { label: 'Series', view: { type: 'series' } as RouteView, active: isSeriesActive },
-                { label: 'Test Bench', view: { type: 'lab-gear' } as RouteView, active: isBenchActive },
-                { label: 'Reading List', view: { type: 'bookmarks' } as RouteView, active: route.type === 'bookmarks' },
-                { label: 'Sitemap', view: { type: 'sitemap' } as RouteView, active: route.type === 'sitemap' },
-                { label: 'About', view: { type: 'about' } as RouteView, active: route.type === 'about' },
+                { label: 'Latest', view: { type: 'home' } as RouteView, active: isLatestActive, activeColor: 'text-[#FBBF24]', idleColor: 'text-[#FEF3C7]' },
+                { label: 'Archive', view: { type: 'archive' } as RouteView, active: isArchiveActive, activeColor: 'text-[#FDBA74]', idleColor: 'text-[#FFEDD5]' },
+                { label: 'Series', view: { type: 'series' } as RouteView, active: isSeriesActive, activeColor: 'text-[#C4B5FD]', idleColor: 'text-[#EDE9FE]' },
+                { label: 'Test Bench', view: { type: 'lab-gear' } as RouteView, active: isBenchActive, activeColor: 'text-[#FB7185]', idleColor: 'text-[#FFE4E6]' },
+                { label: 'Reading List', view: { type: 'bookmarks' } as RouteView, active: route.type === 'bookmarks', activeColor: 'text-[#FBBF24]', idleColor: 'text-[#E2E8F0]' },
+                { label: 'Sitemap', view: { type: 'sitemap' } as RouteView, active: route.type === 'sitemap', activeColor: 'text-[#38BDF8]', idleColor: 'text-[#E2E8F0]' },
+                { label: 'About', view: { type: 'about' } as RouteView, active: route.type === 'about', activeColor: 'text-[#34D399]', idleColor: 'text-[#E2E8F0]' },
               ].map((item) => (
                 <button
                   key={item.label}
                   type="button"
                   onClick={() => go(item.view)}
                   className={`min-h-[44px] py-2.5 text-left text-base font-display font-bold cursor-pointer ${
-                    item.active
-                      ? 'text-[#0052FF] dark:text-[#3B82F6]'
-                      : 'text-[#0A0A0C] dark:text-[#F5F5F7]'
+                    item.active ? item.activeColor : `${item.idleColor} hover:text-white`
                   }`}
                 >
                   {item.label}
@@ -403,7 +437,7 @@ export function Header({
             </div>
 
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#5C5E66] dark:text-[#8E9099] mb-2.5">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#FBBF24] mb-2.5">
                 Editorial Desks
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -412,10 +446,10 @@ export function Header({
                     key={desk.section}
                     type="button"
                     onClick={() => go({ type: 'section', section: desk.section })}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs font-bold transition-colors cursor-pointer ${
                       route.type === 'section' && route.section === desk.section
-                        ? 'bg-[#0052FF] border-[#0052FF] text-white dark:bg-[#3B82F6] dark:border-[#3B82F6] dark:text-white'
-                        : 'bg-[#F4F4F6] dark:bg-[#0D1B33] border-black/[0.10] dark:border-white/[0.14] text-[#0A0A0C] dark:text-[#F3F6FC] hover:bg-[#E6EEFF] hover:text-[#0041CC] dark:hover:bg-[#132645] dark:hover:text-white'
+                        ? `${desk.activeBg} ${desk.accentText} border-current`
+                        : `bg-white/[0.04] ${desk.mobileTile}`
                     }`}
                   >
                     {desk.section}
@@ -430,7 +464,7 @@ export function Header({
                 setMobileOpen(false);
                 onSubscribeClick();
               }}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white dark:bg-[#10B981] dark:hover:bg-[#34D399] dark:text-[#052E16] text-xs font-bold cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-[#04251B] text-xs font-bold cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Subscribe to Dispatch</span>
